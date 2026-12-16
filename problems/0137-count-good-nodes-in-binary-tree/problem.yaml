@@ -1,0 +1,85 @@
+id: 137
+slug: count-good-nodes-in-binary-tree
+difficulty: medium
+tags: [tree, binary-tree, dfs, bfs]
+title:
+  uz: Daraxtdagi "yaxshi" tugunlar
+  en: Count Good Nodes in Binary Tree
+function:
+  name: goodNodes
+  params:
+    - {name: root, type: TreeNode}
+  returns: int
+statement:
+  uz: |
+    Ikkilik daraxtning ildizi `root` berilgan. Tugun `X` **yaxshi** deyiladi, agar ildizdan `X` gacha bo'lgan yo'lda `X` dan **katta** qiymatli tugun bo'lmasa.
+
+    Yaxshi tugunlar sonini qaytaring. Ildiz har doim yaxshi.
+
+    ![Yaxshi tugunlar: 3, 4, 3 va 5 — jami 4 ta](img/good-nodes.webp)
+  en: |
+    Given the `root` of a binary tree, a node `X` is **good** if no node on the path from the root to `X` has a value **greater** than `X`.
+
+    Return the number of good nodes. The root is always good.
+
+    ![The good nodes are 3, 4, 3 and 5 — 4 in total](img/good-nodes.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "-10^4 <= Node.val <= 10^4"
+examples:
+  - input: {root: [3, 1, 4, 3, null, 1, 5]}
+    explanation:
+      uz: "Yaxshi tugunlar: ildiz 3, 4, 5 va chapdagi 3 (yo'l 3 → 1 → 3, undan katta qiymat yo'q). 1 lar yaxshi emas."
+      en: "The good nodes are the root 3, 4, 5 and the 3 on the left (path 3 → 1 → 3, nothing larger). The 1s are not good."
+  - input: {root: [3, 3, null, 4, 2]}
+    explanation:
+      uz: "2 yaxshi emas: yo'lda 3 bor."
+      en: "2 is not good: the path has a 3."
+  - input: {root: [1]}
+hints:
+  - uz: Tugun yaxshimi — buni bilish uchun yo'ldagi barcha qiymatlar emas, faqat ularning **eng kattasi** kerak.
+    en: To know whether a node is good you need only the **largest** value on the path, not all of them.
+  - uz: DFS da har bir tugunga "hozirgacha yo'ldagi maksimum" ni uzating.
+    en: In a DFS, pass every node "the maximum on the path so far".
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Yo'ldagi maksimum
+    `X` yaxshi ⇔ `X.val >= ` yo'ldagi (o'zidan oldingi) tugunlarning eng kattasi. Demak, har bir tugunga faqat bitta son — `best` — kerak.
+
+    ### DFS
+    `dfs(node, best)`:
+    - `node.val >= best` bo'lsa — tugun yaxshi, `+1`,
+    - bolalariga `max(best, node.val)` ni uzatamiz.
+
+    Ildizdan `dfs(root, −∞)` (yoki `dfs(root, root.val)`) bilan boshlaymiz.
+
+    ### Tenglik muhim
+    Shart `>=`, `>` emas: yo'ldagi qiymat `X` ga **teng** bo'lsa, `X` baribir yaxshi. Ikkinchi misolda chapdagi `3` ildiz `3` ga teng — u yaxshi.
+
+    ### Misolda ko'rib chiqamiz
+    `[3, 1, 4, 3, null, 1, 5]`: 3 (best −∞) ✓ → 1 (best 3) ✗ → 3 (best 3) ✓; 4 (best 3) ✓ → 1 (best 4) ✗, 5 (best 4) ✓. Javob **4**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(h)** — rekursiya yoki stek.
+  en: |
+    ### The maximum on the path
+    `X` is good ⇔ `X.val >= ` the largest of the nodes before it on the path. So every node needs just one number — `best`.
+
+    ### DFS
+    `dfs(node, best)`:
+    - if `node.val >= best` — the node is good, `+1`,
+    - pass `max(best, node.val)` to the children.
+
+    Start with `dfs(root, −∞)` (or `dfs(root, root.val)`).
+
+    ### Equality matters
+    The test is `>=`, not `>`: if a value on the path is **equal** to `X`, `X` is still good. In the second example the left `3` equals the root `3` — it is good.
+
+    ### Walkthrough
+    `[3, 1, 4, 3, null, 1, 5]`: 3 (best −∞) ✓ → 1 (best 3) ✗ → 3 (best 3) ✓; 4 (best 3) ✓ → 1 (best 4) ✗, 5 (best 4) ✓. The answer is **4**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(h)** — recursion or a stack.

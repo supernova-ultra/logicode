@@ -1,0 +1,86 @@
+id: 165
+slug: hand-of-straights
+difficulty: medium
+tags: [array, hash-table, greedy, sorting]
+title:
+  uz: Ketma-ket kartalar guruhi
+  en: Hand of Straights
+function:
+  name: isNStraightHand
+  params:
+    - {name: hand, type: "int[]"}
+    - {name: groupSize, type: int}
+  returns: bool
+statement:
+  uz: |
+    ![Kartalarni ketma-ket guruhlarga ajratish](img/cards.webp)
+
+    Qo'ldagi kartalar `hand` massivida berilgan — har bir karta butun son. Kartalarni har biri `groupSize` ta kartadan iborat guruhlarga ajratish mumkinmi, shunda har bir guruh **ketma-ket** sonlardan iborat bo'lsin (masalan, `[3, 4, 5]`)?
+
+    Har bir karta aynan bitta guruhga kiradi.
+  en: |
+    ![Splitting cards into consecutive groups](img/cards.webp)
+
+    The cards in a hand are given in `hand` — each card is an integer. Can the cards be split into groups of `groupSize` cards each, so that every group is made of **consecutive** numbers (for example `[3, 4, 5]`)?
+
+    Every card goes into exactly one group.
+constraints:
+  - "1 <= hand.length <= 10^5"
+  - "0 <= hand[i] <= 10^9"
+  - "1 <= groupSize <= hand.length"
+examples:
+  - input: {hand: [1, 2, 3, 6, 2, 3, 4, 7, 8], groupSize: 3}
+    explanation:
+      uz: "[1, 2, 3], [2, 3, 4], [6, 7, 8]."
+      en: "[1, 2, 3], [2, 3, 4], [6, 7, 8]."
+  - input: {hand: [1, 2, 3, 4, 5], groupSize: 4}
+    explanation:
+      uz: "5 ta kartani 4 talik guruhlarga bo'lib bo'lmaydi."
+      en: "5 cards cannot be split into groups of 4."
+hints:
+  - uz: Eng kichik karta qaysi guruhga tushadi? U faqat **o'zidan boshlanadigan** guruhda bo'lishi mumkin.
+    en: Which group can the smallest card join? Only a group **starting with it**.
+  - uz: Kartalarni sanang. Eng kichigidan boshlab `x, x + 1, …, x + groupSize − 1` guruhini oling — biror son yetishmasa, javob `false`.
+    en: Count the cards. Starting from the smallest, take the group `x, x + 1, …, x + groupSize − 1` — if a number is missing, the answer is `false`.
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Eng kichik kartadan boshlaymiz
+    Eng kichik karta `x` dan kichigi yo'q, shuning uchun u biror guruhning **boshi** bo'lishi shart. Demak, `x, x + 1, …, x + k − 1` (`k = groupSize`) guruhi majburiy — bu tanlov emas, shuning uchun ochko'z yondashuv to'g'ri.
+
+    ### Algoritm
+    1. `n % k != 0` — darhol `false`.
+    2. Har bir son nechta ekanini sanaymiz (`count`).
+    3. Har xil sonlarni o'sish tartibida ko'rib chiqamiz. `count[x] = c > 0` bo'lsa, `x` dan boshlanadigan `c` ta guruh kerak: har bir `x + i` (`i < k`) uchun `count[x + i] −= c`. Biror qiymat manfiy bo'lib qolsa — `false`.
+
+    Bitta guruhni emas, `c` ta guruhni birdaniga olish — har xil sonlar soni bo'yicha O(m · k) beradi.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, 6, 2, 3, 4, 7, 8]`, `k = 3`: `count = {1:1, 2:2, 3:2, 4:1, 6:1, 7:1, 8:1}`.
+    - `x = 1`: 1 ta guruh `1, 2, 3` → `{2:1, 3:1, 4:1, …}`,
+    - `x = 2`: 1 ta guruh `2, 3, 4`,
+    - `x = 6`: `6, 7, 8`. Hammasi nol — **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — saralash.
+    - Xotira: **O(n)**.
+  en: |
+    ### Start from the smallest card
+    Nothing is smaller than the smallest card `x`, so it must be the **start** of some group. Hence the group `x, x + 1, …, x + k − 1` (`k = groupSize`) is forced — there is no choice, so the greedy approach is right.
+
+    ### The algorithm
+    1. If `n % k != 0` — `false` at once.
+    2. Count how many times each number appears (`count`).
+    3. Go through the distinct numbers in increasing order. If `count[x] = c > 0`, we need `c` groups starting at `x`: for every `x + i` (`i < k`) do `count[x + i] −= c`. If a value goes negative — `false`.
+
+    Taking `c` groups at once rather than one at a time gives O(m · k) over the `m` distinct numbers.
+
+    ### Walkthrough
+    `[1, 2, 3, 6, 2, 3, 4, 7, 8]`, `k = 3`: `count = {1:1, 2:2, 3:2, 4:1, 6:1, 7:1, 8:1}`.
+    - `x = 1`: 1 group `1, 2, 3` → `{2:1, 3:1, 4:1, …}`,
+    - `x = 2`: 1 group `2, 3, 4`,
+    - `x = 6`: `6, 7, 8`. All zero — **true**.
+
+    ### Complexity
+    - Time: **O(n log n)** — sorting.
+    - Space: **O(n)**.

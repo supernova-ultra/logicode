@@ -1,0 +1,94 @@
+id: 195
+slug: shortest-subarray-with-sum-at-least-k
+difficulty: hard
+tags: [array, prefix-sum, monotonic-queue, sliding-window, binary-search]
+title:
+  uz: Yig'indisi kamida K bo'lgan eng qisqa qism massiv
+  en: Shortest Subarray with Sum at Least K
+function:
+  name: shortestSubarray
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` (manfiy sonlar ham bo'lishi mumkin) va son `k` berilgan. Yig'indisi **kamida `k`** bo'lgan bo'sh bo'lmagan **uzluksiz** qism massivning eng qisqa uzunligini qaytaring. Bunday qism massiv bo'lmasa, `-1` qaytaring.
+
+    ![Prefiks yig'indilar: P[3] − P[0] = 3, uzunligi 3](img/shortest-k.webp)
+  en: |
+    You are given an integer array `nums` (it may contain negative numbers) and a number `k`. Return the length of the shortest non-empty **contiguous** subarray whose sum is **at least `k`**. If there is none, return `-1`.
+
+    ![Prefix sums: P[3] − P[0] = 3, length 3](img/shortest-k.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^5 <= nums[i] <= 10^5"
+  - "1 <= k <= 10^9"
+examples:
+  - input: {nums: [1], k: 1}
+  - input: {nums: [1, 2], k: 4}
+  - input: {nums: [2, -1, 2], k: 3}
+    explanation:
+      uz: "Butun massiv yig'indisi 3 — uzunligi 3."
+      en: "The whole array sums to 3 — length 3."
+hints:
+  - uz: "Manfiy sonlar bo'lgani uchun oddiy sirpanuvchi oyna ishlamaydi: oynani kengaytirish yig'indini kamaytirishi mumkin. Prefiks yig'indilar `P` bilan qarang: `P[j] − P[i] >= k`, `j − i` eng kichik."
+    en: "Because of negative numbers a plain sliding window fails: growing the window can lower its sum. Look at prefix sums `P`: `P[j] − P[i] >= k` with the smallest `j − i`."
+  - uz: "Boshlanish nomzodlari `i` ni deque da saqlang, `P[i]` o'sib boradigan qilib. Oldidan: `P[j] − P[front] >= k` bo'lsa, javobni yangilab olib tashlang. Orqasidan: `P[back] >= P[j]` bo'lsa, olib tashlang."
+    en: "Keep start candidates `i` in a deque with increasing `P[i]`. From the front: while `P[j] − P[front] >= k`, update the answer and pop. From the back: while `P[back] >= P[j]`, pop."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Nega oddiy oyna ishlamaydi
+    Hamma sonlar musbat bo'lsa, ikki ko'rsatkichli oyna yetardi. Manfiy sonlar bilan esa oynani o'ngga cho'zish yig'indini kamaytirishi, chap chetni qisqartirish esa oshirishi mumkin — monotonlik yo'qoladi.
+
+    ### Prefiks yig'indilar
+    `P[0] = 0`, `P[j] = nums[0] + ... + nums[j − 1]`. Qism massiv `nums[i..j − 1]` yig'indisi `P[j] − P[i]`. Bizga `P[j] − P[i] >= k` bo'lgan eng kichik `j − i` kerak.
+
+    ### Monoton deque
+    `j` ni chapdan o'ngga yuritamiz, deque da boshlanish nomzodlari `i` turadi:
+
+    1. **Oldidan olib tashlash.** `P[j] − P[front] >= k` bo'lsa, `j − front` — nomzod javob. `front` ni olib tashlaymiz: keyingi `j` lar uchun u faqat uzunroq javob beradi.
+    2. **Orqasidan olib tashlash.** `P[back] >= P[j]` bo'lsa, `back` ni olib tashlaymiz: kelajakda `j` dan boshlash har jihatdan yaxshiroq — yig'indi kattaroq va uzunlik qisqaroq.
+    3. `j` ni deque oxiriga qo'shamiz.
+
+    Natijada deque dagi `P` qiymatlari qat'iy o'sib boradi.
+
+    ### Misolda
+    `[2, -1, 2]`, `k = 3`: `P = [0, 2, 1, 3]`.
+    - `j = 1` (`P = 2`): `2 − 0 < 3`; deque `[0, 1]`.
+    - `j = 2` (`P = 1`): `1 − 0 < 3`; `P[1] = 2 >= 1` → 1 ni olib tashlaymiz; deque `[0, 2]`.
+    - `j = 3` (`P = 3`): `3 − 0 >= 3` → javob `3`, 0 ni olib tashlaymiz; `3 − 1 < 3`.
+
+    Javob **3**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir indeks deque ga bir marta kiradi va bir marta chiqadi.
+    - Xotira: **O(n)**.
+  en: |
+    ### Why a plain window fails
+    If all numbers were positive, a two-pointer window would do. With negative numbers, stretching the window to the right can lower its sum and shrinking the left end can raise it — the monotonicity is gone.
+
+    ### Prefix sums
+    `P[0] = 0`, `P[j] = nums[0] + ... + nums[j − 1]`. The subarray `nums[i..j − 1]` sums to `P[j] − P[i]`. We need the smallest `j − i` with `P[j] − P[i] >= k`.
+
+    ### A monotonic deque
+    Move `j` from left to right; the deque holds start candidates `i`:
+
+    1. **Pop from the front.** While `P[j] − P[front] >= k`, `j − front` is a candidate answer. Pop `front`: for later `j` it can only give longer answers.
+    2. **Pop from the back.** While `P[back] >= P[j]`, pop `back`: starting at `j` is better in every way from now on — a bigger sum and a shorter length.
+    3. Push `j` to the back.
+
+    The `P` values in the deque are then strictly increasing.
+
+    ### Walkthrough
+    `[2, -1, 2]`, `k = 3`: `P = [0, 2, 1, 3]`.
+    - `j = 1` (`P = 2`): `2 − 0 < 3`; deque `[0, 1]`.
+    - `j = 2` (`P = 1`): `1 − 0 < 3`; `P[1] = 2 >= 1` → pop 1; deque `[0, 2]`.
+    - `j = 3` (`P = 3`): `3 − 0 >= 3` → answer `3`, pop 0; `3 − 1 < 3`.
+
+    The answer is **3**.
+
+    ### Complexity
+    - Time: **O(n)** — every index enters the deque once and leaves it once.
+    - Space: **O(n)**.

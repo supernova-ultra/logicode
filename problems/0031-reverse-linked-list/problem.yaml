@@ -1,0 +1,105 @@
+id: 31
+slug: reverse-linked-list
+difficulty: easy
+tags: [linked-list, recursion]
+title:
+  uz: Bog'langan ro'yxatni teskari aylantirish
+  en: Reverse Linked List
+function:
+  name: reverseList
+  params:
+    - {name: head, type: ListNode}
+  returns: ListNode
+statement:
+  uz: |
+    Bir tomonlama bog'langan ro'yxatning boshi `head` berilgan. Ro'yxatni **teskari** aylantiring va yangi boshni qaytaring.
+
+    ![Ro'yxat 1 → 2 → 3 → 4 → 5 teskari aylantirilgach 5 → 4 → 3 → 2 → 1 bo'ladi](img/reverse.webp)
+  en: |
+    Given the `head` of a singly linked list, **reverse** the list and return the new head.
+
+    ![The list 1 → 2 → 3 → 4 → 5 becomes 5 → 4 → 3 → 2 → 1](img/reverse.webp)
+constraints:
+  - "0 <= number of nodes <= 5 * 10^4"
+  - "-5000 <= Node.val <= 5000"
+examples:
+  - input: {head: [1, 2, 3, 4, 5]}
+  - input: {head: [1, 2]}
+  - input: {head: []}
+hints:
+  - uz: Har bir tugunning `next` ko'rsatkichini oldingi tugunga burish kerak. Qaysi tugunlarni eslab qolish kerak?
+    en: Every node's `next` must point back to the previous node. Which nodes do you need to remember?
+  - uz: 'Uchta ko''rsatkich: `prev`, `curr` va `next`. `curr.next` ni o''zgartirishdan **oldin** keyingi tugunni saqlang.'
+    en: 'Three pointers: `prev`, `curr` and `next`. Save the next node **before** changing `curr.next`.'
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: strelkalarni birma-bir burish
+    Ro'yxat — bu strelkalar zanjiri: `1 → 2 → 3`. Teskari qilish uchun har bir strelkani **orqaga** burish kifoya: `1 ← 2 ← 3`. Tugunlarning o'zini ko'chirish shart emas.
+
+    Ro'yxatni boshidan yuramiz va ikkita ko'rsatkich tutamiz:
+    - `prev` — allaqachon teskari qilingan qismning boshi (boshida `null`);
+    - `curr` — hozirgi tugun.
+
+    ### Qadamlar
+    1. `prev = null`, `curr = head`.
+    2. `curr` bo'sh bo'lmaguncha:
+       - `next = curr.next` — keyingi tugunni **saqlab qo'yamiz**;
+       - `curr.next = prev` — strelkani orqaga buramiz;
+       - `prev = curr`, `curr = next` — bir qadam oldinga.
+    3. `prev` ni qaytaring — u yangi bosh.
+
+    ### Misolda ko'rib chiqamiz
+    `1 → 2 → 3 → null`
+
+    | qadam | prev | curr | teskari qism |
+    |---|---|---|---|
+    | 0 | null | 1 | — |
+    | 1 | 1 | 2 | `1 → null` |
+    | 2 | 2 | 3 | `2 → 1 → null` |
+    | 3 | 3 | null | `3 → 2 → 1 → null` |
+
+    ### Ko'p uchraydigan xato
+    `curr.next = prev` ni `next` ni saqlamasdan yozish. Shu zahoti ro'yxatning qolgan qismiga yo'l **yo'qoladi**.
+
+    ### Rekursiv variant
+    `reverseList(head.next)` qolgan qismni teskari qiladi; keyin `head.next.next = head` va `head.next = null`. Qisqa, lekin `O(n)` stek xotirasi ishlatadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — iterativ variantda.
+  en: |
+    ### Idea: turn the arrows around one by one
+    A list is a chain of arrows: `1 → 2 → 3`. To reverse it, it is enough to point every arrow **backwards**: `1 ← 2 ← 3`. The nodes themselves do not move.
+
+    Walk the list from the start with two pointers:
+    - `prev` — the head of the part already reversed (`null` at first);
+    - `curr` — the current node.
+
+    ### Steps
+    1. `prev = null`, `curr = head`.
+    2. While `curr` is not empty:
+       - `next = curr.next` — **save** the next node;
+       - `curr.next = prev` — turn the arrow around;
+       - `prev = curr`, `curr = next` — one step forward.
+    3. Return `prev` — it is the new head.
+
+    ### Walkthrough
+    `1 → 2 → 3 → null`
+
+    | step | prev | curr | reversed part |
+    |---|---|---|---|
+    | 0 | null | 1 | — |
+    | 1 | 1 | 2 | `1 → null` |
+    | 2 | 2 | 3 | `2 → 1 → null` |
+    | 3 | 3 | null | `3 → 2 → 1 → null` |
+
+    ### A common mistake
+    Writing `curr.next = prev` without saving `next` first. The way to the rest of the list is **lost** right away.
+
+    ### Recursive version
+    `reverseList(head.next)` reverses the rest; then `head.next.next = head` and `head.next = null`. Short, but it uses `O(n)` stack memory.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** for the iterative version.

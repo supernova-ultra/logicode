@@ -1,0 +1,423 @@
+id: kt-ranges
+title: Diapazonlar — 1..10, until, downTo, step
+minutes: 20
+goals:
+  - "Kotlin diapazonlarini yaratishni o'rganasiz: `..`, `..<` (`until`), `downTo`, `step`"
+  - "`in` va `!in` bilan qiymat oraliqqa tegishliligini tekshirasiz"
+  - "Diapazonlarning foydali funksiyalari bilan tanishasiz: `sum`, `count`, `joinToString`"
+
+blocks:
+  - md: |
+      Keyingi darsda `for` siklini o'rganamiz. U Kotlin'da **diapazonlar** bilan chambarchas bog'liq. Shuning uchun avval diapazonlarning o'zini yaxshilab tushunib olaylik — ular Kotlin'ning o'ziga xos va juda qulay xususiyati.
+
+  - callout: life
+    title: Kitob sahifalari
+    text: |
+      O'qituvchi aytadi: "**10-dan 25-sahifagacha** o'qib keling." Bu bitta oraliq — 10, 11, 12, ..., 25 sahifalar. Siz har bir sahifani alohida sanab o'tirmaysiz — faqat boshi va oxirini bilish yetarli.
+
+      Kotlin'da bu `10..25` deb yoziladi.
+
+  - md: |
+      ### Diapazon yaratish
+
+      | Yozuv | Ma'nosi | Elementlar |
+      |---|---|---|
+      | `1..5` | 1 dan 5 gacha, 5 **kiradi** | 1, 2, 3, 4, 5 |
+      | `1..<5` | 1 dan 5 gacha, 5 **kirmaydi** | 1, 2, 3, 4 |
+      | `1 until 5` | `1..<5` bilan bir xil | 1, 2, 3, 4 |
+      | `5 downTo 1` | kamayish tartibida | 5, 4, 3, 2, 1 |
+      | `1..10 step 3` | 3 qadam bilan | 1, 4, 7, 10 |
+      | `10 downTo 0 step 5` | kamayib, 5 qadam bilan | 10, 5, 0 |
+      | `'a'..'e'` | belgilar diapazoni | a, b, c, d, e |
+
+  - md: |
+      Diapazon elementlarini ko'rish uchun `joinToString(" ")` funksiyasidan foydalanamiz: u barcha elementlarni berilgan ajratuvchi bilan bitta satrga birlashtiradi.
+
+  - code: |
+      fun main() {
+          println((1..5).joinToString(" "))
+          println((1..<5).joinToString(" "))
+          println((5 downTo 1).joinToString(" "))
+          println((1..10 step 3).joinToString(" "))
+          println(('a'..'e').joinToString(""))
+      }
+
+  - range: true
+    title: "O'zingiz sinab ko'ring: diapazon tadqiqotchisi"
+
+  - md: |
+      Tadqiqotchida sinab ko'ring:
+
+      - boshini oxiridan katta qilib `..` ni tanlang — nima bo'ladi?
+      - `step` ni 3 qilib, oxirgi element har doim ham "oxiri"ga teng bo'ladimi?
+
+  - callout: remember
+    title: "Bo'sh diapazon"
+    text: |
+      `5..1` — **bo'sh** diapazon! `..` doim o'sish tartibida sanaydi. Boshi oxiridan katta bo'lsa, unda birorta ham element yo'q. Kamayish tartibi kerak bo'lsa — `downTo`: `5 downTo 1`.
+
+  - check:
+      choice: "Qaysi diapazonda aynan 0, 1, 2, 3, 4 sonlari bor?"
+      options: ["`0..5`", "`0..<5`", "`1..5`", "`5 downTo 0`"]
+      answer: 1
+      why: "`0..<5` — 0 dan boshlab, 5 kirmaydi. `0..5` da 5 ham bor, `5 downTo 0` da 6 ta element."
+
+  - md: |
+      ### in — tegishlimi?
+
+      `x in a..b` — `x` diapazonga tegishli bo'lsa `true`. Bu `x >= a && x <= b` ning chiroyli va qisqa yozuvi. `!in` — teskarisi, "tegishli emas".
+
+  - code: |
+      fun main() {
+          val yosh = 15
+          println(yosh in 13..19)
+          println(yosh !in 13..19)
+          println('k' in 'a'..'z')
+          println(7 in 1..10 step 2)
+
+          if (yosh in 0..<18) {
+              println("Voyaga yetmagan")
+          }
+      }
+
+  - compare:
+      - label: in bilan
+        good: true
+        code: |
+          if (ball in 71..85) println(4)
+      - label: Taqqoslash bilan
+        good: true
+        code: |
+          if (ball >= 71 && ball <= 85) println(4)
+    note: Ikkalasi ham to'g'ri. `in` qisqaroq va xato qilish qiyinroq (masalan, `>=` o'rniga `>` yozib qo'yish).
+
+  - md: |
+      ### Diapazon funksiyalari
+
+      Diapazon — bu sonlar to'plami, va uning foydali funksiyalari bor:
+
+  - code: |
+      fun main() {
+          val r = 1..100
+          println(r.sum())
+          println(r.count())
+          println(r.first)
+          println(r.last)
+          println((1..10 step 4).last)
+          println((2..20 step 2).sum())
+          println((10..1).count())
+      }
+
+  - md: |
+      E'tibor bering: `(1..10 step 4).last` — `9`, 10 emas! Qadamlar 1, 5, 9. Keyingisi 13 bo'lardi — u oraliqdan tashqarida. `step` bilan oxirgi element "oxiri"dan kichik bo'lishi mumkin.
+
+  - callout: mistake
+    text: |
+      - `step` faqat **musbat** bo'ladi: `10..1 step -1` — xato. Kamayish uchun `downTo`.
+      - Qavslar muhim: `1..5.sum()` emas, `(1..5).sum()`. Aks holda Kotlin `5.sum()` ni hisoblamoqchi bo'ladi.
+
+  - callout: java
+    text: |
+      Java'da diapazonlar yo'q — o'rniga `for (int i = 1; i <= 5; i++)` yoziladi. Python'da `range(1, 6)` bor, lekin u oxirini **qo'shmaydi**. Kotlin'da ikkalasi ham bor: `1..5` (oxiri kiradi) va `1..<5` (kirmaydi). Qaysi biri kerakligini doim o'ylab tanlang.
+
+  - md: |
+      ### Xulosa
+
+      - `a..b` — a dan b gacha, ikkalasi ham kiradi. `a..<b` yoki `a until b` — b kirmaydi.
+      - `b downTo a` — kamayish tartibida. `step k` — qadam.
+      - `a > b` bo'lsa, `a..b` bo'sh.
+      - `x in a..b` — tegishlilik, `x !in a..b` — tegishli emas.
+      - `sum()`, `count()`, `first`, `last`, `joinToString(" ")`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println((3..7).joinToString(","))
+      }
+    options: ["3,4,5,6,7", "3,4,5,6", "4,5,6,7", "3,7"]
+    why: "`..` — ikkala chegara ham kiradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println((10 downTo 1 step 3).joinToString(" "))
+      }
+    options: ["10 7 4 1", "10 7 4", "1 4 7 10", "10 9 8 7"]
+    why: "10 dan boshlab 3 tadan kamayadi: 10, 7, 4, 1."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println((5..1).count())
+      }
+    options: ["0", "5", "4", "-4"]
+    why: "`5..1` — bo'sh diapazon: `..` faqat o'sish tartibida sanaydi."
+
+  - choice: "`x in 1..<10` qaysi ifodaga teng?"
+    options:
+      - "`x >= 1 && x <= 10`"
+      - "`x >= 1 && x < 10`"
+      - "`x > 1 && x < 10`"
+      - "`x > 1 && x <= 10`"
+    answer: 1
+    why: "Boshi (1) kiradi, oxiri (10) kirmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println((1..10).sum())
+          println((0..20 step 5).last)
+      }
+    options:
+      - "55\n20"
+      - "45\n20"
+      - "55\n15"
+      - "10\n20"
+    why: "1 + 2 + ... + 10 = 55. `0..20 step 5` — 0, 5, 10, 15, 20, oxirgisi 20."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println((1..12 step 5).last)
+      }
+    options: ["11", "12", "10", "6"]
+    why: "1, 6, 11 — keyingisi 16 bo'lardi, u 12 dan katta. Oxirgi element — 11."
+
+  - fill: "5, 4, 3, 2, 1 diapazonini yarating."
+    code: |
+      fun main() {
+          println((5 ___ 1).joinToString(" "))
+      }
+    answer: [downTo]
+    why: "Kamayish tartibi — `downTo`. `5..1` esa bo'sh bo'lardi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 25
+          println(x !in 1..20)
+          println(x !in 20..30)
+      }
+    options:
+      - "true\nfalse"
+      - "false\ntrue"
+      - "true\ntrue"
+      - "false\nfalse"
+    why: "25 `1..20` da yo'q — \"tegishli emas\" rost. `20..30` da esa bor — `false`."
+
+  - choice: "Belgi kichik lotin harfi ekanini qaysi ifoda tekshiradi?"
+    options: ["`c in a..z`", "`c in 'a'..'z'`", "`c in \"a\"..\"z\"`", "`c in 'a'..<'z'`"]
+    answer: 1
+    why: "Belgilar `'...'` bilan yoziladi va `..` oxirini qo'shadi. `'a'..<'z'` esa `z` ni chiqarib tashlaydi."
+
+tasks:
+  - id: teen
+    title: O'smirmi?
+    level: 1
+    text: |
+      Yosh berilgan. 13 dan 19 gacha (ikkalasi ham kiradi) bo'lsa `o'smir`, aks holda `o'smir emas` chiqaring. `in` dan foydalaning.
+    solution: |
+      fun main() {
+          val y = readln().toInt()
+          println(if (y in 13..19) "o'smir" else "o'smir emas")
+      }
+    tests:
+      - in: "13"
+      - in: "19"
+      - in: "12"
+      - in: "20"
+      - in: "16"
+    rules:
+      - re: '\bin\b'
+        must: true
+        msg: "`in` operatoridan foydalaning."
+    hints:
+      - "`if (y in 13..19) ...`"
+
+  - id: show-range
+    title: Diapazonni chiqarish
+    level: 1
+    text: |
+      Ikki butun son `a` va `b` bitta qatorda berilgan (a ≤ b). `a` dan `b` gacha barcha sonlarni bitta qatorda, bo'sh joy bilan chiqaring. Sikldan foydalanmang — diapazon va `joinToString` yetarli.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println((a..b).joinToString(" "))
+      }
+    tests:
+      - in: "1 5"
+      - in: "-2 2"
+      - in: "7 7"
+      - in: "0 20"
+    rules:
+      - re: '\b(while|for)\b'
+        must: false
+        msg: "Bu topshiriqda sikl ishlatmang — `(a..b).joinToString(\" \")`."
+    hints:
+      - "`(a..b).joinToString(\" \")`"
+
+  - id: countdown
+    title: Teskari sanoq
+    level: 1
+    text: |
+      Butun son `n` berilgan (0 ≤ n ≤ 100). `n` dan 0 gacha sonlarni bitta qatorda, bo'sh joy bilan chiqaring, keyin yangi qatorda `Start!`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println((n downTo 0).joinToString(" "))
+          println("Start!")
+      }
+    tests:
+      - in: "5"
+      - in: "0"
+      - in: "10"
+    hints:
+      - "`(n downTo 0).joinToString(\" \")`"
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println((n downTo 1).joinToString(" "))
+            println("Start!")
+        }
+
+  - id: sum-range
+    title: Oraliq yig'indisi
+    level: 2
+    text: |
+      Ikki butun son `a` va `b` bitta qatorda berilgan (−10⁴ ≤ a, b ≤ 10⁴). Ular orasidagi barcha butun sonlar yig'indisini chiqaring (`a` va `b` ham kiradi). Diqqat: `a` `b` dan katta bo'lishi ham mumkin!
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println((minOf(a, b)..maxOf(a, b)).sum())
+      }
+    tests:
+      - in: "1 10"
+      - in: "10 1"
+      - in: "-5 5"
+      - in: "3 3"
+      - in: "-10000 10000"
+      - in: "100 -3"
+    hints:
+      - "`a > b` bo'lsa, `a..b` bo'sh — yig'indi 0 chiqadi."
+      - "Kichigidan kattasigacha: `(minOf(a, b)..maxOf(a, b)).sum()`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println((a..b).sum())
+        }
+
+  - id: multiples
+    title: Karralilar
+    level: 2
+    text: |
+      Uch butun son `a`, `b`, `k` bitta qatorda berilgan (1 ≤ a ≤ b ≤ 10⁶, 1 ≤ k ≤ 10⁶). `a` dan boshlab `k` qadam bilan `b` gacha yurilsa, nechta son bo'ladi va ularning eng oxirgisi qaysi? Ikki qatorda chiqaring.
+
+      **Misol:** `1 10 4` → sonlar 1, 5, 9: `3` va `9`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val k = p[2].toInt()
+          val r = a..b step k
+          println(r.count())
+          println(r.last)
+      }
+    tests:
+      - in: "1 10 4"
+      - in: "1 10 1"
+      - in: "5 5 3"
+      - in: "2 20 2"
+      - in: "1 1000000 7"
+    hints:
+      - "`val r = a..b step k`, keyin `r.count()` va `r.last`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            val k = p[2].toInt()
+            println((b - a) / k)
+            println(b)
+        }
+
+  - id: char-type
+    title: Belgi turi
+    level: 2
+    text: |
+      Bitta belgi berilgan. Uning turini chiqaring:
+
+      - kichik lotin harfi (`a`–`z`) → `kichik harf`
+      - katta lotin harfi (`A`–`Z`) → `katta harf`
+      - raqam (`0`–`9`) → `raqam`
+      - boshqa → `boshqa belgi`
+
+      `when` va `in` bilan yeching.
+    solution: |
+      fun main() {
+          val c = readln()[0]
+          println(when (c) {
+              in 'a'..'z' -> "kichik harf"
+              in 'A'..'Z' -> "katta harf"
+              in '0'..'9' -> "raqam"
+              else -> "boshqa belgi"
+          })
+      }
+    tests:
+      - in: "a"
+      - in: "z"
+      - in: "Q"
+      - in: "0"
+      - in: "9"
+      - in: "#"
+    hints:
+      - "`in 'a'..'z' -> \"kichik harf\"`"
+    wrong:
+      - |
+        fun main() {
+            val c = readln()[0]
+            println(when (c) {
+                in 'a'..<'z' -> "kichik harf"
+                in 'A'..<'Z' -> "katta harf"
+                in '0'..<'9' -> "raqam"
+                else -> "boshqa belgi"
+            })
+        }
+
+  - id: gauss
+    title: Gauss usuli
+    level: 3
+    bonus: true
+    text: |
+      Rivoyatlarga ko'ra, kichkina Gauss 1 dan 100 gacha sonlar yig'indisini bir zumda topgan: `n * (n + 1) / 2`.
+
+      `n` berilgan (1 ≤ n ≤ 10⁹). `1 + 2 + ... + n` ni chiqaring. Diqqat: bunday katta `n` uchun `(1..n).sum()` juda sekin va `Int` ga sig'maydi — formuladan va `Long` dan foydalaning.
+    solution: |
+      fun main() {
+          val n = readln().toLong()
+          println(n * (n + 1) / 2)
+      }
+    tests:
+      - in: "100"
+      - in: "1"
+      - in: "1000000000"
+      - in: "999999999"
+    timeLimitMs: 1000
+    hints:
+      - "`n` ni `Long` qilib o'qing: `readln().toLong()`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println(n * (n + 1) / 2)
+        }

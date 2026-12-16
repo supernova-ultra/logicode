@@ -1,0 +1,90 @@
+id: 164
+slug: valid-parenthesis-string
+difficulty: medium
+tags: [string, greedy, dp, stack]
+title:
+  uz: Yulduzchali qavslar satri
+  en: Valid Parenthesis String
+function:
+  name: checkValidString
+  params:
+    - {name: s, type: string}
+  returns: bool
+statement:
+  uz: |
+    Faqat `(`, `)` va `*` belgilaridan iborat `s` satri berilgan. Har bir `*` ni `(`, `)` yoki bo'sh satr deb hisoblash mumkin.
+
+    Yulduzchalarni shunday tanlash mumkinmi, shunda qavslar **to'g'ri** joylashsin? To'g'ri satrda har bir `(` ga undan keyin keladigan `)` mos keladi va aksincha.
+  en: |
+    Given a string `s` of only `(`, `)` and `*`, each `*` may be treated as `(`, `)` or an empty string.
+
+    Can the stars be chosen so that the brackets are **valid**? In a valid string every `(` has a matching `)` after it, and every `)` has a matching `(` before it.
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s[i] is '(', ')' or '*'."
+examples:
+  - input: {s: "()"}
+  - input: {s: "(*)"}
+  - input: {s: "(*))"}
+    explanation:
+      uz: "* ni ( deb olsak: (()) — to'g'ri."
+      en: "Taking * as (: (()) — valid."
+  - input: {s: "*("}
+    explanation:
+      uz: "Oxirgi ( dan keyin hech narsa yo'q — uni yopib bo'lmaydi."
+      en: "Nothing comes after the last ( — it cannot be closed."
+hints:
+  - uz: Ochiq qavslar sonini aniq bilmaymiz, lekin uning mumkin bo'lgan **oralig'ini** `[lo, hi]` kuzatish mumkin.
+    en: We do not know the exact number of open brackets, but we can track its possible **range** `[lo, hi]`.
+  - uz: "`(` — ikkalasi `+1`; `)` — ikkalasi `−1`; `*` — `lo − 1`, `hi + 1`. `hi < 0` bo'lsa — yolg'on; `lo` ni 0 dan pastga tushirmang."
+    en: "`(` — both `+1`; `)` — both `−1`; `*` — `lo − 1`, `hi + 1`. If `hi < 0` — false; never let `lo` go below 0."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ochiq qavslar oralig'i
+    Yulduzchasiz satrda bitta hisoblagich yetarli: `(` da `+1`, `)` da `−1`, hech qachon manfiy bo'lmasligi va oxirida 0 bo'lishi kerak.
+
+    Yulduzcha bilan ochiq qavslar soni bitta son emas, balki bir nechta qiymat bo'lishi mumkin. Ularning **eng kichigi** `lo` va **eng kattasi** `hi` ni kuzatamiz:
+    - `(` — `lo += 1`, `hi += 1`,
+    - `)` — `lo −= 1`, `hi −= 1`,
+    - `*` — `lo −= 1` (uni `)` deb olsak), `hi += 1` (uni `(` deb olsak).
+
+    ### Ikki qoida
+    - `hi < 0` — hatto barcha `*` ni `(` deb olsak ham yopuvchi qavslar ko'p: javob `false`.
+    - `lo < 0` bo'lsa `lo = 0` — manfiy ochiq qavslar soni ma'nosiz; bu shunchaki ba'zi `*` lar `)` emas, bo'sh bo'lishi kerakligini bildiradi.
+
+    Oxirida `lo == 0` bo'lsa — barcha qavslarni yopish mumkin: `true`.
+
+    ### Nega bu oraliq uzluksiz
+    `lo` va `hi` orasidagi har bir qiymat (juft-toqligi bo'yicha emas, barchasi — bo'sh yulduzcha tufayli) haqiqatda erishiladi. Shuning uchun faqat chegaralarni kuzatish yetarli.
+
+    ### Misolda ko'rib chiqamiz
+    `(*))`: `(` → `[1, 1]`; `*` → `[0, 2]`; `)` → `[0, 1]` (−1 dan 0 ga); `)` → `[0, 0]`. Oxirida `lo = 0` — **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### A range of open brackets
+    Without stars one counter is enough: `+1` on `(`, `−1` on `)`, never negative and 0 at the end.
+
+    With stars the number of open brackets is not one number but several possible values. Track their **smallest** `lo` and **largest** `hi`:
+    - `(` — `lo += 1`, `hi += 1`,
+    - `)` — `lo −= 1`, `hi −= 1`,
+    - `*` — `lo −= 1` (taking it as `)`), `hi += 1` (taking it as `(`).
+
+    ### Two rules
+    - `hi < 0` — even with every `*` as `(` there are too many closing brackets: the answer is `false`.
+    - if `lo < 0`, set `lo = 0` — a negative number of open brackets makes no sense; it just means some `*` must be empty rather than `)`.
+
+    If `lo == 0` at the end, every bracket can be closed: `true`.
+
+    ### Why the range has no gaps
+    Every value between `lo` and `hi` is really reachable (all of them, thanks to empty stars). So tracking the two ends is enough.
+
+    ### Walkthrough
+    `(*))`: `(` → `[1, 1]`; `*` → `[0, 2]`; `)` → `[0, 1]` (−1 raised to 0); `)` → `[0, 0]`. At the end `lo = 0` — **true**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

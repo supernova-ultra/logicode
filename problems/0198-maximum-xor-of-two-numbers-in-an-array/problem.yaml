@@ -1,0 +1,79 @@
+id: 198
+slug: maximum-xor-of-two-numbers-in-an-array
+difficulty: medium
+tags: [array, bit-manipulation, trie, hash-table, greedy]
+title:
+  uz: Massivdagi ikki sonning eng katta XOR qiymati
+  en: Maximum XOR of Two Numbers in an Array
+function:
+  name: findMaximumXOR
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan butun sonlar massivi `nums` berilgan. `0 <= i <= j < n` bo'lgan barcha juftliklar orasida `nums[i] XOR nums[j]` ning eng katta qiymatini qaytaring.
+
+    `XOR` — bitlar bo'yicha "istisno qiluvchi yoki": natija biti bitlar har xil bo'lganda 1 bo'ladi.
+
+    ![5 XOR 25 = 28 — bitlar har xil bo'lgan joyda 1](img/xor-bits.webp)
+  en: |
+    Given an array `nums` of non-negative integers, return the largest value of `nums[i] XOR nums[j]` over all pairs with `0 <= i <= j < n`.
+
+    `XOR` is the bitwise "exclusive or": a result bit is 1 when the two bits differ.
+
+    ![5 XOR 25 = 28 — a 1 where the bits differ](img/xor-bits.webp)
+constraints:
+  - "1 <= nums.length <= 2 * 10^5"
+  - "0 <= nums[i] <= 2^31 - 1"
+examples:
+  - input: {nums: [3, 10, 5, 25, 2, 8]}
+    explanation:
+      uz: "5 XOR 25 = 00101 XOR 11001 = 11100 = 28."
+      en: "5 XOR 25 = 00101 XOR 11001 = 11100 = 28."
+  - input: {nums: [14, 70, 53, 83, 49, 91, 36, 80, 92, 51, 66, 70]}
+  - input: {nums: [7]}
+    explanation:
+      uz: "Yagona juftlik — (0, 0): 7 XOR 7 = 0."
+      en: "The only pair is (0, 0): 7 XOR 7 = 0."
+hints:
+  - uz: "XOR ning eng katta bo'lishi uchun **eng katta bitdan** boshlab har bir bitni 1 qilishga harakat qilish kerak — yuqori bit pastdagilarning hammasidan qimmat."
+    en: "To make the XOR as big as possible, try to set each bit to 1 starting from the **highest** — a high bit is worth more than all lower bits together."
+  - uz: "Sonlarni bitlari bo'yicha (yuqoridan pastga) ikkilik **trie** ga joylang. Har bir son uchun trie da har qadamda qarama-qarshi bitli shoxga borishga harakat qiling."
+    en: "Put the numbers into a binary **trie** by their bits (high to low). For each number walk the trie, trying to take the branch with the opposite bit at every step."
+complexity: {time: "O(n · 31)", space: "O(n · 31)"}
+editorial:
+  uz: |
+    ### Ochko'z g'oya
+    `2^b` bitning qiymati undan pastdagi barcha bitlar yig'indisidan (`2^b − 1`) katta. Demak, javobni yuqori bitdan boshlab quramiz: har bir bitni, agar iloji bo'lsa, 1 qilamiz.
+
+    ### Ikkilik trie
+    Har bir sonni 31 bitli yo'l sifatida trie ga qo'shamiz: ildizdan boshlab 30-bit, 29-bit, ..., 0-bit. Har tugunda ikkitagacha bola: `0` va `1`.
+
+    Son `x` uchun eng yaxshi juftni topish: ildizdan tushamiz, `b`-qadamda `x` ning biti `t` bo'lsa, `1 − t` bolasiga borishga harakat qilamiz — u bor bo'lsa, javobning `b`-biti 1 bo'ladi; yo'q bo'lsa, `t` bolasiga boramiz.
+
+    Hamma sonlarni avval trie ga qo'shib, keyin har biri uchun yurish yetarli (`i = j` juftlik ham ruxsat etilgan, u 0 beradi).
+
+    ### Trie siz usul
+    Javobni bitma-bit quramiz. `b`-bitda "javob shu bitda 1 bo'la oladimi?" deb so'raymiz: `cand = ans | (1 << b)`. Hamma sonlarning yuqori bitlari (prefikslari) to'plamini olamiz; `p XOR q = cand` bo'lishi `p XOR cand = q` ekanligiga teng — buni to'plamdan tekshirish mumkin. Bu 31 marta `O(n)`.
+
+    ### Murakkablik
+    - Vaqt: **O(n · 31)**.
+    - Xotira: **O(n · 31)** — trie tugunlari (to'plamli usulda `O(n)`).
+  en: |
+    ### The greedy idea
+    Bit `2^b` is worth more than all lower bits together (`2^b − 1`). So build the answer from the highest bit down: set each bit to 1 if that is possible.
+
+    ### A binary trie
+    Add every number to a trie as a 31-bit path: from the root bit 30, bit 29, ..., bit 0. Every node has up to two children: `0` and `1`.
+
+    The best partner for `x`: walk down from the root; at step `b`, if `x` has bit `t`, try the child `1 − t` — if it exists, bit `b` of the answer is 1; otherwise take child `t`.
+
+    It is enough to add all numbers first and then walk for each of them (the pair `i = j` is allowed and gives 0).
+
+    ### Without a trie
+    Build the answer bit by bit. At bit `b` ask "can the answer have a 1 here?": `cand = ans | (1 << b)`. Take the set of all numbers' high bits (prefixes); `p XOR q = cand` is the same as `p XOR cand = q` — check that in the set. That is 31 rounds of `O(n)`.
+
+    ### Complexity
+    - Time: **O(n · 31)**.
+    - Space: **O(n · 31)** — trie nodes (`O(n)` for the set way).

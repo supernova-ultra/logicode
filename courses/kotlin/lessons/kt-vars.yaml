@@ -1,0 +1,490 @@
+id: kt-vars
+title: O'zgaruvchilar — val va var
+minutes: 20
+goals:
+  - O'zgaruvchi nima ekanini va u nima uchun kerakligini tushunasiz
+  - "`val` va `var` farqini bilib olasiz va qaysi birini qachon tanlashni o'rganasiz"
+  - O'zgaruvchiga yaxshi nom berishni o'rganasiz
+
+blocks:
+  - md: |
+      Dasturlar ma'lumot bilan ishlaydi: foydalanuvchining ismi, mahsulot narxi, o'yindagi ochko... Bu ma'lumotlarni qayerdadir **saqlab turish** va kerak bo'lganda **nomi bilan chaqirish** kerak. Buning uchun **o'zgaruvchilar** bor.
+
+  - img: boxes.webp
+    caption: O'zgaruvchi — ustiga nom yozilgan quti. Ichida qiymat saqlanadi.
+
+  - callout: life
+    title: Nomli qutilar
+    text: |
+      Ko'chib o'tayotganda narsalarni qutilarga joylab, ustiga yozib qo'yasiz: "Kitoblar", "Idishlar". Keyin "Kitoblar" qutisini topib, ichini ochasiz.
+
+      O'zgaruvchi ham xuddi shunday: kompyuter xotirasidagi **nomli quti**. Qutining nomi — o'zgaruvchi nomi, ichidagi narsa — uning **qiymati**.
+
+  - code: |
+      fun main() {
+          val ism = "Dilnoza"
+          val yosh = 17
+          println(ism)
+          println(yosh)
+      }
+
+  - md: |
+      `val ism = "Dilnoza"` qatorini so'zma-so'z o'qiymiz:
+
+      - `val` — "yangi quti yaratamiz" (*value* — qiymat);
+      - `ism` — qutining nomi;
+      - `=` — "ichiga joylaymiz". Diqqat: bu matematikadagi "teng" emas, **joylash** belgisi;
+      - `"Dilnoza"` — qutiga joylanadigan qiymat.
+
+      Keyin `println(ism)` qutini ochib, ichidagini ekranga chiqaradi. E'tibor bering: `ism` qo'shtirnoqsiz yozilgan. `println("ism")` esa `ism` degan so'zning o'zini chiqarardi.
+
+  - compare:
+      - label: O'zgaruvchining qiymati
+        good: true
+        code: |
+          val shahar = "Samarqand"
+          println(shahar)   // Samarqand
+      - label: '"shahar" degan so''z'
+        good: false
+        code: |
+          val shahar = "Samarqand"
+          println("shahar") // shahar
+    note: Qo'shtirnoq ichidagi narsa — oddiy matn. Qo'shtirnoqsiz nom — o'zgaruvchi.
+
+  - md: |
+      ### val va var
+
+      Kotlin'da o'zgaruvchi yaratishning ikki yo'li bor:
+
+      - `val` — **o'zgarmas**: qiymat bir marta beriladi va boshqa almashtirilmaydi. Tug'ilgan sana kabi.
+      - `var` — **o'zgaruvchan** (*variable*): qiymatni keyin almashtirish mumkin. Bank hisobidagi pul kabi.
+
+  - trace:
+      code: |
+        fun main() {
+            val ism = "Ali"
+            var ball = 0
+            ball = 10
+            ball = ball + 5
+            println(ism)
+            println(ball)
+        }
+      kinds:
+        ism: val
+        ball: var
+      steps:
+        - line: 2
+          vars: {ism: '"Ali"'}
+          note: "`ism` qutisi yaratildi va ichiga \"Ali\" joylandi. 🔒 belgisi — bu `val`, uni o'zgartirib bo'lmaydi."
+        - line: 3
+          vars: {ism: '"Ali"', ball: "0"}
+          note: "`ball` — `var`, uning qiymati keyin o'zgarishi mumkin. Hozircha 0."
+        - line: 4
+          vars: {ism: '"Ali"', ball: "10"}
+          note: "Eski qiymat (0) o'chib ketdi, o'rniga 10 yozildi. Qayta yozishda `var` so'zi kerak emas."
+        - line: 5
+          vars: {ism: '"Ali"', ball: "15"}
+          note: "Avval o'ng tomon hisoblanadi: `ball + 5` = 10 + 5 = 15. Keyin natija yana `ball` ga joylanadi."
+        - line: 6
+          vars: {ism: '"Ali"', ball: "15"}
+          out: "Ali\n"
+          note: "`ism` qutisidagi qiymat chiqarildi."
+        - line: 7
+          vars: {ism: '"Ali"', ball: "15"}
+          out: "15\n"
+          note: "`ball` ning **hozirgi** qiymati — 15."
+
+  - callout: remember
+    title: "= belgisi — joylash"
+    text: |
+      `ball = ball + 5` matematikada ma'nosiz bo'lardi. Dasturlashda u shunday o'qiladi: "`ball` ning hozirgi qiymatiga 5 ni qo'sh va natijani yana `ball` ga joyla". Har doim **avval o'ng tomon hisoblanadi**, keyin chap tomondagi qutiga yoziladi.
+
+  - md: |
+      `val` ni o'zgartirishga urinsak nima bo'ladi? Kompilyator bunga yo'l qo'ymaydi:
+
+  - code: |
+      fun main() {
+          val tugilganYil = 2008
+          tugilganYil = 2010
+          println(tugilganYil)
+      }
+    error: true
+
+  - md: |
+      `'val' cannot be reassigned` — "val ga qayta qiymat berib bo'lmaydi". Bu xato emas, **himoya**! Siz kompilyatorga "bu qiymat o'zgarmasligi kerak" dedingiz, u esa va'dangizni nazorat qiladi.
+
+  - callout: tip
+    title: Qaysi birini tanlash kerak?
+    text: |
+      Doim **`val` dan boshlang**. Faqat qiymat haqiqatan o'zgarishi kerak bo'lsa, `var` ga almashtiring. Kotlin dasturchilarining oltin qoidasi shu. O'zgarmas qiymatlar dasturni tushunarli va xavfsiz qiladi: qiymat "kutilmaganda" o'zgarib qolmaydi.
+
+  - check:
+      choice: Qaysi qator xato beradi?
+      code: |
+        fun main() {
+            var a = 5
+            val b = 10
+            a = 7
+            b = 12
+        }
+      options: ["2-qator", "3-qator", "4-qator", "5-qator"]
+      answer: 3
+      why: "`b` — `val`. Unga qayta qiymat berish (`b = 12`) mumkin emas. `a` esa `var`, shuning uchun `a = 7` to'g'ri."
+
+  - md: |
+      ### O'zgaruvchi qiymatini nusxalash
+
+      Bir o'zgaruvchining qiymatini boshqasiga berish mumkin. Bunda qiymat **nusxalanadi**: keyin birinchisi o'zgarsa, ikkinchisi o'zgarmaydi.
+
+  - trace:
+      code: |
+        fun main() {
+            var x = 3
+            val y = x
+            x = 100
+            println(x)
+            println(y)
+        }
+      kinds:
+        x: var
+        y: val
+      steps:
+        - line: 2
+          vars: {x: "3"}
+          note: "`x` ga 3 joylandi."
+        - line: 3
+          vars: {x: "3", y: "3"}
+          note: "`x` ning qiymati (3) **nusxalanib**, `y` ga joylandi."
+        - line: 4
+          vars: {x: "100", y: "3"}
+          note: "`x` o'zgardi, lekin `y` da hamon 3. Ular — alohida qutilar."
+        - line: 5
+          vars: {x: "100", y: "3"}
+          out: "100\n"
+        - line: 6
+          vars: {x: "100", y: "3"}
+          out: "3\n"
+
+  - md: |
+      ### Yaxshi nom berish
+
+      Kotlin'da o'zgaruvchi nomlari **camelCase** uslubida yoziladi: birinchi so'z kichik harf bilan, keyingi har bir so'z bosh harf bilan boshlanadi: `tugilganYil`, `umumiyNarx`, `oquvchilarSoni`.
+
+      Qoidalar:
+
+      - nom harf yoki `_` bilan boshlanadi, raqam bilan boshlanmaydi (`1son` — xato);
+      - bo'sh joy bo'lmaydi (`umumiy narx` — xato);
+      - Kotlin'ning maxsus so'zlari (`val`, `var`, `fun`...) nom bo'la olmaydi;
+      - katta-kichik harf farq qiladi: `ism` va `Ism` — ikki xil o'zgaruvchi.
+
+  - compare:
+      - label: Tushunarli nomlar
+        good: true
+        code: |
+          val narx = 12000
+          val soni = 3
+          val jami = narx * soni
+      - label: Ma'nosiz nomlar
+        good: false
+        code: |
+          val a = 12000
+          val b = 3
+          val c = a * b
+    note: Ikkala kod bir xil ishlaydi. Lekin bir oydan keyin qaysi birini tushunish osonroq?
+
+  - callout: tip
+    title: Bir qatorda bir nechta buyruq
+    text: |
+      Odatda har bir buyruq alohida qatorga yoziladi. Lekin ularni **nuqta-vergul** `;` bilan ajratib, bitta qatorga yozish ham mumkin: `var a = 1; a = a + 1; println(a)`. Bu ba'zan qisqa misollarda uchraydi, lekin ko'pincha har buyruqni alohida qatorga yozgan ma'qul.
+
+  - callout: mistake
+    text: |
+      O'zgaruvchini **yaratishdan oldin** ishlatib bo'lmaydi. Kod yuqoridan pastga bajariladi: `println(narx)` qatori `val narx = ...` dan oldin tursa, kompilyator `unresolved reference 'narx'` deydi — "bunday narsani hali bilmayman".
+
+  - md: |
+      ### Xulosa
+
+      - O'zgaruvchi — xotiradagi nomli quti: `val nom = qiymat`.
+      - `val` — qiymatni bir marta beriladi; `var` — qiymatni o'zgartirish mumkin.
+      - `=` — joylash: avval o'ng tomon hisoblanadi, keyin chapdagi qutiga yoziladi.
+      - Qayta yozishda `var` so'zi takrorlanmaydi: `ball = 10`.
+      - Nomlar camelCase'da va ma'noli bo'lsin. Doim `val` dan boshlang.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var son = 4
+          son = son + 3
+          son = son + 3
+          println(son)
+      }
+    options: ["4", "7", "10", "son"]
+    why: "4 → 4+3 = 7 → 7+3 = 10. Har safar o'ng tomon `son` ning **hozirgi** qiymatidan hisoblanadi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val meva = "olma"
+          println("meva")
+          println(meva)
+      }
+    options:
+      - "meva\nolma"
+      - "olma\nolma"
+      - "meva\nmeva"
+      - "olma\nmeva"
+    why: "`\"meva\"` — qo'shtirnoq ichida, demak oddiy matn. `meva` — o'zgaruvchi, uning qiymati `olma`."
+
+  - choice: Qaysi o'zgaruvchi nomi **noto'g'ri**?
+    options: ["`yosh2`", "`umumiyNarx`", "`2yosh`", "`_hisob`"]
+    answer: 2
+    why: Nom raqam bilan boshlanishi mumkin emas. `yosh2` esa to'g'ri — raqam nomning o'rtasida yoki oxirida bo'lishi mumkin.
+
+  - choice: "`val` bilan e'lon qilingan o'zgaruvchiga yangi qiymat bersak nima bo'ladi?"
+    options:
+      - Yangi qiymat yoziladi
+      - Kompilyator xato beradi
+      - Eski qiymat va yangisi qo'shiladi
+      - Dastur ishlaydi, lekin qiymat o'zgarmaydi
+    answer: 1
+    why: "Kompilyator `'val' cannot be reassigned` xatosini beradi va dasturni umuman ishga tushirmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var a = 1
+          var b = a
+          a = 5
+          b = b + a
+          println(b)
+      }
+    options: ["1", "5", "6", "10"]
+    why: "`b` ga `a` ning o'sha paytdagi qiymati (1) nusxalandi. Keyin `a` 5 bo'ldi. `b = 1 + 5 = 6`."
+
+  - fill: Qiymati keyin o'zgaradigan o'zgaruvchini e'lon qiling.
+    code: |
+      fun main() {
+          ___ hisob = 100
+          hisob = 250
+          println(hisob)
+      }
+    answer: [var]
+    why: "Qiymat keyin almashtirilyapti (`hisob = 250`), demak `var` kerak."
+
+  - choice: "Kotlin'da qaysi biri tavsiya qilinadi?"
+    options:
+      - Har doim `var` ishlatish — qulay
+      - Odatiy holda `val`, faqat zarur bo'lsa `var`
+      - Faqat `val` ishlatish, `var` taqiqlangan
+      - Farqi yo'q
+    answer: 1
+    why: O'zgarmas qiymatlar kodni xavfsizroq va tushunarliroq qiladi. Shuning uchun `val` — birinchi tanlov.
+
+  - order: "Ekranga avval `0`, keyin `1` chiqadigan qilib qatorlarni tartiblang."
+    lines:
+      - "fun main() {"
+      - "    var qadam = 0"
+      - "    println(qadam)"
+      - "    qadam = qadam + 1"
+      - "    println(qadam)"
+      - "}"
+    why: O'zgaruvchi avval yaratiladi, keyin chiqariladi, oshiriladi va yana chiqariladi.
+
+tasks:
+  - id: about-me
+    title: Men haqimda
+    level: 1
+    text: |
+      Uchta `val` o'zgaruvchi yarating: `ism` (qiymati `"Aziz"`), `shahar` (`"Buxoro"`) va `yosh` (`16`). Keyin ularni shu tartibda, har birini alohida qatorda chiqaring:
+
+      ```
+      Aziz
+      Buxoro
+      16
+      ```
+    starter: |
+      fun main() {
+          val ism = "Aziz"
+          // qolgan o'zgaruvchilarni yarating
+
+          println(ism)
+      }
+    solution: |
+      fun main() {
+          val ism = "Aziz"
+          val shahar = "Buxoro"
+          val yosh = 16
+          println(ism)
+          println(shahar)
+          println(yosh)
+      }
+    rules:
+      - re: '\bval\s+shahar\b'
+        must: true
+        msg: "`shahar` nomli `val` o'zgaruvchi yarating."
+      - re: '\bval\s+yosh\b'
+        must: true
+        msg: "`yosh` nomli `val` o'zgaruvchi yarating."
+      - re: 'println\s*\(\s*shahar\s*\)'
+        must: true
+        msg: "Shahar nomini qo'shtirnoq ichida emas, `println(shahar)` qilib chiqaring."
+    hints:
+      - "`val shahar = \"Buxoro\"`"
+      - "`println(shahar)` — qo'shtirnoqsiz, aks holda `shahar` so'zining o'zi chiqadi."
+
+  - id: counter
+    title: Hisoblagich
+    level: 1
+    text: |
+      `var hisob = 0` o'zgaruvchisini yarating. Keyin uni uch marta 10 ga oshiring va **har safar** oshirgandan keyin qiymatini chiqaring:
+
+      ```
+      10
+      20
+      30
+      ```
+    solution: |
+      fun main() {
+          var hisob = 0
+          hisob = hisob + 10
+          println(hisob)
+          hisob = hisob + 10
+          println(hisob)
+          hisob = hisob + 10
+          println(hisob)
+      }
+    rules:
+      - re: '\bvar\s+hisob\b'
+        must: true
+        msg: "`var hisob` o'zgaruvchisini yarating."
+      - re: 'println\s*\(\s*\d'
+        must: false
+        msg: Sonlarni to'g'ridan-to'g'ri yozmang — `hisob` ni oshirib, uning qiymatini chiqaring.
+    hints:
+      - "Oshirish: `hisob = hisob + 10`."
+      - "Chiqarish: `println(hisob)`."
+
+  - id: swap
+    title: Qutilarni almashtirish
+    level: 2
+    text: |
+      Ikki o'zgaruvchi berilgan: `var a = "choy"` va `var b = "qahva"`. Ularning **qiymatlarini almashtiring**, keyin `a` va `b` ni chiqaring:
+
+      ```
+      qahva
+      choy
+      ```
+
+      Kodda `"choy"` va `"qahva"` so'zlari faqat bir martadan, boshida yozilsin. Almashtirish o'zgaruvchilar orqali bajarilsin.
+    starter: |
+      fun main() {
+          var a = "choy"
+          var b = "qahva"
+          // a va b qiymatlarini almashtiring
+
+          println(a)
+          println(b)
+      }
+    solution: |
+      fun main() {
+          var a = "choy"
+          var b = "qahva"
+          val vaqtincha = a
+          a = b
+          b = vaqtincha
+          println(a)
+          println(b)
+      }
+    rules:
+      - re: '(""[\s\S]*){3}'
+        must: false
+        msg: Qiymatlarni qaytadan yozmang — almashtirishni o'zgaruvchilar orqali bajaring.
+    hints:
+      - "Ikki stakandagi suyuqlikni almashtirish uchun **uchinchi** bo'sh stakan kerak bo'ladi."
+      - "`val vaqtincha = a`, keyin `a = b`, keyin `b = vaqtincha`."
+    wrong:
+      - |
+        fun main() {
+            var a = "choy"
+            var b = "qahva"
+            a = "qahva"
+            b = "choy"
+            println(a)
+            println(b)
+        }
+      - |
+        fun main() {
+            var a = "choy"
+            var b = "qahva"
+            a = b
+            b = a
+            println(a)
+            println(b)
+        }
+    explain: |
+      Agar to'g'ridan-to'g'ri `a = b` desak, `a` dagi "choy" yo'qolib ketadi. Shuning uchun avval uni vaqtincha o'zgaruvchiga saqlab qo'yamiz.
+
+  - id: fix-val
+    title: Xatoni tuzating
+    level: 2
+    text: |
+      Quyidagi kod kompilyatsiya bo'lmayapti. Xatoni toping va tuzating. Natija:
+
+      ```
+      5
+      6
+      ```
+    starter: |
+      fun main() {
+          val qadam = 5
+          println(qadam)
+          qadam = qadam + 1
+          println(qadam)
+      }
+    solution: |
+      fun main() {
+          var qadam = 5
+          println(qadam)
+          qadam = qadam + 1
+          println(qadam)
+      }
+    rules:
+      - re: 'println\s*\(\s*6\s*\)'
+        must: false
+        msg: "6 ni qo'lda yozmang — o'zgaruvchini oshiring."
+    hints:
+      - Qaysi so'z o'zgaruvchini o'zgarmas qilib qo'yadi?
+
+  - id: chain
+    title: Zanjir
+    level: 3
+    bonus: true
+    text: |
+      Faqat **bitta** `var x = 2` o'zgaruvchisi bilan, uning qiymatini ketma-ket o'zgartirib, quyidagini chiqaring:
+
+      ```
+      2
+      4
+      16
+      256
+      ```
+
+      (Har bir son oldingisining o'ziga ko'paytmasi: `x = x * x`.)
+    solution: |
+      fun main() {
+          var x = 2
+          println(x)
+          x = x * x
+          println(x)
+          x = x * x
+          println(x)
+          x = x * x
+          println(x)
+      }
+    rules:
+      - re: '\d{2,}'
+        must: false
+        msg: Katta sonlarni qo'lda yozmang — ularni `x = x * x` bilan hosil qiling.
+    hints:
+      - "`*` — ko'paytirish belgisi."

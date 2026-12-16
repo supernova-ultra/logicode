@@ -1,0 +1,98 @@
+id: 8
+slug: palindrome-number
+difficulty: beginner
+tags: [math]
+title:
+  uz: Palindrom son
+  en: Palindrome Number
+function:
+  name: isPalindrome
+  params:
+    - {name: x, type: int}
+  returns: bool
+statement:
+  uz: |
+    Butun son `x` berilgan. Agar u **palindrom** bo'lsa — ya'ni chapdan o'ngga va o'ngdan chapga bir xil o'qilsa — `true`, aks holda `false` qaytaring.
+
+    Masalan, `121` palindrom, `123` esa palindrom emas.
+  en: |
+    Given an integer `x`, return `true` if it is a **palindrome** — it reads the same left to right and right to left — and `false` otherwise.
+
+    For example, `121` is a palindrome and `123` is not.
+constraints:
+  - "-2^31 <= x <= 2^31 - 1"
+examples:
+  - input: {x: 121}
+  - input: {x: -121}
+    explanation:
+      uz: Chapdan o'ngga `-121`, o'ngdan chapga `121-`. Bir xil emas.
+      en: Left to right it is `-121`, right to left `121-`. Not the same.
+  - input: {x: 10}
+    explanation:
+      uz: Teskarisi `01`, bu `10` emas.
+      en: Reversed it is `01`, which is not `10`.
+hints:
+  - uz: Manfiy sonlar hech qachon palindrom bo'lmaydi. Nima uchun?
+    en: Negative numbers are never palindromes. Why?
+  - uz: Sonni raqamlar bo'yicha teskari aylantiring va asl son bilan solishtiring. To'lib ketishdan saqlanish uchun `long` ishlating.
+    en: Reverse the number digit by digit and compare it with the original. Use a `long` to avoid overflow.
+complexity: {time: "O(log x)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    Sonni teskari aylantirib olamiz va asl son bilan solishtiramiz. Teng bo'lsa — palindrom.
+
+    Sonni teskari aylantirish "Raqamlar yig'indisi" masalasidagi usulga o'xshaydi: oxirgi raqamni `x % 10` bilan olamiz va uni yangi sonning **oxiriga** qo'shamiz: `rev = rev * 10 + raqam`.
+
+    ### Qadamlar
+    1. Agar `x < 0` bo'lsa, `false` qaytaring — minus belgisi faqat bitta tomonda turadi.
+    2. `rev = 0`, `t = x`.
+    3. `t > 0` ekan: `rev = rev * 10 + t % 10`, `t = t / 10`.
+    4. `rev == x` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `x = 121`:
+
+    | t | t % 10 | rev |
+    |---|---|---|
+    | 121 | 1 | 1 |
+    | 12 | 2 | 12 |
+    | 1 | 1 | 121 |
+
+    `rev = 121 = x` → **true**.
+
+    ### To'lib ketish (overflow) haqida
+    `x = 2 147 483 647` ni teskari aylantirsak, `7 463 847 412` chiqadi — bu `int` ga sig'maydi! Shuning uchun Java, Kotlin va C++ da `rev` ni `long` turida saqlang.
+
+    ### Murakkablik
+    - Vaqt: **O(log x)** — raqamlar soniga proporsional.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    Reverse the number and compare it with the original. If they are equal, it is a palindrome.
+
+    Reversing works like in "Sum of Digits": take the last digit with `x % 10` and append it to the **end** of a new number: `rev = rev * 10 + digit`.
+
+    ### Steps
+    1. If `x < 0`, return `false` — the minus sign is only on one side.
+    2. `rev = 0`, `t = x`.
+    3. While `t > 0`: `rev = rev * 10 + t % 10`, `t = t / 10`.
+    4. Return `rev == x`.
+
+    ### Walkthrough
+    `x = 121`:
+
+    | t | t % 10 | rev |
+    |---|---|---|
+    | 121 | 1 | 1 |
+    | 12 | 2 | 12 |
+    | 1 | 1 | 121 |
+
+    `rev = 121 = x` → **true**.
+
+    ### About overflow
+    Reversing `x = 2,147,483,647` gives `7,463,847,412`, which does not fit in an `int`! In Java, Kotlin and C++ keep `rev` in a `long`.
+
+    ### Complexity
+    - Time: **O(log x)** — proportional to the number of digits.
+    - Space: **O(1)**.

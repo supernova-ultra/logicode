@@ -1,0 +1,103 @@
+id: 117
+slug: letter-combinations-of-a-phone-number
+difficulty: medium
+tags: [string, backtracking, hash-table]
+title:
+  uz: Telefon tugmalaridagi harflar
+  en: Letter Combinations of a Phone Number
+function:
+  name: letterCombinations
+  params:
+    - {name: digits, type: string}
+  returns: "string[]"
+compare: anyOrder
+statement:
+  uz: |
+    Eski telefonlarda har bir raqam tugmasida bir nechta harf bor edi:
+
+    | raqam | harflar |
+    |---|---|
+    | 2 | abc |
+    | 3 | def |
+    | 4 | ghi |
+    | 5 | jkl |
+    | 6 | mno |
+    | 7 | pqrs |
+    | 8 | tuv |
+    | 9 | wxyz |
+
+    `2`–`9` raqamlaridan iborat `digits` satri berilgan. Bu raqamlar bilan yozish mumkin bo'lgan barcha harf birikmalarini qaytaring. Tartib ixtiyoriy. `digits` bo'sh bo'lsa — bo'sh ro'yxat.
+  en: |
+    On old phones every digit key had several letters:
+
+    | digit | letters |
+    |---|---|
+    | 2 | abc |
+    | 3 | def |
+    | 4 | ghi |
+    | 5 | jkl |
+    | 6 | mno |
+    | 7 | pqrs |
+    | 8 | tuv |
+    | 9 | wxyz |
+
+    Given a string `digits` of the digits `2`–`9`, return all letter combinations these digits can type, in any order. If `digits` is empty, return an empty list.
+constraints:
+  - "0 <= digits.length <= 4"
+  - "digits[i] is a digit from '2' to '9'."
+examples:
+  - input: {digits: "23"}
+    explanation:
+      uz: "2 → a, b, c; 3 → d, e, f. Har bir juftlik: 3 · 3 = 9 ta birikma."
+      en: "2 → a, b, c; 3 → d, e, f. Every pair: 3 · 3 = 9 combinations."
+  - input: {digits: ""}
+  - input: {digits: "2"}
+hints:
+  - uz: Raqamlarni birma-bir ko'ring. Har bir raqam uchun uning har bir harfini tanlab, keyingi raqamga o'ting.
+    en: Go through the digits one by one. For every digit try each of its letters and move on to the next digit.
+  - uz: Bo'sh satr alohida holat — javob `[""]` emas, bo'sh ro'yxat.
+    en: The empty string is a special case — the answer is an empty list, not `[""]`.
+complexity: {time: "O(4^n · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Ortga qaytish
+    Birikmani harfma-harf quramiz. `i`-qadamda `digits[i]` tugmasidagi har bir harfni sinab ko'ramiz, uni qo'shib keyingi raqamga o'tamiz va qaytgach olib tashlaymiz. Uzunlik `n` ga yetganda birikma tayyor.
+
+    ### Misolda ko'rib chiqamiz
+    `digits = "23"`:
+    - `a` → `ad`, `ae`, `af`,
+    - `b` → `bd`, `be`, `bf`,
+    - `c` → `cd`, `ce`, `cf`.
+
+    Jami **9** ta.
+
+    ### Boshqa usul: navbat bilan
+    `[""]` dan boshlab, har bir raqam uchun ro'yxatdagi har bir satrga shu raqamning har bir harfini qo'shamiz. Natija xuddi shu.
+
+    ### Bo'sh kirish
+    `digits = ""` bo'lsa, hech qanday raqam bosilmagan — birikma yo'q, javob `[]`.
+
+    ### Murakkablik
+    - Vaqt: **O(4^n · n)** — ko'pi bilan `4^n` birikma, har biri uzunligi `n`.
+    - Xotira: **O(n)** — rekursiya (javobdan tashqari).
+  en: |
+    ### Backtracking
+    Build a combination letter by letter. At step `i`, try every letter on the key `digits[i]`: add it, move to the next digit, and remove it when you come back. When the length reaches `n`, the combination is ready.
+
+    ### Walkthrough
+    `digits = "23"`:
+    - `a` → `ad`, `ae`, `af`,
+    - `b` → `bd`, `be`, `bf`,
+    - `c` → `cd`, `ce`, `cf`.
+
+    **9** in total.
+
+    ### Another way: level by level
+    Start with `[""]`, and for every digit append each of its letters to every string in the list. The result is the same.
+
+    ### Empty input
+    If `digits = ""`, no key was pressed — there is no combination, the answer is `[]`.
+
+    ### Complexity
+    - Time: **O(4^n · n)** — at most `4^n` combinations, each of length `n`.
+    - Space: **O(n)** — the recursion (besides the answer).

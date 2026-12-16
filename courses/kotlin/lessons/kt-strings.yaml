@@ -1,0 +1,495 @@
+id: kt-strings
+title: Satrlar va shablonlar
+minutes: 20
+goals:
+  - "Satr shablonlari — `$nom` va `${ifoda}` bilan matn yig'ishni o'rganasiz"
+  - "Satr uzunligi, belgilari va asosiy funksiyalari bilan tanishasiz"
+  - "Ko'p qatorli (raw) satrlarni yozishni o'rganasiz"
+
+blocks:
+  - md: |
+      Shu paytgacha matnni bo'laklardan `+` bilan yig'ib keldik:
+
+      ```kotlin
+      println("Salom, " + ism + "! Siz " + yosh + " yoshdasiz.")
+      ```
+
+      Ishlaydi, lekin o'qish qiyin: qo'shtirnoqlar, plyuslar, bo'sh joylar... Birini unutsangiz, so'zlar yopishib qoladi. Kotlin'da buning ancha chiroyli yo'li bor — **satr shablonlari**.
+
+  - callout: life
+    title: Bo'sh joyli blanka
+    text: |
+      Tabriknoma blankasini eslang: "Hurmatli ________, sizni ________ bilan tabriklaymiz!" Bo'sh joylarga ism va bayram nomi yoziladi.
+
+      Satr shabloni ham xuddi shunday: matn ichida `$` belgisi bilan "bo'sh joy" qoldirasiz, Kotlin esa uning o'rniga o'zgaruvchining qiymatini qo'yadi.
+
+  - compare:
+      - label: Shablon bilan
+        good: true
+        code: |
+          println("Salom, $ism! Siz $yosh yoshdasiz.")
+      - label: "+ bilan"
+        good: false
+        code: |
+          println("Salom, " + ism + "! Siz " + yosh + " yoshdasiz.")
+    note: Natija bir xil, lekin shablonli variantni o'qish va yozish ancha oson.
+
+  - code: |
+      fun main() {
+          val ism = "Jasur"
+          val yosh = 19
+          println("Salom, $ism! Siz $yosh yoshdasiz.")
+      }
+
+  - md: |
+      ### `${...}` — ifoda uchun
+
+      `$` dan keyin faqat **o'zgaruvchi nomi** yoziladi. Hisob-kitob yoki funksiya chaqiruvi kerak bo'lsa, uni figurali qavsga olasiz: `${...}`.
+
+  - code: |
+      fun main() {
+          val a = 7
+          val b = 5
+          println("$a + $b = ${a + b}")
+          println("$a * $b = ${a * b}")
+          println("Noto'g'ri: $a + $b = $a + $b")
+      }
+
+  - md: |
+      Oxirgi qatorga qarang: `$a + $b` — bu ikki alohida qiymat va ular orasida oddiy `+` belgisi. Qo'shish **bajarilmaydi**. Hisoblash kerak bo'lsa — doim `${...}`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val n = 4
+            println("$n ning kvadrati ${n * n}")
+        }
+      options:
+        - "4 ning kvadrati 16"
+        - "$n ning kvadrati 16"
+        - "4 ning kvadrati n * n"
+        - "4 ning kvadrati 4 * 4"
+      why: "`$n` o'rniga 4 qo'yiladi, `${n * n}` esa hisoblanadi — 16."
+
+  - md: |
+      ### Satr — belgilar ketma-ketligi
+
+      Satrni tartib raqamlangan belgilar qatori deb tasavvur qiling. Har bir belgining **indeksi** (tartib raqami) bor. U **noldan** boshlanadi:
+
+      ```
+       K   o   t   l   i   n
+       0   1   2   3   4   5
+      ```
+
+      - `s.length` — belgilar soni (6);
+      - `s[0]` — birinchi belgi (`'K'`), `s[s.length - 1]` — oxirgisi (`'n'`);
+      - `s.first()`, `s.last()` — xuddi shu, qisqaroq yozuv.
+
+      `length` qavssiz, `first()` esa qavs bilan yozilishiga e'tibor bering. Qavssiz — **xossa** (satrning tayyor ma'lumoti), qavsli — **funksiya** (bajariladigan amal). Qaysi biri qanday yozilishini shunchaki eslab qolasiz — adashsangiz, kompilyator aytadi.
+
+  - code: |
+      fun main() {
+          val s = "Kotlin"
+          println(s.length)
+          println(s[0])
+          println(s[2])
+          println(s.last())
+          println("Oxirgi indeks: ${s.length - 1}")
+      }
+
+  - callout: mistake
+    text: |
+      6 belgili satrning oxirgi indeksi — **5**, 6 emas! `s[6]` — mavjud bo'lmagan belgi. Dastur `StringIndexOutOfBoundsException` xatosi bilan to'xtaydi. Indekslar `0` dan `length - 1` gacha.
+
+  - md: |
+      ### Foydali funksiyalar
+
+      Satrlarning o'nlab tayyor funksiyalari bor. Eng ko'p ishlatiladiganlari:
+
+  - code: |
+      fun main() {
+          val s = "  Toshkent shahri  "
+          println(s.trim())
+          println(s.trim().uppercase())
+          println(s.trim().lowercase())
+          println("ha".repeat(3))
+          println("Kotlin".reversed())
+          println("Kotlin".contains("tli"))
+          println("dasturlash".substring(0, 6))
+          println("olma-anor".replace("-", " va "))
+      }
+
+  - md: |
+      - `trim()` — boshidagi va oxiridagi bo'sh joylarni olib tashlaydi.
+      - `uppercase()` / `lowercase()` — barcha harflarni katta / kichik qiladi.
+      - `repeat(n)` — satrni `n` marta takrorlaydi.
+      - `reversed()` — teskari tartibda.
+      - `contains(x)` — satr ichida `x` bormi? `true` yoki `false`.
+      - `substring(a, b)` — `a` indeksdan `b` indeksgacha (b **kirmaydi**) bo'lgan qism. `substring(a)` — `a` indeksdan oxirigacha.
+      - `replace(a, b)` — barcha `a` larni `b` ga almashtiradi.
+
+  - callout: remember
+    text: |
+      Bu funksiyalar asl satrni **o'zgartirmaydi** — ular **yangi** satr qaytaradi. Kotlin'da satrlar o'zgarmas. `s.uppercase()` dan keyin ham `s` avvalgidek qoladi. Natijani saqlash uchun uni yangi o'zgaruvchiga joylang: `val katta = s.uppercase()`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val s = "salom"
+            s.uppercase()
+            println(s)
+        }
+      options: ["SALOM", "salom", "Salom", "Xato beradi"]
+      why: "`s.uppercase()` yangi satr qaytardi, lekin biz uni hech qayerga saqlamadik. `s` o'zgarmagan — `salom`."
+
+  - md: |
+      ### Ko'p qatorli satrlar
+
+      Uchta qo'shtirnoq `"""` ichidagi matn **aynan yozilganidek** saqlanadi: qatorlar, bo'sh joylar, qo'shtirnoqlar ham. Bu *raw string* (xom satr) deyiladi. `trimIndent()` esa koddagi chekinishni (chap tomondagi bo'sh joylarni) olib tashlaydi.
+
+  - code: |
+      fun main() {
+          val ism = "Laylo"
+          val xat = """
+              Hurmatli $ism!
+              Siz "Kotlin" kursiga qabul qilindingiz.
+              Omad!
+          """.trimIndent()
+          println(xat)
+      }
+
+  - callout: java
+    text: |
+      Java'da shablonlar uchun `String.format("%s", ism)` yoki `+` ishlatiladi. Python'da f-satrlar: `f"Salom, {ism}"`. Kotlin'ning `"Salom, $ism"` yozuvi — shu g'oyaning eng qisqa ko'rinishlaridan biri.
+
+  - md: |
+      ### Xulosa
+
+      - `"$nom"` — o'zgaruvchi qiymatini matnga qo'yadi; `"${ifoda}"` — ifodani hisoblab qo'yadi.
+      - `s.length`, `s[i]` (indeks 0 dan), `s.first()`, `s.last()`.
+      - `trim`, `uppercase`, `lowercase`, `repeat`, `reversed`, `contains`, `substring`, `replace` — yangi satr qaytaradi, aslini o'zgartirmaydi.
+      - `"""..."""` — ko'p qatorli satr; `trimIndent()` chekinishni olib tashlaydi.
+      - Dollar belgisining o'zi kerak bo'lsa: `\$`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 3
+          val y = 4
+          println("$x$y")
+      }
+    options: ["34", "7", "$x$y", "3 4"]
+    why: "Ikki shablon yonma-yon turibdi: `3` va `4` matnga ketma-ket qo'yiladi — `34`. Qo'shish bo'lishi uchun `${x + y}` kerak edi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s = "Dastur"
+          println(s.length)
+      }
+    options: ["5", "6", "7", "Dastur"]
+    why: "D-a-s-t-u-r — 6 ta belgi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s = "Kotlin"
+          println(s[1])
+      }
+    options: ["K", "o", "t", "1"]
+    why: "Indeks noldan boshlanadi: `s[0]` = K, `s[1]` = o."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val narx = 5000
+          println("Narxi: ${narx * 2} so'm")
+      }
+    options: ["Narxi: 10000 so'm", "Narxi: 5000 * 2 so'm", "Narxi: ${narx * 2} so'm", "Narxi: 50002 so'm"]
+    why: "`${...}` ichidagi ifoda hisoblanadi: 5000 × 2 = 10000."
+
+  - choice: "`val s = \"abc\"`. `s[3]` nima qaytaradi?"
+    options:
+      - "`'c'`"
+      - "Bo'sh belgi"
+      - "Dastur xato bilan to'xtaydi"
+      - "`'a'` — boshidan qayta boshlaydi"
+    answer: 2
+    why: "3 belgili satrning indekslari 0, 1, 2. `s[3]` mavjud emas — `StringIndexOutOfBoundsException`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("ab".repeat(2) + "!".repeat(3))
+      }
+    options: ["abab!!!", "ab2!3", "aabb!!!", "abab!"]
+    why: "`\"ab\".repeat(2)` = `abab`, `\"!\".repeat(3)` = `!!!`."
+
+  - fill: "Ism o'zgaruvchisini matnga shablon orqali qo'ying."
+    code: |
+      fun main() {
+          val ism = "Anvar"
+          println("Xush kelibsiz, ___!")
+      }
+    answer: ["$ism", "${ism}"]
+    why: "`$ism` — satr ichida o'zgaruvchining qiymati."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("kotlin".substring(0, 3).uppercase())
+      }
+    options: ["KOT", "KOTL", "kot", "LIN"]
+    why: "`substring(0, 3)` — 0, 1, 2 indeksli belgilar (`kot`). Keyin `uppercase()` → `KOT`."
+
+tasks:
+  - id: template
+    title: Shablon bilan tanishtiruv
+    level: 1
+    text: |
+      Ism (birinchi qatorda) va yosh (ikkinchi qatorda) berilgan. Satr shablonidan foydalanib chiqaring:
+
+      ```
+      Mening ismim <ism>, men <yosh> yoshdaman.
+      ```
+    solution: |
+      fun main() {
+          val ism = readln()
+          val yosh = readln().toInt()
+          println("Mening ismim $ism, men $yosh yoshdaman.")
+      }
+    tests:
+      - in: "Nodira\n14"
+      - in: "Timur\n21"
+      - in: "Ali\n7"
+    rules:
+      - re: '\+'
+        must: false
+        msg: "Bu topshiriqda `+` ishlatmang — satr shablonidan (`$ism`) foydalaning."
+    hints:
+      - "`println(\"Mening ismim $ism, men $yosh yoshdaman.\")`"
+
+  - id: calc
+    title: Kalkulyator chiqishi
+    level: 1
+    text: |
+      Ikki butun son `a` va `b` bitta qatorda berilgan. Quyidagi to'rt qatorni chiqaring:
+
+      ```
+      a + b = <yig'indi>
+      a - b = <ayirma>
+      a * b = <ko'paytma>
+      a / b = <butun bo'linma>
+      ```
+
+      **Misol:** `7 2` uchun:
+
+      ```
+      7 + 2 = 9
+      7 - 2 = 5
+      7 * 2 = 14
+      7 / 2 = 3
+      ```
+
+      `b` hech qachon 0 bo'lmaydi.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println("$a + $b = ${a + b}")
+          println("$a - $b = ${a - b}")
+          println("$a * $b = ${a * b}")
+          println("$a / $b = ${a / b}")
+      }
+    tests:
+      - in: "7 2"
+      - in: "10 5"
+      - in: "-3 4"
+      - in: "0 9"
+    hints:
+      - "`\"$a + $b = ${a + b}\"` — birinchi qism matn, oxiri hisoblanadi."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println("$a + $b = $a + $b")
+            println("$a - $b = ${a - b}")
+            println("$a * $b = ${a * b}")
+            println("$a / $b = ${a / b}")
+        }
+
+  - id: info
+    title: So'z haqida ma'lumot
+    level: 1
+    text: |
+      Bitta so'z berilgan. Uning uzunligini, birinchi va oxirgi harfini chiqaring:
+
+      ```
+      Uzunligi: <n>
+      Birinchi: <harf>
+      Oxirgi: <harf>
+      ```
+    solution: |
+      fun main() {
+          val s = readln()
+          println("Uzunligi: ${s.length}")
+          println("Birinchi: ${s[0]}")
+          println("Oxirgi: ${s.last()}")
+      }
+    tests:
+      - in: "Kotlin"
+      - in: "a"
+      - in: "dasturlash"
+      - in: "Ok"
+    hints:
+      - "`s.length`, `s[0]`, `s.last()` (yoki `s[s.length - 1]`)."
+      - "Ifodalarni shablonda `${...}` ichiga oling: `\"Uzunligi: ${s.length}\"`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            println("Uzunligi: ${s.length}")
+            println("Birinchi: ${s[0]}")
+            println("Oxirgi: ${s[s.length - 2]}")
+        }
+
+  - id: shout
+    title: Baqirish
+    level: 1
+    text: |
+      Bir qator matn berilgan. Uning boshi va oxiridagi bo'sh joylarni olib tashlang, katta harflarga o'tkazing va oxiriga uchta undov belgisi qo'shing.
+
+      **Misol:** `  salom dunyo ` → `SALOM DUNYO!!!`
+    solution: |
+      fun main() {
+          val s = readln()
+          println(s.trim().uppercase() + "!!!")
+      }
+    tests:
+      - in: "  salom dunyo "
+      - in: "kotlin"
+      - in: "Men Dasturchiman"
+    hints:
+      - "Funksiyalarni zanjir qilib chaqirsa bo'ladi: `s.trim().uppercase()`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            println(s.uppercase() + "!!!")
+        }
+
+  - id: frame
+    title: Ramka
+    level: 2
+    text: |
+      So'z berilgan. Uni `*` belgilaridan iborat ramka ichida chiqaring. Ramka so'zdan har tomondan bitta bo'sh joy va bitta yulduzcha kengroq bo'ladi.
+
+      **Misol:** `Kotlin` uchun:
+
+      ```
+      **********
+      * Kotlin *
+      **********
+      ```
+
+      (Yuqori va pastki qatorlarda yulduzchalar soni = so'z uzunligi + 4.)
+    solution: |
+      fun main() {
+          val s = readln()
+          val chiziq = "*".repeat(s.length + 4)
+          println(chiziq)
+          println("* $s *")
+          println(chiziq)
+      }
+    tests:
+      - in: "Kotlin"
+      - in: "a"
+      - in: "LogiCode"
+      - in: "Salom dunyo"
+    hints:
+      - "Yulduzchalar qatori: `\"*\".repeat(s.length + 4)`."
+      - "O'rta qator: `\"* $s *\"`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            println("**********")
+            println("* $s *")
+            println("**********")
+        }
+
+  - id: initials
+    title: Initsiallar
+    level: 2
+    text: |
+      Familiya va ism bitta qatorda, bo'sh joy bilan berilgan. Initsiallarni katta harflar bilan, nuqta bilan chiqaring.
+
+      **Misol:** `tursunov abbos` → `T.A.`
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0][0].uppercase()
+          val b = p[1][0].uppercase()
+          println("$a.$b.")
+      }
+    tests:
+      - in: "tursunov abbos"
+      - in: "Karimova Nilufar"
+      - in: "x y"
+    hints:
+      - "`split(\" \")` bilan ikki so'zga ajrating. `p[0][0]` — birinchi so'zning birinchi harfi."
+      - "`Char` ning ham `uppercase()` funksiyasi bor."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            println("${p[0][0]}.${p[1][0]}.")
+        }
+
+  - id: middle
+    title: O'rtadagi harf
+    level: 3
+    bonus: true
+    text: |
+      Toq uzunlikdagi so'z berilgan. Uning o'rtasidagi harfni chiqaring, keyin so'zning birinchi yarmini (o'rta harfgacha) va ikkinchi yarmini (o'rta harfdan keyin) alohida qatorlarda chiqaring.
+
+      **Misol:** `kitob` → o'rtasi `t`, birinchi yarmi `ki`, ikkinchi yarmi `ob`:
+
+      ```
+      t
+      ki
+      ob
+      ```
+
+      So'z bitta harfdan iborat bo'lsa, yarmlari bo'sh qator bo'ladi.
+    solution: |
+      fun main() {
+          val s = readln()
+          val m = s.length / 2
+          println(s[m])
+          println(s.substring(0, m))
+          println(s.substring(m + 1, s.length))
+      }
+    tests:
+      - in: "kitob"
+      - in: "a"
+      - in: "dasturlash1"
+      - in: "abc"
+    hints:
+      - "O'rta indeks — `s.length / 2` (butun sonli bo'lish yordam beradi!)."
+      - "`substring(0, m)` — boshidan o'rtagacha; `substring(m + 1, s.length)` — o'rtadan keyin oxirigacha."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val m = s.length / 2
+            println(s[m])
+            println(s.substring(0, m))
+            println(s.substring(m, s.length))
+        }

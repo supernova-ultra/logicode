@@ -1,0 +1,84 @@
+id: 144
+slug: min-cost-climbing-stairs
+difficulty: easy
+tags: [array, dp]
+title:
+  uz: Zinapoyaga eng arzon chiqish
+  en: Min Cost Climbing Stairs
+function:
+  name: minCostClimbingStairs
+  params:
+    - {name: cost, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Har bir pog'onaning o'z narxi bor](img/stairs.webp)
+
+    Zinapoyaning `i`-pog'onasiga qadam qo'yish `cost[i]` turadi. Pog'onaga to'lagach, bir yoki ikki pog'ona yuqoriga ko'tarilish mumkin.
+
+    `0`- yoki `1`-pog'onadan boshlash mumkin. Zinapoyaning **tepasiga** — oxirgi pog'onadan keyingi joyga — chiqishning eng kam narxini qaytaring.
+  en: |
+    ![Every step has its own cost](img/stairs.webp)
+
+    Stepping on stair `i` costs `cost[i]`. Once you pay for a stair you may climb one or two stairs up.
+
+    You may start on stair `0` or stair `1`. Return the least cost to reach the **top** — the spot just past the last stair.
+constraints:
+  - "2 <= cost.length <= 10^5"
+  - "0 <= cost[i] <= 999"
+examples:
+  - input: {cost: [10, 15, 20]}
+    explanation:
+      uz: "1-pog'onadan boshlaymiz, 15 to'laymiz va ikki pog'ona sakrab tepaga chiqamiz."
+      en: "Start on stair 1, pay 15 and jump two stairs to the top."
+  - input: {cost: [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]}
+    explanation:
+      uz: "0, 2, 4, 6, 7, 9 pog'onalar: 1 + 1 + 1 + 1 + 1 + 1 = 6."
+      en: "Stairs 0, 2, 4, 6, 7, 9: 1 + 1 + 1 + 1 + 1 + 1 = 6."
+hints:
+  - uz: "`dp[i]` — `i`-pog'onaga yetib kelishning eng kam narxi. Unga `i − 1` yoki `i − 2` dan kelinadi."
+    en: "`dp[i]` — the least cost to arrive at stair `i`. You come from `i − 1` or `i − 2`."
+  - uz: Faqat oxirgi ikkita qiymat kerak — massiv shart emas.
+    en: Only the last two values are needed — no array required.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Holat
+    `dp[i]` — `i`-pog'onaga **yetib kelish** (hali uning narxini to'lamasdan) eng kam narxi. `dp[0] = dp[1] = 0` — ulardan bepul boshlaymiz.
+
+    ### O'tish
+    `i`-pog'onaga ikki joydan kelinadi:
+    - `i − 1` dan: uning narxini to'laymiz — `dp[i − 1] + cost[i − 1]`,
+    - `i − 2` dan: `dp[i − 2] + cost[i − 2]`.
+
+    `dp[i] = min(...)`. Tepa — `n`-pog'ona, javob `dp[n]`.
+
+    ### Misolda ko'rib chiqamiz
+    `cost = [10, 15, 20]`: `dp = [0, 0, min(0 + 15, 0 + 10) = 10, min(10 + 20, 0 + 15) = 15]`. Javob **15**.
+
+    ### Xotirani tejash
+    `dp[i]` faqat oldingi ikkitasiga bog'liq — ikkita o'zgaruvchi yetarli.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### The state
+    `dp[i]` — the least cost to **arrive at** stair `i` (not yet paying for it). `dp[0] = dp[1] = 0` — we start there for free.
+
+    ### The transition
+    Stair `i` is reached from two places:
+    - from `i − 1`: pay for it — `dp[i − 1] + cost[i − 1]`,
+    - from `i − 2`: `dp[i − 2] + cost[i − 2]`.
+
+    `dp[i] = min(...)`. The top is stair `n`, the answer is `dp[n]`.
+
+    ### Walkthrough
+    `cost = [10, 15, 20]`: `dp = [0, 0, min(0 + 15, 0 + 10) = 10, min(10 + 20, 0 + 15) = 15]`. The answer is **15**.
+
+    ### Saving memory
+    `dp[i]` depends only on the two before it — two variables are enough.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

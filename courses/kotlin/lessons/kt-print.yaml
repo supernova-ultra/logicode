@@ -1,0 +1,369 @@
+id: kt-print
+title: print va println, maxsus belgilar, izohlar
+minutes: 15
+goals:
+  - "`print` va `println` farqini aniq bilib olasiz"
+  - "Satr ichida qo'shtirnoq, yangi qator va tabulyatsiya yozishni o'rganasiz"
+  - Kodga izoh (kommentariy) yozishni o'rganasiz
+
+blocks:
+  - md: |
+      O'tgan darsda `println` bilan tanishdingiz. Uning "aka-ukasi" ham bor — `print`. Nomlari o'xshash, lekin bitta muhim farqi bor.
+
+  - callout: life
+    title: Yozuv mashinkasi
+    text: |
+      Eski yozuv mashinkasini tasavvur qiling. Har bir harfdan keyin karetka (yozuv boshchasi) bir qadam o'ngga suriladi. Qatorni tugatish uchun maxsus dastani tortib, karetkani **keyingi qatorning boshiga** qaytarasiz.
+
+      - `print` — faqat matnni yozadi. Karetka o'sha qatorda, matnning oxirida qoladi.
+      - `println` — matnni yozadi, keyin **dastani tortadi**: karetka keyingi qator boshiga o'tadi.
+
+  - code: |
+      fun main() {
+          print("Salom, ")
+          print("Kotlin")
+          println("!")
+          println("Bu yangi qator")
+      }
+
+  - md: |
+      Birinchi ikki `print` bitta qatorga yozdi. `println("!")` undov belgisini o'sha qatorga qo'shib, **keyin** yangi qatorga o'tdi. Shuning uchun oxirgi matn ikkinchi qatordan boshlandi.
+
+  - trace:
+      code: |
+        fun main() {
+            print("A")
+            print("B")
+            println("C")
+            print("D")
+            println()
+        }
+      steps:
+        - line: 2
+          out: "A"
+          note: "`print` A ni yozdi. Kursor A dan keyin, o'sha qatorda turibdi."
+        - line: 3
+          out: "B"
+          note: "B ham o'sha qatorga yozildi — natija: AB."
+        - line: 4
+          out: "C\n"
+          note: "`println` C ni yozdi va yangi qatorga o'tdi."
+        - line: 5
+          out: "D"
+          note: "D endi ikkinchi qatorning boshida."
+        - line: 6
+          out: "\n"
+          note: "Bo'sh `println()` hech narsa yozmaydi — faqat yangi qatorga o'tadi."
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            print("1")
+            println("2")
+            print("3")
+            print("4")
+        }
+      options:
+        - "1\n2\n3\n4"
+        - "12\n34"
+        - "1234"
+        - "12 34"
+      why: "`print(\"1\")` va `println(\"2\")` birinchi qatorga `12` yozadi, `println` esa yangi qatorga o'tadi. Keyin `3` va `4` ikkinchi qatorga yoziladi."
+
+  - md: |
+      ### Satr ichida qo'shtirnoq yozish
+
+      Satr qo'shtirnoq bilan boshlanib, qo'shtirnoq bilan tugaydi. Unda satrning **ichida** qo'shtirnoq yozish kerak bo'lsa-chi? Kompilyator uni satrning oxiri deb o'ylaydi:
+
+  - code: |
+      fun main() {
+          println("U aytdi: "Salom!"")
+      }
+    error: true
+
+  - md: |
+      Yechim — **teskari chiziq** `\`. U kompilyatorga "keyingi belgi oddiy belgi emas, maxsus" deb aytadi. Bunday juftliklar **escape-ketma-ketliklar** deyiladi:
+
+      - `\"` — qo'shtirnoq
+      - `\n` — yangi qator (new line)
+      - `\t` — tabulyatsiya (katta bo'sh joy, ustunlarni tekislash uchun)
+      - `\\` — teskari chiziqning o'zi
+      - `\$` — dollar belgisi (keyinroq bilib olasiz, nega u maxsus)
+
+  - code: |
+      fun main() {
+          println("U aytdi: \"Salom!\"")
+          println("Birinchi qator\nIkkinchi qator")
+          println("Ism:\tAli")
+          println("Papka: C:\\Users")
+      }
+
+  - callout: remember
+    text: |
+      `\n` — bitta belgi, garchi ikkita bo'lib yozilsa ham. `println("A\nB")` va `println("A")` + `println("B")` aynan bir xil natija beradi.
+
+  - check:
+      fill: "Ekranga `Kitob \"Alpomish\"` chiqishi uchun bo'sh joyga nima yoziladi?"
+      code: |
+        fun main() {
+            println("Kitob ___Alpomish\"")
+        }
+      answer: ['\"']
+      why: "Satr ichidagi qo'shtirnoq oldiga teskari chiziq qo'yiladi: `\\\"`."
+
+  - md: |
+      ### Izohlar (kommentariylar)
+
+      Kodda faqat kompyuter uchun emas, **odamlar uchun** ham yozuv qoldirish mumkin. Bunday yozuvlar **izoh** deyiladi. Kompilyator ularni butunlay e'tiborsiz qoldiradi.
+
+      - `//` — qatorning qolgan qismi izoh.
+      - `/* ... */` — bir necha qatorli izoh.
+
+  - code: |
+      fun main() {
+          // Bu qator ekranga chiqmaydi
+          println("Salom") // izoh qatorning oxirida ham bo'lishi mumkin
+          /*
+            Bu ham izoh.
+            println("Buni kompyuter bajarmaydi")
+          */
+          println("Xayr")
+      }
+
+  - callout: tip
+    title: Izohdan qachon foydalanish kerak?
+    text: |
+      Izohda kod **nima qilayotganini** emas, **nega** shunday qilinganini yozing. Masalan, `// narxga QQS qo'shiladi` foydali izoh, `// println chaqiriladi` esa foydasiz.
+
+      Izohning yana bir foydasi bor: qatorni o'chirmasdan, vaqtincha "o'chirib qo'yish" mumkin. Buning uchun uning oldiga `//` qo'yasiz.
+
+  - callout: mistake
+    text: |
+      Ko'p yangi o'rganuvchilar `\n` o'rniga `/n` yozib qo'yadi. `/n` — oddiy ikki belgi, u ekranga shundayligicha chiqadi. Yangi qator — doim **teskari** chiziq bilan: `\n`.
+
+  - md: |
+      ### Xulosa
+
+      - `print` matnni yozadi va o'sha qatorda qoladi; `println` yozadi va yangi qatorga o'tadi.
+      - `println()` bo'sh qator chiqaradi.
+      - Maxsus belgilar: `\"`, `\n`, `\t`, `\\`, `\$`.
+      - `//` va `/* */` — izohlar. Kompilyator ularni o'qimaydi.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          print("Kot")
+          print("lin")
+          println()
+          println("zo'r")
+      }
+    options:
+      - "Kotlin\nzo'r"
+      - "Kot\nlin\nzo'r"
+      - "Kotlin\n\nzo'r"
+      - "Kotlinzo'r"
+    why: "Ikki `print` `Kotlin` so'zini bitta qatorga yozadi. `println()` yangi qatorga o'tkazadi, keyin `zo'r` chiqadi."
+
+  - output: Bu kod nechta qator chiqaradi va qanday?
+    code: |
+      fun main() {
+          println("A\nB\nC")
+      }
+    options:
+      - "A\\nB\\nC"
+      - "A\nB\nC"
+      - "ABC"
+    why: "Har bir `\\n` — yangi qator belgisi. Shuning uchun bitta `println` uch qator chiqardi."
+
+  - choice: "Satr ichida qo'shtirnoq yozish uchun nima ishlatiladi?"
+    options: ["`\\\"`", "`\"\"`", "`/\"`", "`'\"'`"]
+    answer: 0
+    why: "Teskari chiziq va qo'shtirnoq — `\\\"` — satr ichida qo'shtirnoqni bildiradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          // println("Birinchi")
+          println("Ikkinchi")
+          /* println("Uchinchi") */
+      }
+    options:
+      - "Birinchi\nIkkinchi\nUchinchi"
+      - "Ikkinchi"
+      - "Birinchi\nIkkinchi"
+    why: "Izohga olingan qatorlar bajarilmaydi. Faqat `println(\"Ikkinchi\")` ishlaydi."
+
+  - choice: "`print` va `println` ning farqi nimada?"
+    options:
+      - "`println` matnni chiqargandan keyin yangi qatorga o'tadi, `print` o'tmaydi"
+      - "`print` faqat raqamlarni, `println` faqat matnni chiqaradi"
+      - "`println` matnni katta harflar bilan chiqaradi"
+      - Hech qanday farqi yo'q
+    answer: 0
+    why: "`ln` — *line* (qator). `println` = chiqar va yangi qatorga o't."
+
+  - fill: "Bitta `println` bilan ikki qator chiqarish uchun bo'sh joyni to'ldiring."
+    code: |
+      fun main() {
+          println("Salom___Dunyo")
+      }
+    answer: ['\n']
+    why: "`\\n` — yangi qator belgisi: `Salom` birinchi qatorga, `Dunyo` ikkinchi qatorga chiqadi."
+
+  - order: "Ekranga `Bir Ikki` (bitta qatorda) va keyingi qatorda `Uch` chiqaradigan dastur tuzing."
+    lines:
+      - "fun main() {"
+      - '    print("Bir ")'
+      - '    println("Ikki")'
+      - '    println("Uch")'
+      - "}"
+    why: "`print(\"Bir \")` qatorda qoladi, `println(\"Ikki\")` qatorni tugatadi, `Uch` keyingi qatorga chiqadi."
+
+tasks:
+  - id: one-line
+    title: Bitta qatorda
+    level: 1
+    text: |
+      Uchta alohida `print` buyrug'i yordamida bitta qatorga quyidagini chiqaring:
+
+      ```
+      Men Kotlin o'rganyapman
+      ```
+    starter: |
+      fun main() {
+          print("Men ")
+          // davom ettiring
+
+      }
+    solution: |
+      fun main() {
+          print("Men ")
+          print("Kotlin ")
+          print("o'rganyapman")
+          println()
+      }
+    rules:
+      - re: '(\bprint\s*\([\s\S]*){3}'
+        must: true
+        msg: Kamida uchta `print` ishlating.
+    hints:
+      - "So'zlar orasidagi bo'sh joyni ham unutmang: `print(\"Kotlin \")`."
+    wrong:
+      - |
+        fun main() {
+            print("Men ")
+            print("Kotlin")
+            print("o'rganyapman")
+        }
+
+  - id: quote
+    title: Iqtibos
+    level: 1
+    text: |
+      Quyidagini aynan chiqaring (qo'shtirnoqlar bilan birga):
+
+      ```
+      Ustoz aytdi: "Kod yozish — san'at."
+      ```
+    solution: |
+      fun main() {
+          println("Ustoz aytdi: \"Kod yozish — san'at.\"")
+      }
+    hints:
+      - "Satr ichidagi qo'shtirnoqlarni `\\\"` deb yozing."
+    wrong:
+      - |
+        fun main() {
+            println("Ustoz aytdi: Kod yozish — san'at.")
+        }
+
+  - id: one-println
+    title: Bitta println — to'rt qator
+    level: 2
+    text: |
+      **Faqat bitta** `println` ishlatib, quyidagi she'rni chiqaring:
+
+      ```
+      Kod yozaman,
+      xato topaman,
+      tuzataman,
+      yana yozaman.
+      ```
+    solution: |
+      fun main() {
+          println("Kod yozaman,\nxato topaman,\ntuzataman,\nyana yozaman.")
+      }
+    rules:
+      - re: '\bprintln\s*\([\s\S]*\bprintln\s*\('
+        must: false
+        msg: Faqat bitta `println` ishlatish kerak — qatorlarni `\n` bilan ajrating.
+      - re: '\bprint\s*\('
+        must: false
+        msg: Bu topshiriqda `print` emas, bitta `println` ishlating.
+    hints:
+      - "Yangi qator belgisi — `\\n`."
+      - "`println(\"Kod yozaman,\\nxato topaman, ...\")`"
+    wrong:
+      - |
+        fun main() {
+            println("Kod yozaman,\nxato topaman,\ntuzataman,\nyana yozaman")
+        }
+
+  - id: table
+    title: Jadval
+    level: 2
+    text: |
+      Ustunlar orasini **tabulyatsiya** (`\t`) bilan ajratib, quyidagi jadvalni chiqaring:
+
+      ```
+      Ism	Yosh
+      Ali	15
+      Vali	16
+      ```
+
+      (Har bir qatorda ism va yosh orasida bitta `\t` belgisi bor.)
+    solution: |
+      fun main() {
+          println("Ism\tYosh")
+          println("Ali\t15")
+          println("Vali\t16")
+      }
+    hints:
+      - "`println(\"Ism\\tYosh\")`"
+    wrong:
+      - |
+        fun main() {
+            println("Ism Yosh")
+            println("Ali 15")
+            println("Vali 16")
+        }
+
+  - id: path
+    title: Fayl yo'li
+    level: 3
+    bonus: true
+    text: |
+      Quyidagi ikki qatorni aynan chiqaring:
+
+      ```
+      Fayl: C:\Loyiha\main.kt
+      Narxi: $5
+      ```
+
+      Teskari chiziq va dollar belgisi Kotlin satrlarida maxsus ma'noga ega. Ularni qanday yozish kerakligini eslang.
+    solution: |
+      fun main() {
+          println("Fayl: C:\\Loyiha\\main.kt")
+          println("Narxi: \$5")
+      }
+    hints:
+      - "Teskari chiziqning o'zi — `\\\\`."
+      - "Dollar belgisi — `\\$`."
+    wrong:
+      - |
+        fun main() {
+            println("Fayl: C:/Loyiha/main.kt")
+            println("Narxi: \$5")
+        }

@@ -1,0 +1,90 @@
+id: 82
+slug: construct-binary-tree-from-preorder-and-inorder-traversal
+difficulty: medium
+tags: [array, hash-table, tree, binary-tree, divide-and-conquer]
+title:
+  uz: Preorder va inorder bo'yicha daraxtni tiklash
+  en: Construct Binary Tree from Preorder and Inorder Traversal
+function:
+  name: buildTree
+  params:
+    - {name: preorder, type: "int[]"}
+    - {name: inorder, type: "int[]"}
+  returns: TreeNode
+statement:
+  uz: |
+    Binar daraxtning ikki aylanishi berilgan: `preorder` (tugun → chap → o'ng) va `inorder` (chap → tugun → o'ng). Daraxtning barcha qiymatlari **har xil**. Daraxtni tiklang va uning ildizini qaytaring.
+
+    ![preorder ning birinchi elementi — ildiz. inorder da ildizdan chapdagilar — chap qism daraxt, o'ngdagilar — o'ng qism daraxt](img/build.webp)
+  en: |
+    Given two traversals of a binary tree, `preorder` (node → left → right) and `inorder` (left → node → right), with all values **distinct**, rebuild the tree and return its root.
+
+    ![The first element of preorder is the root. In inorder, everything left of the root is the left subtree and everything right of it is the right subtree](img/build.webp)
+constraints:
+  - "1 <= preorder.length <= 10^4"
+  - "inorder.length == preorder.length"
+  - "-3 · 10^4 <= preorder[i], inorder[i] <= 3 · 10^4"
+  - "The values are distinct"
+  - "preorder and inorder are traversals of the same tree"
+examples:
+  - input: {preorder: [3, 9, 20, 15, 7], inorder: [9, 3, 15, 20, 7]}
+  - input: {preorder: [-1], inorder: [-1]}
+hints:
+  - uz: '`preorder[0]` — har doim ildiz. U `inorder` da qayerda turibdi va bu nimani bildiradi?'
+    en: '`preorder[0]` is always the root. Where is it in `inorder`, and what does that tell you?'
+  - uz: Ildizning `inorder` dagi o'rnini har safar qidirish O(n²) beradi. Qiymat → indeks xesh-jadvali bilan O(1).
+    en: Searching for the root in `inorder` every time gives O(n²). A value → index hash map makes it O(1).
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    - `preorder` da birinchi element — **ildiz**, keyin butun chap qism daraxt, keyin butun o'ng qism daraxt keladi.
+    - `inorder` da ildizdan **chapdagi** hamma qiymatlar — chap qism daraxt, **o'ngdagilar** — o'ng qism daraxt.
+
+    Ildizning `inorder` dagi o'rni `k` bo'lsa, chap qism daraxtda roppa-rosa `k − lo` ta tugun bor. Shu son bilan `preorder` ni ham ikkiga bo'lamiz.
+
+    ### G'oya: rekursiv bo'lish
+    `build(lo, hi)` — `inorder[lo..hi]` oralig'idagi qism daraxtni quradi. `preorder` bo'ylab umumiy `p` ko'rsatkichi yuradi:
+    1. `lo > hi` — bo'sh daraxt.
+    2. `root = preorder[p++]`, `k = index[root]` (xesh-jadvaldan).
+    3. `root.left = build(lo, k − 1)`, keyin `root.right = build(k + 1, hi)`.
+
+    Chap qism daraxt **avval** quriladi — `preorder` da u ildizdan keyin darhol keladi.
+
+    ### Misolda ko'rib chiqamiz
+    `preorder = [3, 9, 20, 15, 7]`, `inorder = [9, 3, 15, 20, 7]`:
+    - ildiz `3`; `inorder` da chapda `[9]`, o'ngda `[15, 20, 7]`;
+    - chap: ildiz `9` — barg;
+    - o'ng: ildiz `20`; chapda `[15]`, o'ngda `[7]`.
+
+    Natija: `[3, 9, 20, null, null, 15, 7]`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — xesh-jadval va rekursiya.
+  en: |
+    ### Observation
+    - In `preorder` the first element is the **root**, then comes the whole left subtree, then the whole right subtree.
+    - In `inorder` every value **left** of the root belongs to the left subtree, every value to its **right** to the right subtree.
+
+    If the root sits at position `k` of `inorder`, the left subtree has exactly `k − lo` nodes. That count splits `preorder` too.
+
+    ### Idea: recursive splitting
+    `build(lo, hi)` builds the subtree of `inorder[lo..hi]`. A shared pointer `p` walks along `preorder`:
+    1. If `lo > hi`, the tree is empty.
+    2. `root = preorder[p++]`, `k = index[root]` (from a hash map).
+    3. `root.left = build(lo, k − 1)`, then `root.right = build(k + 1, hi)`.
+
+    The left subtree is built **first** — in `preorder` it comes right after the root.
+
+    ### Walkthrough
+    `preorder = [3, 9, 20, 15, 7]`, `inorder = [9, 3, 15, 20, 7]`:
+    - the root is `3`; in `inorder` `[9]` is on the left, `[15, 20, 7]` on the right;
+    - left: the root `9` — a leaf;
+    - right: the root `20`; `[15]` on the left, `[7]` on the right.
+
+    The result is `[3, 9, 20, null, null, 15, 7]`.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the hash map and the recursion.

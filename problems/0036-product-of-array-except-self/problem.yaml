@@ -1,0 +1,108 @@
+id: 36
+slug: product-of-array-except-self
+difficulty: medium
+tags: [array, prefix-sum]
+title:
+  uz: O'zidan boshqa elementlar ko'paytmasi
+  en: Product of Array Except Self
+function:
+  name: productExceptSelf
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. `answer` massivini qaytaring, bunda `answer[i]` — `nums` ning **`nums[i]` dan boshqa** barcha elementlari ko'paytmasi.
+
+    **Bo'lish amalidan foydalanmang**, yechim O(n) vaqtda ishlashi kerak.
+
+    ![nums = [1, 2, 3, 4] uchun har bir javob chapdagi va o'ngdagi elementlar ko'paytmalaridan tuziladi](img/prefix.webp)
+  en: |
+    Given an integer array `nums`, return an array `answer` such that `answer[i]` is the product of all elements of `nums` **except `nums[i]`**.
+
+    **Do not use division**, and the solution must run in O(n) time.
+
+    ![For nums = [1, 2, 3, 4] every answer is built from the product on its left and the product on its right](img/prefix.webp)
+constraints:
+  - "2 <= nums.length <= 10^5"
+  - "-30 <= nums[i] <= 30"
+  - "The product of all non-zero elements fits in a 32-bit integer"
+examples:
+  - input: {nums: [1, 2, 3, 4]}
+    explanation:
+      uz: 'answer[0] = 2·3·4 = 24, answer[1] = 1·3·4 = 12, answer[2] = 1·2·4 = 8, answer[3] = 1·2·3 = 6.'
+      en: 'answer[0] = 2·3·4 = 24, answer[1] = 1·3·4 = 12, answer[2] = 1·2·4 = 8, answer[3] = 1·2·3 = 6.'
+  - input: {nums: [-1, 1, 0, -3, 3]}
+hints:
+  - uz: '`answer[i]` = (`i` dan chapdagi elementlar ko''paytmasi) × (`i` dan o''ngdagi elementlar ko''paytmasi).'
+    en: '`answer[i]` = (product of everything left of `i`) × (product of everything right of `i`).'
+  - uz: Chapdagi ko'paytmalarni chapdan o'ngga bir o'tishda, o'ngdagilarni esa o'ngdan chapga bir o'tishda hisoblash mumkin.
+    en: The left products can be computed in one left-to-right pass, the right products in one right-to-left pass.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Nega bo'lish yaramaydi?
+    Hamma elementlar ko'paytmasini topib, `nums[i]` ga bo'lish birinchi keladigan fikr. Lekin massivda **nol** bo'lsa, bu ishlamaydi: nolga bo'lib bo'lmaydi. Shuning uchun masala bo'lishni taqiqlaydi.
+
+    ### G'oya: chap va o'ng ko'paytmalar
+    `answer[i]` ni ikki qismga ajratamiz:
+    - `left[i]` — `nums[0] · … · nums[i−1]` (chapdagilar);
+    - `right[i]` — `nums[i+1] · … · nums[n−1]` (o'ngdagilar).
+
+    Shunda `answer[i] = left[i] · right[i]`. Ikkalasini ham bir o'tishda hisoblash oson: `left[i] = left[i−1] · nums[i−1]`.
+
+    ### Xotirani tejash
+    Alohida massivlar shart emas:
+    1. Chapdan o'ngga yurib, `answer[i]` ga `left[i]` ni yozamiz.
+    2. O'ngdan chapga yurib, `suffix` o'zgaruvchisida o'ngdagi ko'paytmani tutamiz va `answer[i]` ni unga ko'paytiramiz.
+
+    ### Qadamlar
+    1. `answer[0] = 1`; `i = 1 .. n−1`: `answer[i] = answer[i−1] · nums[i−1]`.
+    2. `suffix = 1`; `i = n−1 .. 0`: `answer[i] = answer[i] · suffix`, keyin `suffix = suffix · nums[i]`.
+    3. `answer` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 2, 3, 4]`
+
+    | i | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | chapdagilar | 1 | 1 | 2 | 6 |
+    | o'ngdagilar | 24 | 12 | 4 | 1 |
+    | answer | **24** | **12** | **8** | **6** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — ikki o'tish.
+    - Xotira: **O(1)** — javob massividan tashqari.
+  en: |
+    ### Why not divide?
+    The first idea is to multiply everything and divide by `nums[i]`. But if the array contains a **zero** this fails: you cannot divide by zero. That is why the problem forbids division.
+
+    ### Idea: left and right products
+    Split `answer[i]` into two parts:
+    - `left[i]` — `nums[0] · … · nums[i−1]` (everything on the left);
+    - `right[i]` — `nums[i+1] · … · nums[n−1]` (everything on the right).
+
+    Then `answer[i] = left[i] · right[i]`. Both are easy to compute in one pass: `left[i] = left[i−1] · nums[i−1]`.
+
+    ### Saving memory
+    No separate arrays are needed:
+    1. Walking left to right, write `left[i]` into `answer[i]`.
+    2. Walking right to left, keep the product on the right in a variable `suffix` and multiply `answer[i]` by it.
+
+    ### Steps
+    1. `answer[0] = 1`; for `i = 1 .. n−1`: `answer[i] = answer[i−1] · nums[i−1]`.
+    2. `suffix = 1`; for `i = n−1 .. 0`: `answer[i] = answer[i] · suffix`, then `suffix = suffix · nums[i]`.
+    3. Return `answer`.
+
+    ### Walkthrough
+    `nums = [1, 2, 3, 4]`
+
+    | i | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | left product | 1 | 1 | 2 | 6 |
+    | right product | 24 | 12 | 4 | 1 |
+    | answer | **24** | **12** | **8** | **6** |
+
+    ### Complexity
+    - Time: **O(n)** — two passes.
+    - Space: **O(1)** besides the answer array.

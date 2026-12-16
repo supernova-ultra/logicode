@@ -1,0 +1,104 @@
+id: 79
+slug: sliding-window-maximum
+difficulty: hard
+tags: [array, sliding-window, queue, monotonic-queue, heap]
+title:
+  uz: Sirpanuvchi oyna maksimumi
+  en: Sliding Window Maximum
+function:
+  name: maxSlidingWindow
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: "int[]"
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va oyna kengligi `k` berilgan. Uzunligi `k` bo'lgan oyna massiv bo'ylab chapdan o'ngga bittadan siljiydi. Oynaning har bir holatidagi **eng katta** sonni qaytaring.
+
+    ![k = 3: oyna har qadamda bittaga siljiydi; har holatdagi maksimum ajratilgan](img/window.webp)
+  en: |
+    Given an integer array `nums` and a window width `k`, a window of length `k` slides over the array from left to right, one step at a time. Return the **largest** number in each position of the window.
+
+    ![k = 3: the window moves one step at a time; the maximum of each position is highlighted](img/window.webp)
+constraints:
+  - "1 <= k <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [1, 3, -1, -3, 5, 3, 6, 7], k: 3}
+    explanation:
+      uz: "Oynalar: [1 3 −1] → 3, [3 −1 −3] → 3, [−1 −3 5] → 5, [−3 5 3] → 5, [5 3 6] → 6, [3 6 7] → 7."
+      en: "Windows: [1 3 −1] → 3, [3 −1 −3] → 3, [−1 −3 5] → 5, [−3 5 3] → 5, [5 3 6] → 6, [3 6 7] → 7."
+  - input: {nums: [1], k: 1}
+hints:
+  - uz: Har bir oynada maksimumni qaytadan qidirish O(n · k) — `k` katta bo'lsa juda sekin.
+    en: Searching every window for its maximum is O(n · k) — too slow when `k` is large.
+  - uz: Agar `j < i` va `nums[j] ≤ nums[i]` bo'lsa, `j` hech qachon maksimum bo'lmaydi — `i` undan keyin ketadi va undan kichik emas. Bunday sonlarni saqlash shart emas.
+    en: If `j < i` and `nums[j] ≤ nums[i]`, `j` can never be the maximum again — `i` leaves later and is not smaller. There is no need to keep such numbers.
+complexity: {time: "O(n)", space: "O(k)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Oynada `j < i` va `nums[j] ≤ nums[i]` bo'lsin. `j` oynadan `i` dan **oldin** chiqadi, oynada turgan paytda esa `i` undan kichik emas. Demak, `j` endi hech qachon maksimum bo'lmaydi — uni unutish mumkin.
+
+    ### G'oya: monoton navbat (deque)
+    Deque'da indekslarni saqlaymiz, ularning qiymatlari boshidan oxiriga **kamayib** boradi. Shunda oynaning maksimumi — doim **deque boshida**.
+
+    Har bir yangi `i` uchun:
+    1. Deque oxirida `nums[i]` dan kichik yoki teng qiymatlar bo'lsa — ularni olib tashlaymiz (ular endi kerak emas).
+    2. `i` ni deque oxiriga qo'shamiz.
+    3. Deque boshidagi indeks oynadan chiqib ketgan bo'lsa (`≤ i − k`), uni olib tashlaymiz.
+    4. `i ≥ k − 1` bo'lsa, `nums[deque.front]` — shu oynaning javobi.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 3, −1, −3, 5, 3, 6, 7]`, `k = 3` (deque'da qiymatlar):
+
+    | i | son | deque | javob |
+    |---|---|---|---|
+    | 0 | 1 | [1] | — |
+    | 1 | 3 | [3] | — |
+    | 2 | −1 | [3, −1] | 3 |
+    | 3 | −3 | [3, −1, −3] | 3 |
+    | 4 | 5 | [5] | 5 |
+    | 5 | 3 | [5, 3] | 5 |
+    | 6 | 6 | [6] | 6 |
+    | 7 | 7 | [7] | 7 |
+
+    ### Nega O(n)?
+    Har bir indeks deque'ga bir marta kiradi va ko'pi bilan bir marta chiqadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(k)**.
+  en: |
+    ### Observation
+    Let `j < i` be in the window with `nums[j] ≤ nums[i]`. `j` leaves the window **before** `i`, and while it is there, `i` is not smaller. So `j` can never be the maximum again — it can be forgotten.
+
+    ### Idea: a monotonic queue (deque)
+    Keep indices in a deque whose values **decrease** from front to back. Then the window maximum is always at the **front of the deque**.
+
+    For every new `i`:
+    1. While the back of the deque holds a value less than or equal to `nums[i]`, remove it (it is no longer needed).
+    2. Push `i` to the back.
+    3. If the index at the front has left the window (`≤ i − k`), remove it.
+    4. If `i ≥ k − 1`, `nums[deque.front]` is the answer for this window.
+
+    ### Walkthrough
+    `nums = [1, 3, −1, −3, 5, 3, 6, 7]`, `k = 3` (values shown in the deque):
+
+    | i | number | deque | answer |
+    |---|---|---|---|
+    | 0 | 1 | [1] | — |
+    | 1 | 3 | [3] | — |
+    | 2 | −1 | [3, −1] | 3 |
+    | 3 | −3 | [3, −1, −3] | 3 |
+    | 4 | 5 | [5] | 5 |
+    | 5 | 3 | [5, 3] | 5 |
+    | 6 | 6 | [6] | 6 |
+    | 7 | 7 | [7] | 7 |
+
+    ### Why O(n)?
+    Every index enters the deque once and leaves it at most once.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(k)**.

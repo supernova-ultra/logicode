@@ -1,0 +1,114 @@
+id: 65
+slug: longest-increasing-subsequence
+difficulty: medium
+tags: [array, binary-search, dp]
+title:
+  uz: Eng uzun o'suvchi qism ketma-ketlik
+  en: Longest Increasing Subsequence
+function:
+  name: lengthOfLIS
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Eng uzun **qat'iy o'suvchi qism ketma-ketlikning** uzunligini qaytaring.
+
+    Qism ketma-ketlik — massivdan ba'zi elementlarni o'chirib (qolganlarining tartibini o'zgartirmasdan) hosil bo'lgan ketma-ketlik. Masalan, `[3, 6, 2, 7]` — `[0, 3, 1, 6, 2, 2, 7]` ning qism ketma-ketligi.
+
+    ![Ajratilgan ustunlar — eng uzun o'suvchi qism ketma-ketliklardan biri: 2, 5, 7, 101](img/lis.webp)
+  en: |
+    Given an integer array `nums`, return the length of the longest **strictly increasing subsequence**.
+
+    A subsequence is obtained by deleting some elements of the array without changing the order of the rest. For example, `[3, 6, 2, 7]` is a subsequence of `[0, 3, 1, 6, 2, 2, 7]`.
+
+    ![The highlighted bars are one of the longest increasing subsequences: 2, 5, 7, 101](img/lis.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [10, 9, 2, 5, 3, 7, 101, 18]}
+    explanation:
+      uz: Masalan, [2, 3, 7, 101] — uzunligi 4.
+      en: For example, [2, 3, 7, 101] — length 4.
+  - input: {nums: [0, 1, 0, 3, 2, 3]}
+  - input: {nums: [7, 7, 7, 7, 7, 7, 7]}
+hints:
+  - uz: O(n²) dinamik dasturlash — `dp[i]` = `i`-elementda tugaydigan eng uzun ketma-ketlik. Lekin n = 10^5 uchun bu sekin.
+    en: O(n²) dynamic programming — `dp[i]` = the longest sequence ending at element `i`. But it is too slow for n = 10^5.
+  - uz: '`tails[k]` — uzunligi `k + 1` bo''lgan o''suvchi ketma-ketliklar oxirlarining **eng kichigi**. Bu massiv har doim o''suvchi — demak, ikkilik qidiruv mumkin.'
+    en: '`tails[k]` — the **smallest** possible last element of an increasing subsequence of length `k + 1`. This array is always increasing — so binary search works.'
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Sekin yechim: O(n²)
+    `dp[i]` — `nums[i]` da tugaydigan eng uzun o'suvchi ketma-ketlik: `dp[i] = 1 + max(dp[j])`, bu yerda `j < i` va `nums[j] < nums[i]`. To'g'ri, lekin `n = 10^5` da 5·10^9 amal — juda sekin.
+
+    ### G'oya: eng kichik "dumlar"
+    `tails[k]` — uzunligi `k + 1` bo'lgan o'suvchi qism ketma-ketliklar ichida **oxirgi elementi eng kichik** bo'lganining oxiri. Oxiri qancha kichik bo'lsa, ketma-ketlikni davom ettirish shuncha oson.
+
+    `tails` doimo **qat'iy o'suvchi**. Har bir yangi `x` uchun:
+    - `tails` da `x` dan **katta yoki teng** birinchi elementni ikkilik qidiruv bilan topamiz;
+    - topilsa — uni `x` bilan almashtiramiz (shu uzunlikdagi ketma-ketlikning dumi kichraydi);
+    - topilmasa (`x` hammasidan katta) — `x` ni oxiriga qo'shamiz: eng uzun ketma-ketlik bittaga uzaydi.
+
+    Javob — `tails` ning uzunligi.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [10, 9, 2, 5, 3, 7, 101, 18]`:
+
+    | x | tails |
+    |---|---|
+    | 10 | [10] |
+    | 9 | [9] |
+    | 2 | [2] |
+    | 5 | [2, 5] |
+    | 3 | [2, 3] |
+    | 7 | [2, 3, 7] |
+    | 101 | [2, 3, 7, 101] |
+    | 18 | [2, 3, 7, 18] |
+
+    Javob: **4**.
+
+    ### Ehtiyot bo'ling
+    `tails` — o'zi javob ketma-ketligi emas, faqat uzunligi to'g'ri. Qat'iy o'sish uchun **"katta yoki teng"** birinchi elementni qidiring (`lower_bound`): teng son ketma-ketlikni uzaytirmasligi kerak.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### A slow solution: O(n²)
+    `dp[i]` — the longest increasing subsequence ending at `nums[i]`: `dp[i] = 1 + max(dp[j])` over `j < i` with `nums[j] < nums[i]`. Correct, but for `n = 10^5` that is 5·10^9 steps — far too slow.
+
+    ### Idea: the smallest "tails"
+    `tails[k]` — among all increasing subsequences of length `k + 1`, the **smallest possible last element**. The smaller the end, the easier it is to extend.
+
+    `tails` is always **strictly increasing**. For each new `x`:
+    - find with binary search the first element of `tails` that is **greater than or equal** to `x`;
+    - if there is one, replace it with `x` (the tail of that length gets smaller);
+    - if not (`x` is larger than all of them), append `x`: the longest subsequence grows by one.
+
+    The answer is the length of `tails`.
+
+    ### Walkthrough
+    `nums = [10, 9, 2, 5, 3, 7, 101, 18]`:
+
+    | x | tails |
+    |---|---|
+    | 10 | [10] |
+    | 9 | [9] |
+    | 2 | [2] |
+    | 5 | [2, 5] |
+    | 3 | [2, 3] |
+    | 7 | [2, 3, 7] |
+    | 101 | [2, 3, 7, 101] |
+    | 18 | [2, 3, 7, 18] |
+
+    The answer is **4**.
+
+    ### Be careful
+    `tails` itself is not an answer sequence — only its length is right. For a strictly increasing subsequence search for the first element **greater than or equal** (`lower_bound`): an equal number must not extend the sequence.
+
+    ### Complexity
+    - Time: **O(n log n)**.
+    - Space: **O(n)**.

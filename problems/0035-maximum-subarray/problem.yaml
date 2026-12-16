@@ -1,0 +1,114 @@
+id: 35
+slug: maximum-subarray
+difficulty: medium
+tags: [array, dp, divide-and-conquer]
+title:
+  uz: Eng katta yig'indili qism massiv
+  en: Maximum Subarray
+function:
+  name: maxSubArray
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Yig'indisi **eng katta** bo'lgan uzluksiz qism massivni toping va shu yig'indini qaytaring. Qism massiv kamida bitta elementdan iborat bo'ladi.
+
+    ![nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]: belgilangan qism massiv [4, -1, 2, 1] ning yig'indisi 6](img/subarray.webp)
+  en: |
+    Given an integer array `nums`, find the contiguous subarray with the **largest** sum and return that sum. A subarray has at least one element.
+
+    ![nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]: the highlighted subarray [4, -1, 2, 1] has sum 6](img/subarray.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [-2, 1, -3, 4, -1, 2, 1, -5, 4]}
+    explanation:
+      uz: '[4, -1, 2, 1] qism massivining yig''indisi 6 — eng kattasi.'
+      en: 'The subarray [4, -1, 2, 1] has sum 6, the largest.'
+  - input: {nums: [1]}
+  - input: {nums: [5, 4, -1, 7, 8]}
+hints:
+  - uz: Barcha qism massivlarni tekshirish O(n²) — juda sekin. `i` da tugaydigan eng yaxshi yig'indini bilsangiz, `i + 1` da tugaydiganini qanday topasiz?
+    en: Checking every subarray is O(n²), too slow. If you know the best sum ending at `i`, how do you get the best sum ending at `i + 1`?
+  - uz: Agar oldingi yig'indi manfiy bo'lsa, uni davom ettirishning foydasi bormi?
+    en: If the sum so far is negative, is there any point in extending it?
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya (Kadane algoritmi)
+    `cur` — **hozirgi `i`-elementda tugaydigan** eng katta yig'indi bo'lsin. Har bir yangi element uchun ikki tanlov bor:
+    - oldingi qism massivni **davom ettirish**: `cur + nums[i]`;
+    - **yangidan boshlash**: faqat `nums[i]`.
+
+    Qaysi biri katta bo'lsa, o'shani olamiz: `cur = max(nums[i], cur + nums[i])`. Boshqacha aytganda, oldingi yig'indi **manfiy** bo'lsa, uni tashlab yuboramiz — u faqat zarar keltiradi.
+
+    Javob — barcha `cur` qiymatlarining eng kattasi.
+
+    ### Qadamlar
+    1. `cur = best = nums[0]`.
+    2. `i = 1 .. n−1` uchun:
+       - `cur = max(nums[i], cur + nums[i])`;
+       - `best = max(best, cur)`.
+    3. `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]`
+
+    | i | nums[i] | cur | best |
+    |---|---|---|---|
+    | 0 | -2 | -2 | -2 |
+    | 1 | 1 | 1 (yangidan) | 1 |
+    | 2 | -3 | -2 | 1 |
+    | 3 | 4 | 4 (yangidan) | 4 |
+    | 4 | -1 | 3 | 4 |
+    | 5 | 2 | 5 | 5 |
+    | 6 | 1 | **6** | **6** |
+    | 7 | -5 | 1 | 6 |
+    | 8 | 4 | 5 | 6 |
+
+    ### Ko'p uchraydigan xato
+    `best = 0` dan boshlash. Hamma son manfiy bo'lsa (`[-3, -1, -2]`) javob `-1`, `0` emas — qism massiv bo'sh bo'lishi mumkin emas.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea (Kadane's algorithm)
+    Let `cur` be the largest sum of a subarray **ending at the current element `i`**. For each new element there are two choices:
+    - **extend** the previous subarray: `cur + nums[i]`;
+    - **start over**: just `nums[i]`.
+
+    Take the larger one: `cur = max(nums[i], cur + nums[i])`. In other words, if the previous sum is **negative**, drop it — it can only hurt.
+
+    The answer is the largest of all `cur` values.
+
+    ### Steps
+    1. `cur = best = nums[0]`.
+    2. For `i = 1 .. n−1`:
+       - `cur = max(nums[i], cur + nums[i])`;
+       - `best = max(best, cur)`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]`
+
+    | i | nums[i] | cur | best |
+    |---|---|---|---|
+    | 0 | -2 | -2 | -2 |
+    | 1 | 1 | 1 (start over) | 1 |
+    | 2 | -3 | -2 | 1 |
+    | 3 | 4 | 4 (start over) | 4 |
+    | 4 | -1 | 3 | 4 |
+    | 5 | 2 | 5 | 5 |
+    | 6 | 1 | **6** | **6** |
+    | 7 | -5 | 1 | 6 |
+    | 8 | 4 | 5 | 6 |
+
+    ### A common mistake
+    Starting with `best = 0`. If all numbers are negative (`[-3, -1, -2]`) the answer is `-1`, not `0` — a subarray cannot be empty.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

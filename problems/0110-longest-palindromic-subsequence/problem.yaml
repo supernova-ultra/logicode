@@ -1,0 +1,87 @@
+id: 110
+slug: longest-palindromic-subsequence
+difficulty: medium
+tags: [string, dp]
+title:
+  uz: Eng uzun palindrom qism ketma-ketlik
+  en: Longest Palindromic Subsequence
+function:
+  name: longestPalindromeSubseq
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    `s` satri berilgan. Uning eng uzun **palindrom qism ketma-ketligi** uzunligini qaytaring.
+
+    Qism ketma-ketlik — ba'zi harflarni (balki hech birini) o'chirib, qolganlarining tartibini o'zgartirmasdan hosil qilingan satr. Qism satrdan farqli, harflar ketma-ket turishi shart emas.
+  en: |
+    Given a string `s`, return the length of its longest **palindromic subsequence**.
+
+    A subsequence is made by deleting some letters (maybe none) without changing the order of the rest. Unlike a substring, its letters do not have to be next to each other.
+constraints:
+  - "1 <= s.length <= 1000"
+  - "s consists of lowercase English letters."
+examples:
+  - input: {s: "bbbab"}
+    explanation:
+      uz: "\"bbbb\" — to'rtta b."
+      en: "\"bbbb\" — the four b's."
+  - input: {s: "cbbd"}
+    explanation:
+      uz: "\"bb\"."
+      en: "\"bb\"."
+  - input: {s: "character"}
+hints:
+  - uz: "`best[i][j]` — `s[i..j]` qism satrining eng uzun palindrom qism ketma-ketligi. Chetki harflar `s[i]` va `s[j]` ga qarang."
+    en: "`best[i][j]` — the longest palindromic subsequence of the substring `s[i..j]`. Look at the end letters `s[i]` and `s[j]`."
+  - uz: Teng bo'lsa — ikkalasini ham olamiz, `2 + best[i+1][j−1]`. Teng bo'lmasa — bittasini tashlaymiz, `max(best[i+1][j], best[i][j−1])`.
+    en: If they are equal — take both, `2 + best[i+1][j−1]`. If not — drop one, `max(best[i+1][j], best[i][j−1])`.
+complexity: {time: "O(n²)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Holat
+    `best[i][j]` — `s[i..j]` ichidagi eng uzun palindrom qism ketma-ketlik. Bitta harf o'zi palindrom: `best[i][i] = 1`.
+
+    ### O'tish
+    Chetki harflarga qaraymiz:
+    - `s[i] == s[j]` — ikkalasini palindromning ikki uchiga qo'yamiz: `best[i][j] = 2 + best[i+1][j−1]`,
+    - aks holda ulardan biri palindromga kirmaydi: `best[i][j] = max(best[i+1][j], best[i][j−1])`.
+
+    `i` ni **pastdan yuqoriga** (`n−1` dan `0` gacha), `j` ni `i+1` dan o'ngga yuramiz — shunda kerakli qiymatlar tayyor bo'ladi.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "bbbab"`: chetlari `b` va `b` — teng, ichkarisi `"bba"`. U yerda `b ≠ a`, shuning uchun `max("bb" → 2, "ba" → 1) = 2`. Javob `2 + 2 = ` **4**.
+
+    ### Boshqa qarash
+    Javob — `s` va uning teskarisi `reverse(s)` ning eng uzun umumiy qism ketma-ketligi (LCS) bilan bir xil.
+
+    ### Xotira
+    `best[i]` qatori faqat `best[i+1]` ga bog'liq — ikki qator (yoki bitta qator va bitta o'zgaruvchi) yetarli.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### The state
+    `best[i][j]` — the longest palindromic subsequence inside `s[i..j]`. One letter is a palindrome by itself: `best[i][i] = 1`.
+
+    ### The transition
+    Look at the end letters:
+    - `s[i] == s[j]` — put both at the two ends of the palindrome: `best[i][j] = 2 + best[i+1][j−1]`,
+    - otherwise one of them is not in the palindrome: `best[i][j] = max(best[i+1][j], best[i][j−1])`.
+
+    Walk `i` **from the bottom up** (`n−1` down to `0`) and `j` from `i+1` to the right — then the needed values are ready.
+
+    ### Walkthrough
+    `s = "bbbab"`: the ends are `b` and `b` — equal, the inside is `"bba"`. There `b ≠ a`, so `max("bb" → 2, "ba" → 1) = 2`. The answer is `2 + 2 =` **4**.
+
+    ### Another view
+    The answer is the same as the longest common subsequence (LCS) of `s` and its reverse `reverse(s)`.
+
+    ### Memory
+    Row `best[i]` depends only on `best[i+1]` — two rows (or one row and one variable) are enough.
+
+    ### Complexity
+    - Time: **O(n²)**.
+    - Space: **O(n)**.

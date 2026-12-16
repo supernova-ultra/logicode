@@ -1,0 +1,79 @@
+id: 139
+slug: last-stone-weight
+difficulty: easy
+tags: [array, heap, simulation]
+title:
+  uz: Oxirgi tosh og'irligi
+  en: Last Stone Weight
+function:
+  name: lastStoneWeight
+  params:
+    - {name: stones, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Ikki eng og'ir tosh bir-biriga uriladi](img/stones.webp)
+
+    Toshlar og'irliklari `stones` massivida berilgan. Har qadamda ikkita **eng og'ir** toshni olib, bir-biriga uramiz. Ularning og'irligi `x <= y` bo'lsin:
+    - `x == y` — ikkala tosh ham yo'q bo'ladi,
+    - `x != y` — `x` yo'q bo'ladi, `y` esa `y − x` og'irlikdagi toshga aylanadi va qaytadi.
+
+    Bitta yoki birorta ham tosh qolmaguncha davom etamiz. Oxirgi toshning og'irligini qaytaring, tosh qolmasa — `0`.
+  en: |
+    ![The two heaviest stones are smashed together](img/stones.webp)
+
+    The weights of some stones are given in `stones`. At every step take the two **heaviest** stones and smash them together. Let their weights be `x <= y`:
+    - `x == y` — both stones are destroyed,
+    - `x != y` — `x` is destroyed and `y` becomes a stone of weight `y − x`, which goes back.
+
+    Continue until at most one stone is left. Return its weight, or `0` if none is left.
+constraints:
+  - "1 <= stones.length <= 10^5"
+  - "1 <= stones[i] <= 10^9"
+examples:
+  - input: {stones: [2, 7, 4, 1, 8, 1]}
+    explanation:
+      uz: "8 va 7 → 1, qoldi [2, 4, 1, 1, 1]; 4 va 2 → 2, qoldi [2, 1, 1, 1]; 2 va 1 → 1, qoldi [1, 1, 1]; 1 va 1 → yo'q, qoldi [1]."
+      en: "8 and 7 → 1, left [2, 4, 1, 1, 1]; 4 and 2 → 2, left [2, 1, 1, 1]; 2 and 1 → 1, left [1, 1, 1]; 1 and 1 → gone, left [1]."
+  - input: {stones: [1]}
+hints:
+  - uz: Har qadamda eng katta ikkita elementni tez olish va yangisini qo'shish kerak. Qaysi tuzilma buni O(log n) da qiladi?
+    en: Every step needs the two largest elements fast and adds a new one. Which structure does this in O(log n)?
+  - uz: Maksimum uyum (max-heap). Python da `heapq` minimal — qiymatlarni manfiy qilib saqlang.
+    en: A max-heap. Python's `heapq` is a min-heap — store the values negated.
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Simulyatsiya uyum bilan
+    Masala jarayonni aniq tasvirlaydi — biz uni shunchaki bajaramiz. Kerakli amallar: eng kattasini olish (ikki marta) va yangi qiymat qo'shish. **Maksimum uyum** ikkalasini ham O(log n) da bajaradi.
+
+    1. Barcha toshlarni uyumga solamiz.
+    2. Uyumda kamida 2 ta tosh bor ekan: `y = pop()`, `x = pop()`; `y > x` bo'lsa, `y − x` ni qaytarib qo'shamiz.
+    3. Uyum bo'sh bo'lsa `0`, aks holda qolgan tosh.
+
+    ### Nega saralash bir marta yetmaydi
+    `y − x` yangi tosh istalgan joyga tushishi mumkin. Har safar qayta saralash — O(n² log n), bu `n = 10^5` da juda sekin.
+
+    ### Python dagi uyum
+    `heapq` — minimal uyum. Maksimum uchun qiymatlarni manfiy qilib saqlaymiz: `heappush(h, −w)`.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — har bir to'qnashuv kamida bitta toshni yo'q qiladi, demak ko'pi bilan `n − 1` qadam.
+    - Xotira: **O(n)**.
+  en: |
+    ### Simulation with a heap
+    The problem describes the process exactly — we just carry it out. The operations needed are taking the largest (twice) and adding a new value. A **max-heap** does both in O(log n).
+
+    1. Put all stones into the heap.
+    2. While the heap has at least 2 stones: `y = pop()`, `x = pop()`; if `y > x`, push `y − x` back.
+    3. If the heap is empty, `0`, otherwise the stone that is left.
+
+    ### Why sorting once is not enough
+    The new stone `y − x` can land anywhere. Sorting again every time is O(n² log n) — far too slow for `n = 10^5`.
+
+    ### The heap in Python
+    `heapq` is a min-heap. For a max-heap store the values negated: `heappush(h, −w)`.
+
+    ### Complexity
+    - Time: **O(n log n)** — every smash destroys at least one stone, so at most `n − 1` steps.
+    - Space: **O(n)**.

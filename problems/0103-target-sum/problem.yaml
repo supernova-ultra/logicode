@@ -1,0 +1,86 @@
+id: 103
+slug: target-sum
+difficulty: medium
+tags: [array, dp, backtracking]
+title:
+  uz: Maqsadli yig'indi
+  en: Target Sum
+function:
+  name: findTargetSumWays
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: target, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va `target` soni berilgan. Har bir son oldiga `+` yoki `-` belgisini qo'yib, hammasini ketma-ket yozib ifoda tuzamiz. Masalan, `nums = [2, 1]` dan `+2-1` ifodasini tuzish mumkin.
+
+    Qiymati `target` ga teng bo'ladigan nechta turli ifoda bor?
+  en: |
+    Given an integer array `nums` and a number `target`, build an expression by putting `+` or `-` in front of every number and writing them all in order. For example, `nums = [2, 1]` gives the expression `+2-1`.
+
+    How many different expressions evaluate to `target`?
+constraints:
+  - "1 <= nums.length <= 20"
+  - "0 <= nums[i] <= 1000"
+  - "0 <= sum(nums) <= 1000"
+  - "-1000 <= target <= 1000"
+examples:
+  - input: {nums: [1, 1, 1, 1, 1], target: 3}
+    explanation:
+      uz: "Bitta sonni ayirish kerak: -1+1+1+1+1, +1-1+1+1+1, ... — 5 xil usul."
+      en: "Exactly one number must be subtracted: -1+1+1+1+1, +1-1+1+1+1, ... — 5 ways."
+  - input: {nums: [1], target: 1}
+  - input: {nums: [0, 1], target: 1}
+    explanation:
+      uz: "+0+1 va -0+1 — belgilari har xil, demak ikki xil ifoda."
+      en: "+0+1 and -0+1 — the signs differ, so these are two expressions."
+hints:
+  - uz: Musbat belgili sonlar yig'indisi `P`, manfiylari `N` bo'lsin. Unda `P − N = target` va `P + N = sum`. Bundan `P` ni toping.
+    en: Let `P` be the sum of the numbers with `+` and `N` of those with `-`. Then `P − N = target` and `P + N = sum`. Find `P` from this.
+  - uz: Endi masala — yig'indisi `P = (sum + target) / 2` bo'lgan nechta qism to'plam bor? Bu 0/1 rukzak, faqat "mumkinmi" o'rniga "nechta usul" sanaladi.
+    en: Now the task is — how many subsets have sum `P = (sum + target) / 2`? This is 0/1 knapsack, counting the ways instead of asking "is it possible".
+complexity: {time: "O(n · S)", space: "O(S)"}
+editorial:
+  uz: |
+    ### Belgilarni qism to'plamga aylantiramiz
+    `+` qo'yilgan sonlar to'plami — `P` yig'indili, `-` qo'yilganlari — `N` yig'indili. Ikki tenglama:
+    - `P − N = target`,
+    - `P + N = sum`.
+
+    Qo'shsak: `2P = sum + target`, ya'ni `P = (sum + target) / 2`. Har bir ifoda aynan bitta `+` to'plamiga mos keladi, demak javob — **yig'indisi `P` bo'lgan qism to'plamlar soni**.
+
+    Agar `sum + target` toq yoki `|target| > sum` bo'lsa — javob `0`.
+
+    ### Usullarni sanaydigan rukzak
+    `ways[s]` — ko'rilgan sonlardan yig'indisi `s` bo'lgan qism to'plamlar soni. Boshida `ways[0] = 1`. Har bir son `x` uchun `s` ni kattadan kichikka yurib: `ways[s] += ways[s − x]`.
+
+    `0` lar o'z-o'zidan to'g'ri hisoblanadi: `x = 0` da `ways[s] += ways[s]` — har bir usul ikkiga ko'payadi (`+0` va `-0`).
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 1, 1, 1, 1]`, `target = 3`: `sum = 5`, `P = (5 + 3) / 2 = 4`. Beshta 1 dan to'rttasini tanlash usullari — **5**.
+
+    ### Murakkablik
+    - Vaqt: **O(n · S)**, `S = P ≤ 1000`.
+    - Xotira: **O(S)**.
+  en: |
+    ### Turning signs into a subset
+    The numbers with `+` sum to `P`, those with `-` to `N`. Two equations:
+    - `P − N = target`,
+    - `P + N = sum`.
+
+    Adding them: `2P = sum + target`, so `P = (sum + target) / 2`. Every expression matches exactly one `+` set, so the answer is **the number of subsets with sum `P`**.
+
+    If `sum + target` is odd or `|target| > sum`, the answer is `0`.
+
+    ### A knapsack that counts ways
+    `ways[s]` — the number of subsets of the numbers seen so far with sum `s`. At first `ways[0] = 1`. For every number `x`, walk `s` from large to small: `ways[s] += ways[s − x]`.
+
+    Zeros are handled by themselves: with `x = 0`, `ways[s] += ways[s]` — every way doubles (`+0` and `-0`).
+
+    ### Walkthrough
+    `nums = [1, 1, 1, 1, 1]`, `target = 3`: `sum = 5`, `P = (5 + 3) / 2 = 4`. The ways to pick four of the five 1s — **5**.
+
+    ### Complexity
+    - Time: **O(n · S)**, `S = P ≤ 1000`.
+    - Space: **O(S)**.

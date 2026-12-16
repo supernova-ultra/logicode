@@ -1,0 +1,8 @@
+id: cpp
+order: 3
+title: C++
+language: cpp
+color: "#00599C"
+available: false
+tagline: "Tezlik va to'liq nazorat. Algoritmlar, o'yinlar va tizim dasturlash uchun."
+modules: []

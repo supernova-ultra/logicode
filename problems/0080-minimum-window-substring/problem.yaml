@@ -1,0 +1,92 @@
+id: 80
+slug: minimum-window-substring
+difficulty: hard
+tags: [string, hash-table, sliding-window]
+title:
+  uz: Eng qisqa qamrovchi oyna
+  en: Minimum Window Substring
+function:
+  name: minWindow
+  params:
+    - {name: s, type: string}
+    - {name: t, type: string}
+  returns: string
+statement:
+  uz: |
+    Ikki satr `s` va `t` berilgan. `s` ning shunday **eng qisqa qism satrini** topingki, unda `t` ning barcha belgilari (takrorlanishlari bilan birga) bo'lsin. Bunday qism satr bo'lmasa, bo'sh satr `""` qaytaring.
+
+    Testlarda javob har doim yagona.
+
+    ![s = "ADOBECODEBANC", t = "ABC": oyna o'ng chetini kengaytirib, keyin chap chetini qisqartirib boradi. Eng qisqasi — "BANC"](img/min-window.webp)
+  en: |
+    Given two strings `s` and `t`, find the **shortest substring** of `s` that contains every character of `t` (with repeats). If there is no such substring, return the empty string `""`.
+
+    In the tests the answer is always unique.
+
+    ![s = "ADOBECODEBANC", t = "ABC": the window grows on the right, then shrinks on the left. The shortest one is "BANC"](img/min-window.webp)
+constraints:
+  - "1 <= s.length, t.length <= 10^5"
+  - "s and t consist of English letters (upper and lower case)"
+  - "The answer is unique"
+examples:
+  - input: {s: "ADOBECODEBANC", t: "ABC"}
+  - input: {s: "a", t: "a"}
+  - input: {s: "a", t: "aa"}
+    explanation:
+      uz: t da ikkita 'a' bor, s da esa bitta — javob bo'sh satr.
+      en: t has two 'a', s has only one — the answer is the empty string.
+hints:
+  - uz: Ikki ko'rsatkich — oynaning chap va o'ng cheti. O'ng chetni `t` to'liq qamralguncha suring.
+    en: Two pointers — the left and right ends of a window. Move the right end until `t` is fully covered.
+  - uz: Oyna `t` ni qamrab olgan zahoti chap chetni, qamrov buzilmaguncha, suring — har safar eng qisqa oynani eslab qoling.
+    en: As soon as the window covers `t`, move the left end while it still covers — remember the shortest window each time.
+  - uz: Qancha belgi hali yetishmayotganini bitta `missing` hisoblagichida saqlang — har safar butun hisobni tekshirish shart emas.
+    en: Keep how many characters are still missing in one counter `missing` — no need to compare the whole counts each time.
+complexity: {time: "O(|s| + |t|)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: kengayib-qisqaruvchi oyna
+    `need[c]` — oynada `c` belgisi yana nechta kerakligi (boshida — `t` dagi soni). `missing` — hali yetishmayotgan belgilar jami soni (boshida `|t|`).
+
+    O'ng chet `r` ni birma-bir suramiz:
+    1. `c = s[r]`: agar `need[c] > 0` bo'lsa, `missing--`. Keyin `need[c]--` (manfiy bo'lishi mumkin — ortiqcha nusxa).
+    2. `missing == 0` ekan (oyna `t` ni qamragan):
+       - `[l, r]` hozirgi eng qisqadan qisqaroq bo'lsa — eslab qolamiz;
+       - chap belgi `s[l]` ni chiqaramiz: `need[s[l]]++`; agar u `0` dan katta bo'lib qolsa, endi u belgi yetishmaydi: `missing++`; `l++`.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "ADOBECODEBANC"`, `t = "ABC"`:
+    - `r = 5` da oyna `"ADOBEC"` — birinchi qamrovchi oyna (uzunligi 6).
+    - Chapni qisqartirsak, `A` chiqadi — qamrov buziladi. O'ngni yana suramiz.
+    - `r = 10` da (`A` qo'shildi) oyna `"DOBECODEBA"` → chapni qisqartirib `"CODEBA"` gacha keladi.
+    - `r = 12` da (`C`) chap `"BANC"` gacha qisqaradi — uzunligi **4**, eng qisqasi.
+
+    ### Nega O(|s| + |t|)?
+    `l` ham, `r` ham faqat oldinga yuradi — har biri ko'pi bilan `|s|` qadam. `missing` hisoblagichi tufayli har bir qadam O(1).
+
+    ### Murakkablik
+    - Vaqt: **O(|s| + |t|)**.
+    - Xotira: **O(1)** — 128 ta belgi uchun hisoblagich.
+  en: |
+    ### Idea: a growing and shrinking window
+    `need[c]` — how many more `c` characters the window needs (at first, their count in `t`). `missing` — the total number of characters still missing (at first `|t|`).
+
+    Move the right end `r` one by one:
+    1. `c = s[r]`: if `need[c] > 0`, then `missing--`. Then `need[c]--` (it may go negative — a spare copy).
+    2. While `missing == 0` (the window covers `t`):
+       - if `[l, r]` is shorter than the best so far, remember it;
+       - drop the left character `s[l]`: `need[s[l]]++`; if it becomes greater than `0`, that character is now missing: `missing++`; `l++`.
+
+    ### Walkthrough
+    `s = "ADOBECODEBANC"`, `t = "ABC"`:
+    - At `r = 5` the window is `"ADOBEC"` — the first covering window (length 6).
+    - Shrinking from the left drops `A` — the cover breaks. Move the right end again.
+    - At `r = 10` (an `A` arrives) the window is `"DOBECODEBA"` → shrinking brings it to `"CODEBA"`.
+    - At `r = 12` (a `C`) the left end shrinks to `"BANC"` — length **4**, the shortest.
+
+    ### Why O(|s| + |t|)?
+    Both `l` and `r` only move forward — at most `|s|` steps each. Thanks to the `missing` counter every step is O(1).
+
+    ### Complexity
+    - Time: **O(|s| + |t|)**.
+    - Space: **O(1)** — a counter for 128 characters.

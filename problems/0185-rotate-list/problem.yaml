@@ -1,0 +1,92 @@
+id: 185
+slug: rotate-list
+difficulty: medium
+tags: [linked-list, two-pointers]
+title:
+  uz: Ro'yxatni aylantirish
+  en: Rotate List
+function:
+  name: rotateRight
+  params:
+    - {name: head, type: ListNode}
+    - {name: k, type: int}
+  returns: ListNode
+statement:
+  uz: |
+    Bog'langan ro'yxatning boshi `head` va son `k` berilgan. Ro'yxatni `k` qadam **o'ngga** aylantiring: har qadamda oxirgi tugun ro'yxat boshiga o'tadi.
+
+    Yangi ro'yxat boshini qaytaring.
+
+    ![k = 2: oxirgi ikki tugun boshiga o'tadi](img/rotate-list.webp)
+  en: |
+    Given the `head` of a linked list and a number `k`, rotate the list `k` steps **to the right**: at each step the last node moves to the front.
+
+    Return the head of the new list.
+
+    ![k = 2: the last two nodes move to the front](img/rotate-list.webp)
+constraints:
+  - "0 <= number of nodes <= 5 · 10^4"
+  - "-100 <= Node.val <= 100"
+  - "0 <= k <= 2 · 10^9"
+examples:
+  - input: {head: [1, 2, 3, 4, 5], k: 2}
+    explanation:
+      uz: "1-qadam: [5, 1, 2, 3, 4]. 2-qadam: [4, 5, 1, 2, 3]."
+      en: "Step 1: [5, 1, 2, 3, 4]. Step 2: [4, 5, 1, 2, 3]."
+  - input: {head: [0, 1, 2], k: 4}
+    explanation:
+      uz: "3 qadamdan keyin ro'yxat avvalgi holiga qaytadi, shuning uchun 4 qadam = 1 qadam: [2, 0, 1]."
+      en: "After 3 steps the list is back to the start, so 4 steps = 1 step: [2, 0, 1]."
+hints:
+  - uz: "`n` qadam aylantirish ro'yxatni o'zgartirmaydi. Demak `k` o'rniga `k mod n` olish yetarli."
+    en: "Rotating by `n` steps changes nothing. So `k mod n` is enough instead of `k`."
+  - uz: "Ro'yxatni halqaga aylantiring (oxirini boshiga ulang), keyin to'g'ri joyda uzing: yangi oxir — boshdan `n − k − 1` qadamdagi tugun."
+    en: "Turn the list into a ring (link the tail to the head), then cut it at the right place: the new tail is `n − k − 1` steps from the head."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Qadamlarni bittalab qilish — sekin
+    Har qadamda oxirgi tugunni topib boshga o'tkazish O(n). `k` 2·10^9 gacha — `k` ta qadam umuman sig'maydi.
+
+    ### `k mod n`
+    `n` qadamdan keyin ro'yxat avvalgi holiga qaytadi, shuning uchun `k = k mod n`. `k = 0` bo'lsa, ro'yxat o'zgarmaydi.
+
+    ### Halqa va uzish
+    1. Ro'yxat uzunligi `n` ni va oxirgi tugun `tail` ni topamiz.
+    2. `k = k mod n`; `k == 0` bo'lsa, `head` ni qaytaramiz.
+    3. `tail.next = head` — halqa.
+    4. Yangi oxir — boshdan `n − k − 1` qadam narida turgan tugun `newTail`. Yangi bosh — `newTail.next`.
+    5. `newTail.next = null` — halqani uzamiz.
+
+    ### Misolda
+    `[1, 2, 3, 4, 5]`, `k = 2`: `n = 5`, yangi oxir boshdan `5 − 2 − 1 = 2` qadamda — bu 3. Yangi bosh 4. Natija **[4, 5, 1, 2, 3]**.
+
+    ### Ehtiyot bo'ling
+    Bo'sh ro'yxatda `k mod n` nolga bo'lish beradi — avval `head == null` ni tekshiring.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### One step at a time — too slow
+    Each step finds the last node and moves it to the front — O(n). With `k` up to 2·10^9, `k` steps are out of the question.
+
+    ### `k mod n`
+    After `n` steps the list is back where it started, so `k = k mod n`. If `k = 0`, the list does not change.
+
+    ### A ring and a cut
+    1. Find the length `n` and the last node `tail`.
+    2. `k = k mod n`; if `k == 0`, return `head`.
+    3. `tail.next = head` — a ring.
+    4. The new tail is the node `n − k − 1` steps from the head, `newTail`. The new head is `newTail.next`.
+    5. `newTail.next = null` — cut the ring.
+
+    ### Walkthrough
+    `[1, 2, 3, 4, 5]`, `k = 2`: `n = 5`, the new tail is `5 − 2 − 1 = 2` steps from the head — that is 3. The new head is 4. The result is **[4, 5, 1, 2, 3]**.
+
+    ### Careful
+    For an empty list `k mod n` divides by zero — check `head == null` first.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

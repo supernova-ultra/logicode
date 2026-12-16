@@ -1,0 +1,88 @@
+id: 67
+slug: palindromic-substrings
+difficulty: medium
+tags: [string, two-pointers, dp]
+title:
+  uz: Palindrom qism satrlar
+  en: Palindromic Substrings
+function:
+  name: countSubstrings
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    `s` satri berilgan. Uning nechta **qism satri palindrom** ekanini qaytaring.
+
+    Palindrom — chapdan ham, o'ngdan ham bir xil o'qiladigan satr. Qism satr — satrning ketma-ket turgan belgilari. Turli joyda turgan bir xil qism satrlar alohida sanaladi.
+  en: |
+    Given a string `s`, return how many of its **substrings are palindromes**.
+
+    A palindrome reads the same from left to right and from right to left. A substring is a contiguous run of characters. Equal substrings at different positions are counted separately.
+constraints:
+  - "1 <= s.length <= 1000"
+  - "s consists of lowercase English letters"
+examples:
+  - input: {s: "abc"}
+    explanation:
+      uz: 'Uchta palindrom: "a", "b", "c".'
+      en: 'Three palindromes: "a", "b", "c".'
+  - input: {s: "aaa"}
+    explanation:
+      uz: 'Oltita palindrom: "a", "a", "a", "aa", "aa", "aaa".'
+      en: 'Six palindromes: "a", "a", "a", "aa", "aa", "aaa".'
+hints:
+  - uz: Har bir palindromning **markazi** bor — bitta harf yoki ikki harf orasidagi joy. Nechta markaz bor?
+    en: Every palindrome has a **centre** — one letter or the gap between two letters. How many centres are there?
+  - uz: Markazdan ikki tomonga, harflar teng ekan, kengayib boring — har bir qadam bitta yangi palindrom.
+    en: Expand from the centre in both directions while the letters match — every step is one more palindrome.
+complexity: {time: "O(n²)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: markazdan kengayish
+    Har bir palindrom o'z markazi atrofida simmetrik. Markazlar `2n − 1` ta:
+    - `n` ta **toq uzunlikdagi** palindromlar markazi — bitta harf (`l = r = i`);
+    - `n − 1` ta **juft uzunlikdagi** palindromlar markazi — qo'shni ikki harf orasi (`l = i`, `r = i + 1`).
+
+    Har bir markazdan: `s[l] == s[r]` ekan, javobni bittaga oshiramiz va `l--`, `r++`. Harflar farq qilsa yoki chegaraga yetsak — to'xtaymiz: kattaroq palindrom bu markazda endi bo'lmaydi.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "aaa"`:
+    - markaz `a|0`: "a", keyin chegara → 1;
+    - markaz `0|1`: "aa" → 1;
+    - markaz `a|1`: "a", "aaa" → 2;
+    - markaz `1|2`: "aa" → 1;
+    - markaz `a|2`: "a" → 1.
+
+    Jami: **6**.
+
+    ### Nega O(n²) yetarli?
+    `n ≤ 1000` — markazlar 2000 ga yaqin, har biri ko'pi bilan 500 qadam kengayadi: taxminan 10^6 amal. Barcha qism satrlarni alohida tekshirish esa O(n³) bo'lardi.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea: expand around centres
+    Every palindrome is symmetric around its centre. There are `2n − 1` centres:
+    - `n` centres of **odd-length** palindromes — one letter (`l = r = i`);
+    - `n − 1` centres of **even-length** palindromes — the gap between two neighbours (`l = i`, `r = i + 1`).
+
+    From each centre: while `s[l] == s[r]`, add one to the answer and do `l--`, `r++`. Stop when the letters differ or a border is reached: no larger palindrome has this centre.
+
+    ### Walkthrough
+    `s = "aaa"`:
+    - centre `a|0`: "a", then the border → 1;
+    - centre `0|1`: "aa" → 1;
+    - centre `a|1`: "a", "aaa" → 2;
+    - centre `1|2`: "aa" → 1;
+    - centre `a|2`: "a" → 1.
+
+    Total: **6**.
+
+    ### Why is O(n²) enough?
+    `n ≤ 1000` — about 2000 centres, each expanding at most 500 steps: around 10^6 operations. Checking every substring separately would be O(n³).
+
+    ### Complexity
+    - Time: **O(n²)**.
+    - Space: **O(1)**.

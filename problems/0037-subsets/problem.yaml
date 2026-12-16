@@ -1,0 +1,94 @@
+id: 37
+slug: subsets
+difficulty: medium
+tags: [array, backtracking, bit-manipulation]
+title:
+  uz: Barcha qism to'plamlar
+  en: Subsets
+function:
+  name: subsets
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "list<list<int>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    Elementlari **har xil** bo'lgan butun sonlar massivi `nums` berilgan. Uning **barcha qism to'plamlarini** qaytaring (bo'sh to'plam va massivning o'zi ham kiradi). Javobda bir xil qism to'plam ikki marta bo'lmasligi kerak.
+
+    Qism to'plamlar ham, ularning ichidagi sonlar ham istalgan tartibda bo'lishi mumkin.
+
+    ![nums = [1, 2, 3] uchun qaror daraxti: har bir sonni olamiz yoki olmaymiz — 8 ta qism to'plam](img/decisions.webp)
+  en: |
+    Given an integer array `nums` of **distinct** elements, return **all possible subsets** (including the empty set and the array itself). The answer must not contain the same subset twice.
+
+    The subsets, and the numbers inside each of them, may be in any order.
+
+    ![The decision tree for nums = [1, 2, 3]: each number is either taken or skipped — 8 subsets](img/decisions.webp)
+constraints:
+  - "1 <= nums.length <= 10"
+  - "-10 <= nums[i] <= 10"
+  - "All the numbers of nums are distinct"
+examples:
+  - input: {nums: [1, 2, 3]}
+  - input: {nums: [0]}
+hints:
+  - uz: Har bir son uchun faqat ikki imkoniyat bor — qism to'plamga **kiradi** yoki **kirmaydi**. `n` ta son uchun nechta qism to'plam chiqadi?
+    en: Each number has only two options — it is **in** the subset or **not**. How many subsets does that give for `n` numbers?
+  - uz: Rekursiya bilan sonlarni birma-bir ko'rib chiqing; har birida ikkala yo'lni ham sinab ko'ring.
+    en: Go through the numbers one by one with recursion; at each one try both paths.
+complexity: {time: "O(n · 2^n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Har bir son qism to'plamga yo kiradi, yo kirmaydi — ikki tanlov. `n` ta son uchun jami **2ⁿ** ta qism to'plam bor. `n ≤ 10` bo'lgani uchun bu ko'pi bilan 1024 ta — hammasini yaratib chiqish mumkin.
+
+    ### G'oya: qaror daraxti (backtracking)
+    Sonlarni chapdan o'ngga ko'rib chiqamiz va joriy to'plamni `path` da tutamiz:
+    - `i`-sonni **olamiz**: `path` ga qo'shamiz, keyingi songa o'tamiz, qaytganda olib tashlaymiz;
+    - `i`-sonni **olmaymiz**: shunchaki keyingi songa o'tamiz.
+
+    Barcha sonlar ko'rib chiqilganda (`i == n`) `path` ning **nusxasini** javobga qo'shamiz. Rasmdagi daraxtning har bir bargi — bitta qism to'plam.
+
+    ### Qadamlar
+    1. `dfs(i)`:
+       - agar `i == n` bo'lsa: `answer` ga `path` nusxasini qo'shing va qayting;
+       - `path` ga `nums[i]` ni qo'shing, `dfs(i + 1)`, keyin `path` dan oxirgi elementni olib tashlang;
+       - `dfs(i + 1)`.
+    2. `dfs(0)` ni chaqiring va `answer` ni qaytaring.
+
+    ### Ko'p uchraydigan xato
+    `path` ning o'zini (nusxasiz) javobga qo'shish. Keyinchalik `path` o'zgarganda javobdagi barcha ro'yxatlar ham o'zgarib ketadi, chunki ular bitta obyekt.
+
+    ### Rekursiyasiz variant: bitlar
+    `0` dan `2ⁿ − 1` gacha bo'lgan har bir `mask` soni bitta qism to'plamni bildiradi: `mask` ning `j`-biti `1` bo'lsa, `nums[j]` to'plamga kiradi.
+
+    ### Murakkablik
+    - Vaqt: **O(n · 2ⁿ)** — 2ⁿ ta to'plam, har birini nusxalash O(n).
+    - Xotira: **O(n)** — rekursiya va `path` (javobdan tashqari).
+  en: |
+    ### Observation
+    Each number is either in a subset or not — two choices. For `n` numbers there are **2ⁿ** subsets in total. With `n ≤ 10` that is at most 1024, so we can generate all of them.
+
+    ### Idea: a decision tree (backtracking)
+    Go through the numbers from left to right, keeping the current subset in `path`:
+    - **take** number `i`: add it to `path`, move to the next number, and remove it when you come back;
+    - **skip** number `i`: just move to the next number.
+
+    Once all numbers are decided (`i == n`), add a **copy** of `path` to the answer. Every leaf of the tree in the picture is one subset.
+
+    ### Steps
+    1. `dfs(i)`:
+       - if `i == n`: add a copy of `path` to `answer` and return;
+       - append `nums[i]` to `path`, call `dfs(i + 1)`, then remove the last element of `path`;
+       - call `dfs(i + 1)`.
+    2. Call `dfs(0)` and return `answer`.
+
+    ### A common mistake
+    Adding `path` itself (not a copy) to the answer. When `path` changes later, every list in the answer changes with it, because they are all the same object.
+
+    ### Without recursion: bits
+    Every number `mask` from `0` to `2ⁿ − 1` stands for one subset: if bit `j` of `mask` is `1`, then `nums[j]` is in the subset.
+
+    ### Complexity
+    - Time: **O(n · 2ⁿ)** — 2ⁿ subsets, copying each takes O(n).
+    - Space: **O(n)** — the recursion and `path` (besides the answer).

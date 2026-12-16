@@ -1,0 +1,103 @@
+id: 46
+slug: majority-element
+difficulty: easy
+tags: [array, hash-table, counting]
+title:
+  uz: Ko'pchilik element
+  en: Majority Element
+function:
+  name: majorityElement
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    `n` ta butun sondan iborat `nums` massivi berilgan. **Ko'pchilik elementni** qaytaring — u massivda `⌊n / 2⌋` martadan **ko'p** uchraydi.
+
+    Ko'pchilik element har doim mavjud.
+  en: |
+    Given an array `nums` of `n` integers, return the **majority element** — the one that appears **more than** `⌊n / 2⌋` times.
+
+    The majority element always exists.
+constraints:
+  - "1 <= nums.length <= 5 * 10^4"
+  - "-10^9 <= nums[i] <= 10^9"
+  - "The majority element always exists"
+examples:
+  - input: {nums: [3, 2, 3]}
+  - input: {nums: [2, 2, 1, 1, 1, 2, 2]}
+hints:
+  - uz: Xesh-jadval bilan sanash oson. Lekin O(1) xotirada ham qilish mumkin — ko'pchilik element boshqalarning hammasidan ko'p.
+    en: Counting with a hash table is easy. It can also be done in O(1) memory — the majority outnumbers all the others together.
+  - uz: Har xil ikki sonni "juftlab" olib tashlasangiz, ko'pchilik element baribir qoladi.
+    en: If you pair off and remove two different numbers, the majority element still survives.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: Boyer–Mur ovoz berish algoritmi
+    Tasavvur qiling, saylov bo'lyapti va har xil nomzodga berilgan ikki ovoz bir-birini "yo'q qiladi". Ko'pchilik nomzod barcha boshqalardan ko'p ovoz olgani uchun, hamma juftliklar yo'q qilingach, **faqat u qoladi**.
+
+    Ikki o'zgaruvchi tutamiz: `candidate` — hozirgi nomzod, `count` — uning "ortiqcha" ovozlari.
+
+    ### Qadamlar
+    1. `count = 0`.
+    2. Har bir `v` uchun:
+       - `count == 0` bo'lsa — `candidate = v`;
+       - `v == candidate` bo'lsa `count++`, aks holda `count--`.
+    3. `candidate` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [2, 2, 1, 1, 1, 2, 2]`
+
+    | v | candidate | count |
+    |---|---|---|
+    | 2 | 2 | 1 |
+    | 2 | 2 | 2 |
+    | 1 | 2 | 1 |
+    | 1 | 2 | 0 |
+    | 1 | 1 | 1 |
+    | 2 | 1 | 0 |
+    | 2 | 2 | 1 |
+
+    Javob: **2**.
+
+    ### Nega to'g'ri?
+    `count` kamaygan har safar bitta ko'pchilik ovozi va bitta boshqa ovoz birga "yonadi". Ko'pchilik ovozlari boshqalarning hammasidan ko'p, shuning uchun oxirida nomzod aynan u bo'ladi. Muhim: bu faqat ko'pchilik element **mavjud** bo'lganda ishlaydi — masala shuni kafolatlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea: the Boyer–Moore voting algorithm
+    Picture an election where two votes for different candidates "cancel" each other. The majority candidate has more votes than all others together, so once every pair is cancelled, **only they remain**.
+
+    Keep two variables: `candidate` — the current candidate, and `count` — their "spare" votes.
+
+    ### Steps
+    1. `count = 0`.
+    2. For every `v`:
+       - if `count == 0`, set `candidate = v`;
+       - if `v == candidate`, `count++`, otherwise `count--`.
+    3. Return `candidate`.
+
+    ### Walkthrough
+    `nums = [2, 2, 1, 1, 1, 2, 2]`
+
+    | v | candidate | count |
+    |---|---|---|
+    | 2 | 2 | 1 |
+    | 2 | 2 | 2 |
+    | 1 | 2 | 1 |
+    | 1 | 2 | 0 |
+    | 1 | 1 | 1 |
+    | 2 | 1 | 0 |
+    | 2 | 2 | 1 |
+
+    The answer is **2**.
+
+    ### Why it works
+    Every time `count` drops, one majority vote and one other vote "burn" together. The majority has more votes than all others combined, so it is the candidate at the end. Note: this only works when a majority element **exists** — the problem guarantees it.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

@@ -1,0 +1,531 @@
+id: kt-math
+title: Arifmetika — hisoblashni o'rganamiz
+minutes: 25
+goals:
+  - "`+ - * / %` amallarini va ularning bajarilish tartibini bilib olasiz"
+  - "Butun sonli bo'lish va qoldiq (`%`) sirlarini tushunasiz"
+  - "`+=`, `++` kabi qisqa yozuvlarni va `maxOf`, `minOf`, `abs` funksiyalarini o'rganasiz"
+
+blocks:
+  - md: |
+      Kompyuter — avvalo **hisoblash mashinasi**. "Computer" so'zi ham inglizcha *compute* — "hisoblamoq" dan kelib chiqqan. Bu darsda Kotlin'da hisob-kitob qilishni o'rganamiz. Ba'zi amallar maktab matematikasidan biroz farq qiladi — aynan shu farqlarga e'tibor beramiz.
+
+  - code: |
+      fun main() {
+          println(7 + 3)
+          println(7 - 3)
+          println(7 * 3)
+          println(7 / 3)
+          println(7 % 3)
+      }
+
+  - md: |
+      Birinchi uchtasi tanish. Lekin `7 / 3` nega `2`? Va `%` nima?
+
+      ### Butun sonli bo'lish
+
+      Ikkala son **`Int`** bo'lsa, bo'lish natijasi ham `Int` bo'ladi. `7 / 3` aslida 2.33..., lekin kasr qismi **tashlab yuboriladi** (yaxlitlanmaydi!) va natija `2` bo'ladi. Hatto `9 / 5` ham (1.8) `1` beradi, `2` emas.
+
+  - callout: life
+    title: Konfetlarni bo'lish
+    text: |
+      Sizda 7 ta konfet bor va ularni 3 do'stga **teng** bo'lyapsiz. Har biriga **2** tadan tegadi (`7 / 3 = 2`), **1** ta ortib qoladi (`7 % 3 = 1`). Konfetni bo'laklarga bo'lmaysiz — xuddi butun sonli bo'lish kabi.
+
+      - `/` — har kimga nechtadan tegadi (bo'linma);
+      - `%` — nechta ortib qoladi (**qoldiq**).
+
+  - img: candies.webp
+    caption: "4 ta konfet, 3 ta bola: har biriga 1 tadan tegadi (4 / 3 = 1), bittasi ortib qoladi (4 % 3 = 1)."
+
+  - md: |
+      Kasr natija kerak bo'lsa, sonlardan kamida bittasi `Double` bo'lishi kerak:
+
+  - code: |
+      fun main() {
+          println(7 / 2)
+          println(7.0 / 2)
+          println(7 / 2.0)
+          println(7.toDouble() / 2)
+      }
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            println(17 / 5)
+            println(17 % 5)
+        }
+      options:
+        - "3\n2"
+        - "3.4\n2"
+        - "3\n3"
+        - "2\n3"
+      why: "17 ni 5 ga bo'lsak: 5 × 3 = 15, qoldiq 17 − 15 = 2. Demak `17 / 5 = 3`, `17 % 5 = 2`."
+
+  - md: |
+      ### Qoldiq — juda foydali amal
+
+      `%` dasturlashda juda ko'p ishlatiladi:
+
+      - `n % 2` — son **juft** bo'lsa `0`, toq bo'lsa `0` emas (musbat toq son uchun `1`).
+      - `n % 10` — sonning **oxirgi raqami**: `1234 % 10 = 4`.
+      - `n / 10` — oxirgi raqamni **olib tashlash**: `1234 / 10 = 123`.
+      - `daqiqa / 60` va `daqiqa % 60` — soat va qolgan daqiqalar.
+
+  - trace:
+      code: |
+        fun main() {
+            val n = 472
+            val birlar = n % 10
+            val onlar = n / 10 % 10
+            val yuzlar = n / 100
+            println(yuzlar + onlar + birlar)
+        }
+      steps:
+        - line: 2
+          vars: {n: "472"}
+        - line: 3
+          vars: {n: "472", birlar: "2"}
+          note: "472 ni 10 ga bo'lganda qoldiq 2 — bu oxirgi raqam."
+        - line: 4
+          vars: {n: "472", birlar: "2", onlar: "7"}
+          note: "Avval `472 / 10 = 47` (oxirgi raqam tashlandi), keyin `47 % 10 = 7`. Chapdan o'ngga bajariladi."
+        - line: 5
+          vars: {n: "472", birlar: "2", onlar: "7", yuzlar: "4"}
+          note: "`472 / 100 = 4` — kasr qismi tashlandi."
+        - line: 6
+          vars: {n: "472", birlar: "2", onlar: "7", yuzlar: "4"}
+          out: "13\n"
+          note: "Raqamlar yig'indisi: 4 + 7 + 2 = 13."
+
+  - callout: warn
+    title: Manfiy sonlar
+    text: |
+      Manfiy sonni bo'lganda ham kasr qismi tashlanadi — **nolga tomon**: `-7 / 2 = -3` (−4 emas). Qoldiq esa **bo'linuvchining ishorasini** oladi: `-7 % 3 = -1`, `-3 % 2 = -1`. Shuning uchun manfiy toq sonning `% 2` qoldig'i `1` emas, `-1` bo'ladi — buni keyingi bo'limda shartlar yozganda yodda tuting.
+
+  - md: |
+      ### Amallar tartibi
+
+      Matematikadagidek: avval `*`, `/`, `%`, keyin `+` va `-`. Bir xil darajadagi amallar **chapdan o'ngga** bajariladi. Tartibni o'zgartirish uchun — qavslar.
+
+  - code: |
+      fun main() {
+          println(2 + 3 * 4)
+          println((2 + 3) * 4)
+          println(20 / 2 * 5)
+          println(20 / (2 * 5))
+      }
+
+  - callout: tip
+    text: |
+      Tartibga ishonchingiz komil bo'lmasa — qavs qo'ying. Ortiqcha qavs xato emas, aksincha, kodni o'qishni osonlashtiradi.
+
+  - md: |
+      ### Qisqa yozuvlar
+
+      O'zgaruvchini o'zgartirish juda ko'p uchraydi, shuning uchun qisqa yozuvlar bor:
+
+      | Qisqa | To'liq |
+      |---|---|
+      | `x += 5` | `x = x + 5` |
+      | `x -= 2` | `x = x - 2` |
+      | `x *= 3` | `x = x * 3` |
+      | `x /= 4` | `x = x / 4` |
+      | `x %= 7` | `x = x % 7` |
+      | `x++` | `x = x + 1` |
+      | `x--` | `x = x - 1` |
+
+  - trace:
+      code: |
+        fun main() {
+            var pul = 1000
+            pul += 500
+            pul -= 200
+            pul *= 2
+            pul++
+            println(pul)
+        }
+      kinds:
+        pul: var
+      steps:
+        - line: 2
+          vars: {pul: "1000"}
+        - line: 3
+          vars: {pul: "1500"}
+          note: "`pul += 500` → 1000 + 500."
+        - line: 4
+          vars: {pul: "1300"}
+          note: "`pul -= 200` → 1500 − 200."
+        - line: 5
+          vars: {pul: "2600"}
+          note: "`pul *= 2` → 1300 × 2."
+        - line: 6
+          vars: {pul: "2601"}
+          note: "`pul++` — bittaga oshirish."
+        - line: 7
+          vars: {pul: "2601"}
+          out: "2601\n"
+
+  - md: |
+      ### Foydali funksiyalar
+
+      - `maxOf(a, b)` — kattasi, `minOf(a, b)` — kichigi. Ikkitadan ko'p son ham berish mumkin: `maxOf(a, b, c)`.
+      - `abs(x)` — sonning moduli (ishorasiz qiymati). Uni ishlatish uchun fayl boshida `import kotlin.math.abs` yoziladi.
+
+  - code: |
+      import kotlin.math.abs
+
+      fun main() {
+          println(maxOf(8, 3))
+          println(minOf(8, 3, 5))
+          println(abs(-15))
+          println(abs(4 - 9))
+      }
+
+  - callout: mistake
+    text: |
+      **Nolga bo'lish.** `10 / 0` — butun sonlar uchun bunday amal ma'nosiz. Dastur ishlash paytida `ArithmeticException: / by zero` xatosi bilan to'xtaydi. (`Double` uchun esa `10.0 / 0` → `Infinity` — cheksizlik.)
+
+  - callout: remember
+    title: Ikki sonni bitta qatorda chiqarish
+    text: |
+      Amaliyotda ko'pincha natijani `2 15` kabi chiqarish kerak bo'ladi. Turlar darsidan eslang: `soat + " " + daqiqa` — xato (chapda son). To'g'risi: `println(soat.toString() + " " + daqiqa)` yoki `print(soat); print(" "); println(daqiqa)`.
+
+  - md: |
+      ### Xulosa
+
+      - `+ - * / %` — asosiy amallar. Avval `* / %`, keyin `+ -`; teng darajadagilari chapdan o'ngga.
+      - `Int / Int` → `Int`: kasr qismi tashlanadi. Kasr kerak bo'lsa — `Double` ishlating.
+      - `%` — qoldiq: juftlikni tekshirish, oxirgi raqam, soat/daqiqa.
+      - `+=`, `-=`, `*=`, `/=`, `%=`, `++`, `--` — qisqa yozuvlar.
+      - `maxOf`, `minOf`, `abs` — tayyor funksiyalar.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(9 / 4)
+      }
+    options: ["2", "2.25", "3", "2.0"]
+    why: "Ikkala son `Int`, shuning uchun natija ham `Int`: 2.25 ning kasr qismi tashlanadi → 2."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(25 % 7)
+      }
+    options: ["3", "4", "3.57", "18"]
+    why: "7 × 3 = 21, 25 − 21 = 4. Qoldiq — 4."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(10 - 2 * 3)
+      }
+    options: ["24", "4", "6", "-6"]
+    why: "Avval ko'paytirish: 2 × 3 = 6, keyin 10 − 6 = 4."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var x = 10
+          x += 5
+          x /= 4
+          println(x)
+      }
+    options: ["3", "3.75", "15", "4"]
+    why: "10 + 5 = 15, keyin 15 / 4 = 3 (butun sonli bo'lish)."
+
+  - choice: "`n` juft son bo'lsa, `n % 2` nimaga teng?"
+    options: ["`0`", "`1`", "`2`", "`n / 2`"]
+    answer: 0
+    why: "Juft son 2 ga qoldiqsiz bo'linadi, ya'ni `n % 2` nolga teng."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 5839
+          println(n / 10 % 10)
+      }
+    options: ["9", "3", "583", "8"]
+    why: "`5839 / 10 = 583` (oxirgi raqam tashlandi), `583 % 10 = 3`. Bu — o'nlar xonasidagi raqam."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(7 / 2 * 2.0)
+      }
+    options: ["7.0", "6.0", "6", "7"]
+    why: "Chapdan o'ngga: avval `7 / 2 = 3` (ikkalasi `Int`!), keyin `3 * 2.0 = 6.0`."
+
+  - fill: "`x` ni bittaga oshiring."
+    code: |
+      fun main() {
+          var x = 41
+          x___
+          println(x)
+      }
+    answer: ["++", "+= 1", "= x + 1"]
+    why: "`x++` — eng qisqa yozuv. `x += 1` yoki `x = x + 1` ham xuddi shunday ishlaydi."
+
+  - choice: "`maxOf(4, 9, 2)` nimaga teng?"
+    options: ["4", "9", "2", "15"]
+    answer: 1
+    why: "`maxOf` berilgan sonlarning eng kattasini qaytaradi."
+
+tasks:
+  - id: minutes
+    title: Soat va daqiqa
+    level: 1
+    text: |
+      Necha daqiqa o'tgani berilgan. Uni soat va daqiqalarga aylantiring.
+
+      **Kirish:** bitta butun son `m` (0 ≤ m ≤ 100000).
+
+      **Chiqish:** bitta qatorda ikki son: soatlar va qolgan daqiqalar, bo'sh joy bilan.
+
+      **Misol:** `135` → `2 15` (2 soat 15 daqiqa).
+    solution: |
+      fun main() {
+          val m = readln().toInt()
+          println((m / 60).toString() + " " + (m % 60))
+      }
+    tests:
+      - in: "135"
+      - in: "59"
+      - in: "60"
+      - in: "0"
+      - in: "100000"
+    hints:
+      - "Soatlar — `m / 60`, qolgan daqiqalar — `m % 60`."
+      - "Ikki sonni bo'sh joy bilan chiqarish: `println((m / 60).toString() + \" \" + (m % 60))`. Yoki `print(m / 60)`, `print(\" \")`, `println(m % 60)`."
+    wrong:
+      - |
+        fun main() {
+            val m = readln().toInt()
+            println((m / 60).toString() + " " + m)
+        }
+
+  - id: last-digit
+    title: Oxirgi raqam
+    level: 1
+    text: |
+      Musbat butun son berilgan. Uning oxirgi raqamini chiqaring.
+
+      **Kirish:** butun son `n` (1 ≤ n ≤ 10⁹).
+
+      **Chiqish:** `n` ning oxirgi raqami.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println(n % 10)
+      }
+    tests:
+      - in: "1234"
+      - in: "7"
+      - in: "1000000000"
+      - in: "95"
+    hints:
+      - "Oxirgi raqam — 10 ga bo'lgandagi qoldiq."
+
+  - id: split-candies
+    title: Konfetlarni bo'lish
+    level: 1
+    text: |
+      `n` ta konfet `k` ta bolaga teng bo'linadi (konfetni bo'laklarga bo'lib bo'lmaydi). Har bir bolaga nechtadan tegadi va nechta ortib qoladi?
+
+      **Kirish:** bitta qatorda `n` va `k` (0 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10⁹).
+
+      **Chiqish:** ikki qator: har bir bolaning ulushi va ortib qolgan konfetlar soni.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val n = p[0].toInt()
+          val k = p[1].toInt()
+          println(n / k)
+          println(n % k)
+      }
+    tests:
+      - in: "7 3"
+      - in: "10 5"
+      - in: "3 10"
+      - in: "0 4"
+      - in: "1000000000 7"
+    hints:
+      - Konfet haqidagi hayotiy misolni eslang.
+
+  - id: max-three
+    title: Eng kattasi va eng kichigi
+    level: 1
+    text: |
+      Uchta butun son bitta qatorda berilgan. Avval eng kattasini, keyin eng kichigini chiqaring (alohida qatorlarda).
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val c = p[2].toInt()
+          println(maxOf(a, b, c))
+          println(minOf(a, b, c))
+      }
+    tests:
+      - in: "3 9 4"
+      - in: "-1 -7 -3"
+      - in: "5 5 5"
+      - in: "100 2 50"
+    hints:
+      - "`maxOf(a, b, c)` va `minOf(a, b, c)`."
+
+  - id: digits-sum
+    title: Uch xonali son
+    level: 2
+    text: |
+      Uch xonali son berilgan. Uning raqamlari yig'indisini va raqamlari teskari tartibda yozilgan sonni chiqaring (har birini alohida qatorda).
+
+      **Kirish:** uch xonali son `n` (100 ≤ n ≤ 999).
+
+      **Chiqish:** raqamlar yig'indisi; keyin teskari son (masalan, `120` → `21`, chunki `021` = 21).
+
+      **Misol:** `472` → `13` va `274`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val a = n / 100
+          val b = n / 10 % 10
+          val c = n % 10
+          println(a + b + c)
+          println(c * 100 + b * 10 + a)
+      }
+    tests:
+      - in: "472"
+      - in: "100"
+      - in: "999"
+      - in: "120"
+      - in: "305"
+    hints:
+      - "Yuzlar — `n / 100`, o'nlar — `n / 10 % 10`, birlar — `n % 10`."
+      - "Teskari son: `birlar * 100 + onlar * 10 + yuzlar`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            val a = n / 100
+            val b = n / 10
+            val c = n % 10
+            println(a + b + c)
+            println(c * 100 + b * 10 + a)
+        }
+
+  - id: seconds
+    title: Soat ko'rinishi
+    level: 2
+    text: |
+      Kun boshidan beri o'tgan soniyalar soni berilgan. Soatda qanday vaqt ko'rsatilganini `soat daqiqa soniya` ko'rinishida chiqaring.
+
+      **Kirish:** butun son `s` (0 ≤ s < 86400).
+
+      **Chiqish:** bitta qatorda uch son, bo'sh joy bilan.
+
+      **Misol:** `3725` → `1 2 5` (1 soat, 2 daqiqa, 5 soniya).
+    solution: |
+      fun main() {
+          val s = readln().toInt()
+          val h = s / 3600
+          val m = s % 3600 / 60
+          val sec = s % 60
+          println(h.toString() + " " + m + " " + sec)
+      }
+    tests:
+      - in: "3725"
+      - in: "0"
+      - in: "86399"
+      - in: "59"
+      - in: "3600"
+      - in: "45296"
+    hints:
+      - "Bir soatda 3600 soniya bor: soat — `s / 3600`."
+      - "Daqiqa: soatlardan ortgan soniyalarni (`s % 3600`) 60 ga bo'ling."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().toInt()
+            val h = s / 3600
+            val m = s / 60
+            val sec = s % 60
+            println(h.toString() + " " + m + " " + sec)
+        }
+
+  - id: distance
+    title: Ikki nuqta orasidagi masofa
+    level: 2
+    text: |
+      Son o'qida ikki nuqta berilgan: `a` va `b`. Ular orasidagi masofani chiqaring.
+
+      **Kirish:** bitta qatorda ikki butun son (−10⁶ ≤ a, b ≤ 10⁶).
+
+      **Chiqish:** masofa (manfiy bo'lmagan son).
+    solution: |
+      import kotlin.math.abs
+
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println(abs(a - b))
+      }
+    tests:
+      - in: "3 10"
+      - in: "10 3"
+      - in: "-5 5"
+      - in: "7 7"
+      - in: "-1000000 1000000"
+    hints:
+      - "Masofa — ayirmaning moduli: `abs(a - b)`."
+      - "Fayl boshiga `import kotlin.math.abs` yozishni unutmang."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println(b - a)
+        }
+
+  - id: change
+    title: Tangalar
+    level: 3
+    bonus: true
+    text: |
+      Do'konda faqat 500, 200 va 100 so'mlik tangalar bor. Qaytimni **eng kam** tangalar bilan berish kerak: avval iloji boricha ko'p 500 lik, keyin 200 lik, keyin 100 lik.
+
+      **Kirish:** qaytim miqdori `n` (100 ga karrali, 0 ≤ n ≤ 10⁶).
+
+      **Chiqish:** bitta qatorda uch son: 500, 200 va 100 lik tangalar soni.
+
+      **Misol:** `1300` → `2 1 1` (500+500+200+100).
+    solution: |
+      fun main() {
+          var n = readln().toInt()
+          val a = n / 500
+          n %= 500
+          val b = n / 200
+          n %= 200
+          val c = n / 100
+          println(a.toString() + " " + b + " " + c)
+      }
+    tests:
+      - in: "1300"
+      - in: "0"
+      - in: "400"
+      - in: "900"
+      - in: "100"
+      - in: "1000000"
+    hints:
+      - "500 lik tangalar soni — `n / 500`. Qolgan pul — `n % 500`."
+      - "`var n` qilib, har qadamda `n %= ...` bilan qolganini yangilab boring."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println((n / 500).toString() + " " + (n / 200) + " " + (n / 100))
+        }

@@ -1,0 +1,97 @@
+id: 194
+slug: path-with-minimum-effort
+difficulty: medium
+tags: [array, binary-search, graph, heap, shortest-path, matrix, union-find]
+title:
+  uz: Eng kam kuch talab qiladigan yo'l
+  en: Path With Minimum Effort
+function:
+  name: minimumEffortPath
+  params:
+    - {name: heights, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Turli balandlikdagi tog'lar orasida yengil yo'l izlayotgan sayohatchi](img/hiker.webp)
+
+    Sayohatchi `rows × columns` o'lchamli xaritada turibdi: `heights[r][c]` — katak balandligi. U chap yuqori `(0, 0)` katakdan o'ng pastki `(rows − 1, columns − 1)` katakka bormoqchi. Har qadamda yuqoriga, pastga, chapga yoki o'ngga yurish mumkin.
+
+    Yo'lning **kuchi** — yo'ldagi ikki qo'shni katak balandliklari ayirmasining (modul bo'yicha) **eng kattasi**.
+
+    Manzilga yetishning eng kam kuchini qaytaring.
+
+    ![1 → 3 → 5 → 3 → 5 yo'lida eng katta ayirma 2](img/effort.webp)
+  en: |
+    ![A hiker looking for a gentle route between blocks of different heights](img/hiker.webp)
+
+    A hiker is on a map of size `rows × columns`: `heights[r][c]` is the height of a cell. They want to go from the top-left cell `(0, 0)` to the bottom-right cell `(rows − 1, columns − 1)`. Each step goes up, down, left or right.
+
+    The **effort** of a route is the **largest** absolute difference in height between two neighbouring cells on it.
+
+    Return the smallest effort needed to reach the destination.
+
+    ![On the route 1 → 3 → 5 → 3 → 5 the largest difference is 2](img/effort.webp)
+constraints:
+  - "1 <= rows, columns <= 100"
+  - "1 <= heights[r][c] <= 10^6"
+examples:
+  - input: {heights: [[1, 2, 2], [3, 8, 2], [5, 3, 5]]}
+    explanation:
+      uz: "1 → 3 → 5 → 3 → 5 yo'lida eng katta ayirma 2."
+      en: "On the route 1 → 3 → 5 → 3 → 5 the largest difference is 2."
+  - input: {heights: [[1, 2, 3], [3, 8, 4], [5, 3, 5]]}
+  - input: {heights: [[1, 2, 1, 1, 1], [1, 2, 1, 2, 1], [1, 2, 1, 2, 1], [1, 2, 1, 2, 1], [1, 1, 1, 2, 1]]}
+    explanation:
+      uz: "Ilonsimon yo'l faqat 1 lardan o'tadi — kuch 0."
+      en: "A snake-like route goes over 1s only — the effort is 0."
+hints:
+  - uz: "Bu \"eng qisqa yo'l\", faqat yo'l uzunligi qirralar yig'indisi emas, qirralarning **maksimumi**. Deykstra algoritmi bunda ham ishlaydimi?"
+    en: "This is a \"shortest path\", only the length of a route is the **maximum** of its edges, not their sum. Does Dijkstra's algorithm still work?"
+  - uz: "Ha: `dist[v] = min(dist[v], max(dist[u], |h[u] − h[v]|))`. Yoki javob bo'yicha ikkilik qidiruv: kuch `e` dan oshmaydigan qirralar bilan manzilga yetib bo'ladimi?"
+    en: "Yes: `dist[v] = min(dist[v], max(dist[u], |h[u] − h[v]|))`. Or binary search the answer: can the target be reached using only edges with difference at most `e`?"
+complexity: {time: "O(R·C·log(R·C))", space: "O(R·C)"}
+editorial:
+  uz: |
+    ### Graf sifatida
+    Kataklar — uchlar, qo'shni kataklar — qirralar, qirra og'irligi `|h[u] − h[v]|`. Yo'l "uzunligi" — og'irliklarning **maksimumi**. Bu masalani **minimaks yo'l** deyishadi.
+
+    ### Deykstra — maksimum bilan
+    Deykstra algoritmi yo'l uzunligi faqat o'sib boradigan (kamaymaydigan) har qanday holatda ishlaydi. Maksimum ham shunday: yo'lga qirra qo'shilsa, maksimum kamaymaydi. Shuning uchun:
+    - `dist[0][0] = 0`, qolganlari `∞`;
+    - uyumdan eng kichik `dist` li katakni olamiz (eskirgan yozuvlarni o'tkazib yuboramiz);
+    - har bir qo'shni uchun `nd = max(dist[u], |h[u] − h[v]|)`; `nd < dist[v]` bo'lsa yangilaymiz va uyumga qo'shamiz.
+
+    Manzil uyumdan olinganda — javob tayyor.
+
+    ### Boshqa yo'llar
+    - **Ikkilik qidiruv + BFS:** `e` dan oshmaydigan qirralar bilan manzilga yetish mumkinmi? Bu `e` bo'yicha monoton. `[0, 10^6]` oralig'ida ~20 ta BFS.
+    - **Birlashma–topish (union–find):** qirralarni og'irlik bo'yicha saralab, ketma-ket birlashtiramiz; `(0, 0)` va manzil bir to'plamga tushgan payt — javob (Kruskal g'oyasi).
+
+    ### Ko'p uchraydigan xato
+    Faqat o'ngga va pastga yurish. Eng yaxshi yo'l ba'zan orqaga (yuqoriga yoki chapga) qaytadi — 3-misoldagi ilonsimon yo'lga qarang.
+
+    ### Murakkablik
+    - Vaqt: **O(R·C·log(R·C))**.
+    - Xotira: **O(R·C)**.
+  en: |
+    ### As a graph
+    Cells are nodes, neighbouring cells are edges, the edge weight is `|h[u] − h[v]|`. The "length" of a route is the **maximum** of its weights. This is called a **minimax path**.
+
+    ### Dijkstra — with a maximum
+    Dijkstra's algorithm works whenever the length of a route never decreases as it grows. The maximum behaves so: adding an edge cannot lower the maximum. So:
+    - `dist[0][0] = 0`, the rest `∞`;
+    - take the cell with the smallest `dist` from a heap (skip stale entries);
+    - for each neighbour `nd = max(dist[u], |h[u] − h[v]|)`; if `nd < dist[v]`, update and push it.
+
+    When the target leaves the heap, the answer is ready.
+
+    ### Other ways
+    - **Binary search + BFS:** can the target be reached using edges of at most `e`? This is monotonic in `e`. About 20 BFS runs over `[0, 10^6]`.
+    - **Union–find:** sort the edges by weight and union them one by one; the moment `(0, 0)` and the target are in one set, that weight is the answer (Kruskal's idea).
+
+    ### A common mistake
+    Moving only right and down. The best route sometimes goes back up or left — see the snake-like route in example 3.
+
+    ### Complexity
+    - Time: **O(R·C·log(R·C))**.
+    - Space: **O(R·C)**.

@@ -1,0 +1,478 @@
+id: kt-bool
+title: Taqqoslash va mantiq — true yoki false
+minutes: 20
+goals:
+  - "Taqqoslash amallarini o'rganasiz: `==`, `!=`, `<`, `>`, `<=`, `>=`"
+  - "Mantiqiy amallarni tushunasiz: `&&` (va), `||` (yoki), `!` (emas)"
+  - Murakkab shartlarni to'g'ri yozish va o'qishni o'rganasiz
+
+blocks:
+  - md: |
+      Keyingi darslarda dasturimiz **qaror qabul qilishni** o'rganadi: "agar yomg'ir yog'sa, soyabon ol". Buning uchun avval savol berishni o'rganishimiz kerak: "yomg'ir yog'yaptimi?" Bunday savolning javobi faqat ikki xil bo'ladi: **ha** yoki **yo'q**.
+
+      Kotlin'da "ha" — `true` (rost), "yo'q" — `false` (yolg'on). Bu qiymatlarning turi — `Boolean`.
+
+  - callout: life
+    title: Chiroq tugmasi
+    text: |
+      Xonadagi chiroq yo yonadi, yo o'chadi — uchinchi holat yo'q. `Boolean` ham shunday: faqat `true` yoki `false`. Ingliz matematigi George Boole sharafiga shunday nomlangan.
+
+  - md: |
+      ### Taqqoslash amallari
+
+      Ikki qiymatni taqqoslasak, natija `Boolean` bo'ladi:
+
+      | Amal | Ma'nosi | Misol | Natija |
+      |---|---|---|---|
+      | `==` | teng | `5 == 5` | `true` |
+      | `!=` | teng emas | `5 != 3` | `true` |
+      | `<` | kichik | `2 < 7` | `true` |
+      | `>` | katta | `2 > 7` | `false` |
+      | `<=` | kichik yoki teng | `4 <= 4` | `true` |
+      | `>=` | katta yoki teng | `3 >= 9` | `false` |
+
+  - code: |
+      fun main() {
+          val yosh = 16
+          println(yosh >= 18)
+          println(yosh == 16)
+          println(yosh != 16)
+          val katta = yosh > 10
+          println(katta)
+      }
+
+  - callout: mistake
+    title: "= va == — butunlay boshqa narsalar"
+    text: |
+      - `=` — **joylash**: `x = 5` "x ga 5 ni joyla".
+      - `==` — **taqqoslash**: `x == 5` "x 5 ga tengmi?" — javob `true` yoki `false`.
+
+      Bu — yangi o'rganuvchilarning eng ko'p uchraydigan xatosi. Kotlin bu yerda yordam beradi: shart kerak bo'lgan joyda `=` yozsangiz, kompilyator xato beradi.
+
+  - md: |
+      Satrlarni ham `==` bilan taqqoslash mumkin. Ular harfma-harf solishtiriladi, katta-kichik harf ham hisobga olinadi:
+
+  - code: |
+      fun main() {
+          val parol = "kotlin123"
+          println(parol == "kotlin123")
+          println(parol == "Kotlin123")
+          println("olma" < "anor")
+          println("olma".equals("OLMA", ignoreCase = true))
+      }
+
+  - md: |
+      `"olma" < "anor"` — satrlar **lug'at tartibida** taqqoslanadi: `o` harfi `a` dan keyin keladi, shuning uchun `false`. `equals(..., ignoreCase = true)` esa katta-kichik harfga e'tibor bermasdan taqqoslaydi.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = 7
+            val b = 10
+            println(a + 3 == b)
+        }
+      options: ["true", "false", "10", "Xato"]
+      why: "Avval arifmetika: `a + 3` = 10. Keyin taqqoslash: `10 == 10` → `true`."
+
+  - md: |
+      ### Mantiqiy amallar
+
+      Ko'pincha bir nechta shartni birlashtirish kerak bo'ladi: "yoshi 18 dan katta **va** guvohnomasi bor", "shanba **yoki** yakshanba".
+
+      - `&&` — **va**: ikkala shart ham `true` bo'lsagina `true`.
+      - `||` — **yoki**: kamida bittasi `true` bo'lsa, `true`.
+      - `!` — **emas**: `true` ni `false` ga va aksincha aylantiradi.
+
+  - callout: life
+    title: Mashina haydash
+    text: |
+      Mashina haydash uchun **ham** 18 yosh, **ham** guvohnoma kerak — `yosh >= 18 && guvohnoma`. Bittasi yetishmasa — mumkin emas.
+
+      Kinoteatrda chegirma esa talabalarga **yoki** nafaqaxo'rlarga beriladi — `talaba || nafaqaxor`. Bittasi yetarli.
+
+  - md: |
+      Barcha holatlarni jadvalda ko'rish qulay. Bunday jadval **rostlik jadvali** deyiladi:
+
+      | `a` | `b` | `a` VA `b` | `a` YOKI `b` | `a` EMAS |
+      |---|---|---|---|---|
+      | `true` | `true` | `true` | `true` | `false` |
+      | `true` | `false` | `false` | `true` | `false` |
+      | `false` | `true` | `false` | `true` | `true` |
+      | `false` | `false` | `false` | `false` | `true` |
+
+  - scenarios:
+      code: |
+        fun main() {
+            val p = readln().split(" ")
+            val yosh = p[0].toInt()
+            val guvohnoma = p[1] == "ha"
+            println("18 yoshdan katta: ${yosh >= 18}")
+            println("Guvohnoma bor: $guvohnoma")
+            println("Hayday oladi: ${yosh >= 18 && guvohnoma}")
+        }
+      cases:
+        - label: "20 yosh, guvohnoma bor"
+          stdin: "20 ha"
+          note: "Ikkala shart ham `true` — natija `true`."
+        - label: "20 yosh, guvohnoma yo'q"
+          stdin: "20 yoq"
+          note: "Bitta shart `false` bo'lsa, `&&` natijasi ham `false`."
+        - label: "16 yosh, guvohnoma bor"
+          stdin: "16 ha"
+          note: "Yosh yetmaydi — `false`."
+
+  - md: |
+      ### Amallar tartibi
+
+      `!` birinchi bajariladi, keyin taqqoslashlar, keyin `&&`, eng oxirida `||`. Ya'ni `&&` xuddi ko'paytirish kabi, `||` esa qo'shish kabi "kuchsizroq".
+
+      `a || b && c` — bu `a || (b && c)`. Shubha bo'lsa — qavs qo'ying.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val x = 15
+            println(x > 10 && x < 20)
+            println(x < 10 || x > 20)
+            println(!(x == 15))
+        }
+      options:
+        - "true\nfalse\nfalse"
+        - "true\ntrue\nfalse"
+        - "false\nfalse\ntrue"
+        - "true\nfalse\ntrue"
+      why: "15 > 10 va 15 < 20 — ikkalasi rost → `true`. 15 < 10 ham, 15 > 20 ham yolg'on → `false`. `x == 15` rost, `!` uni teskari qiladi → `false`."
+
+  - callout: warn
+    title: Toq sonni tekshirish
+    text: |
+      `n % 2 == 1` manfiy toq sonlar uchun **ishlamaydi**: `-3 % 2` = `-1`. Toqlikni doim `n % 2 != 0` bilan tekshiring — u har qanday son uchun to'g'ri.
+
+  - callout: tip
+    title: Oraliqni tekshirish
+    text: |
+      "x 10 bilan 20 orasida" — matematikada `10 < x < 20` deb yoziladi. Kotlin'da bunday yozib bo'lmaydi! To'g'risi: `x > 10 && x < 20`. (Keyinroq yana qulayroq usulni — `x in 11..19` ni ham o'rganamiz.)
+
+  - callout: deep
+    title: Qisqa tutashuv
+    text: |
+      `a && b` da `a` yolg'on bo'lsa, Kotlin `b` ni **umuman hisoblamaydi** — natija baribir `false`. `a || b` da esa `a` rost bo'lsa, `b` hisoblanmaydi. Bu *short-circuit* (qisqa tutashuv) deyiladi. Masalan, `b != 0 && a / b > 2` — nolga bo'lish hech qachon sodir bo'lmaydi: `b` nol bo'lsa, ikkinchi qism bajarilmaydi.
+
+  - md: |
+      ### Xulosa
+
+      - `Boolean` — `true` yoki `false`.
+      - Taqqoslash: `==`, `!=`, `<`, `>`, `<=`, `>=`. `=` emas, `==`!
+      - `&&` — ikkalasi ham; `||` — kamida bittasi; `!` — teskarisi.
+      - Tartib: `!`, taqqoslash, `&&`, `||`. Shubha bo'lsa — qavs.
+      - Oraliq: `x > a && x < b`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(10 <= 10)
+          println(10 < 10)
+      }
+    options:
+      - "true\nfalse"
+      - "true\ntrue"
+      - "false\nfalse"
+      - "false\ntrue"
+    why: "`10 <= 10` — \"kichik **yoki teng**\", tengligi uchun `true`. `10 < 10` — qat'iy kichik emas, `false`."
+
+  - choice: "`x` juft son ekanini qaysi ifoda tekshiradi?"
+    options: ["`x % 2 = 0`", "`x % 2 == 0`", "`x / 2 == 0`", "`x == 2`"]
+    answer: 1
+    why: "Taqqoslash uchun `==` kerak. `x % 2 = 0` — xato (joylash), `x / 2 == 0` esa faqat 0 va 1 uchun rost."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = true
+          val b = false
+          println(a && b)
+          println(a || b)
+          println(!b)
+      }
+    options:
+      - "false\ntrue\ntrue"
+      - "true\ntrue\ntrue"
+      - "false\nfalse\ntrue"
+      - "false\ntrue\nfalse"
+    why: "`true && false` → `false`; `true || false` → `true`; `!false` → `true`."
+
+  - choice: "`x` 1 dan 100 gacha (ikkalasi ham kiradi) oraliqda ekanini qaysi ifoda to'g'ri tekshiradi?"
+    options:
+      - "`1 <= x <= 100`"
+      - "`x >= 1 && x <= 100`"
+      - "`x >= 1 || x <= 100`"
+      - "`x > 1 && x < 100`"
+    answer: 1
+    why: "Ikki shart **ikkalasi ham** bajarilishi kerak — `&&`. `||` deyarli har doim rost bo'lib qoladi. `1 <= x <= 100` esa Kotlin'da kompilyatsiya bo'lmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(true || false && false)
+      }
+    options: ["true", "false"]
+    why: "`&&` birinchi bajariladi: `false && false` = `false`. Keyin `true || false` = `true`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s = "Kotlin"
+          println(s == "kotlin")
+          println(s.length == 6)
+      }
+    options:
+      - "false\ntrue"
+      - "true\ntrue"
+      - "false\nfalse"
+      - "true\nfalse"
+    why: "`==` katta-kichik harfni farqlaydi: `Kotlin` ≠ `kotlin`. Uzunlik esa haqiqatan 6."
+
+  - fill: "Yosh 13 dan 19 gacha (ikkalasi ham kiradi) bo'lsa — o'smir. Bo'sh joyni to'ldiring."
+    code: |
+      fun main() {
+          val yosh = 15
+          println(yosh >= 13 ___ yosh <= 19)
+      }
+    answer: ["&&"]
+    why: "Ikkala shart birga bajarilishi kerak — \"va\" — `&&`."
+
+  - choice: "`!(a > 5)` qaysi ifodaga teng?"
+    options: ["`a < 5`", "`a <= 5`", "`a >= 5`", "`a != 5`"]
+    answer: 1
+    why: "\"5 dan katta emas\" — demak 5 dan kichik **yoki teng**: `a <= 5`."
+
+tasks:
+  - id: even
+    title: Juftmi?
+    level: 1
+    text: |
+      Butun son berilgan. U juft bo'lsa `true`, aks holda `false` chiqaring.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println(n % 2 == 0)
+      }
+    tests:
+      - in: "4"
+      - in: "7"
+      - in: "0"
+      - in: "-3"
+      - in: "-8"
+    hints:
+      - "`println(n % 2 == 0)` — taqqoslash natijasini to'g'ridan-to'g'ri chiqarsa bo'ladi."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println(n % 2 == 1)
+        }
+
+  - id: compare
+    title: Ikki son
+    level: 1
+    text: |
+      Ikki butun son `a` va `b` bitta qatorda berilgan. Uch qator chiqaring:
+
+      ```
+      a < b: <true/false>
+      a == b: <true/false>
+      a > b: <true/false>
+      ```
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println("a < b: ${a < b}")
+          println("a == b: ${a == b}")
+          println("a > b: ${a > b}")
+      }
+    tests:
+      - in: "3 5"
+      - in: "5 5"
+      - in: "9 -1"
+    hints:
+      - "`\"a < b: ${a < b}\"` — shablon ichida taqqoslash."
+
+  - id: range
+    title: Oraliqda
+    level: 1
+    text: |
+      Butun son `x` berilgan. U 10 dan 99 gacha (ikkalasi ham kiradi) — ya'ni ikki xonali musbat son bo'lsa `true`, aks holda `false` chiqaring.
+    solution: |
+      fun main() {
+          val x = readln().toInt()
+          println(x >= 10 && x <= 99)
+      }
+    tests:
+      - in: "10"
+      - in: "99"
+      - in: "9"
+      - in: "100"
+      - in: "55"
+      - in: "-50"
+    hints:
+      - "Ikki shartni `&&` bilan birlashtiring."
+    wrong:
+      - |
+        fun main() {
+            val x = readln().toInt()
+            println(x > 10 && x < 99)
+        }
+      - |
+        fun main() {
+            val x = readln().toInt()
+            println(x >= 10 || x <= 99)
+        }
+
+  - id: weekend
+    title: Dam olish kuni
+    level: 2
+    text: |
+      Hafta kuni nomi berilgan (kichik harflarda, o'zbek tilida: `dushanba`, `seshanba`, ..., `shanba`, `yakshanba`). Bu dam olish kuni (shanba yoki yakshanba) bo'lsa `true`, aks holda `false` chiqaring.
+    solution: |
+      fun main() {
+          val kun = readln()
+          println(kun == "shanba" || kun == "yakshanba")
+      }
+    tests:
+      - in: "shanba"
+      - in: "yakshanba"
+      - in: "dushanba"
+      - in: "juma"
+    hints:
+      - "`kun == \"shanba\" || kun == \"yakshanba\"`"
+    wrong:
+      - |
+        fun main() {
+            val kun = readln()
+            println(kun == "shanba" && kun == "yakshanba")
+        }
+
+  - id: triangle
+    title: Uchburchak
+    level: 2
+    text: |
+      Uchta kesma uzunligi bitta qatorda berilgan. Ulardan uchburchak yasash mumkinmi? Mumkin bo'lsa `true`, aks holda `false` chiqaring.
+
+      **Qoida:** uchburchak yasash uchun **har qanday** ikki tomon yig'indisi uchinchisidan **qat'iy katta** bo'lishi kerak.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val c = p[2].toInt()
+          println(a + b > c && a + c > b && b + c > a)
+      }
+    tests:
+      - in: "3 4 5"
+      - in: "1 2 3"
+      - in: "10 1 1"
+      - in: "1 10 1"
+      - in: "1 1 10"
+      - in: "7 7 7"
+    hints:
+      - "Uchta shart bor: `a + b > c`, `a + c > b`, `b + c > a`."
+      - "Hammasi bajarilishi kerak — `&&`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            val c = p[2].toInt()
+            println(a + b > c)
+        }
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            val c = p[2].toInt()
+            println(a + b >= c && a + c >= b && b + c >= a)
+        }
+
+  - id: leap
+    title: Kabisa yili
+    level: 3
+    text: |
+      Yil berilgan. U kabisa yili bo'lsa `true`, aks holda `false` chiqaring.
+
+      **Qoida:** yil kabisa, agar u 4 ga bo'linsa va 100 ga bo'linmasa, **yoki** 400 ga bo'linsa.
+
+      Masalan: 2024 — kabisa, 1900 — kabisa emas (100 ga bo'linadi), 2000 — kabisa (400 ga bo'linadi).
+    solution: |
+      fun main() {
+          val y = readln().toInt()
+          println(y % 4 == 0 && y % 100 != 0 || y % 400 == 0)
+      }
+    tests:
+      - in: "2024"
+      - in: "1900"
+      - in: "2000"
+      - in: "2023"
+      - in: "2100"
+      - in: "1600"
+    hints:
+      - "\"4 ga bo'linadi\" — `y % 4 == 0`; \"100 ga bo'linmaydi\" — `y % 100 != 0`."
+      - "`(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`"
+    wrong:
+      - |
+        fun main() {
+            val y = readln().toInt()
+            println(y % 4 == 0)
+        }
+      - |
+        fun main() {
+            val y = readln().toInt()
+            println(y % 4 == 0 && y % 100 != 0)
+        }
+
+  - id: password
+    title: Parol tekshiruvi
+    level: 3
+    bonus: true
+    text: |
+      Parol berilgan. U "kuchli" hisoblanadi, agar:
+
+      - uzunligi kamida 8 belgi bo'lsa, **va**
+      - u `"password"` ham, `"12345678"` ham bo'lmasa, **va**
+      - u foydalanuvchi ismi bilan bir xil bo'lmasa (katta-kichik harfga e'tibor bermasdan).
+
+      **Kirish:** birinchi qatorda foydalanuvchi ismi, ikkinchisida parol.
+
+      **Chiqish:** `true` yoki `false`.
+    solution: |
+      fun main() {
+          val ism = readln()
+          val parol = readln()
+          val uzun = parol.length >= 8
+          val oddiy = parol == "password" || parol == "12345678"
+          val ismBilan = parol.equals(ism, ignoreCase = true)
+          println(uzun && !oddiy && !ismBilan)
+      }
+    tests:
+      - in: "ali\nKuchliParol1"
+      - in: "ali\nqisqa"
+      - in: "ali\npassword"
+      - in: "Sardorbek\nsardorBEK"
+      - in: "ali\n12345678"
+      - in: "Sardorbek\nsardorbek1"
+    hints:
+      - "Har bir shartni alohida `Boolean` o'zgaruvchiga saqlang: `val uzun = parol.length >= 8`."
+      - "Oxirida: `uzun && !oddiy && !ismBilan`."
+    wrong:
+      - |
+        fun main() {
+            val ism = readln()
+            val parol = readln()
+            println(parol.length >= 8 && parol != "password" && parol != ism)
+        }

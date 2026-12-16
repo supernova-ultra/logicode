@@ -1,0 +1,83 @@
+id: 132
+slug: reverse-integer
+difficulty: medium
+tags: [math]
+title:
+  uz: Sonni teskari yozish
+  en: Reverse Integer
+function:
+  name: reverse
+  params:
+    - {name: x, type: int}
+  returns: int
+statement:
+  uz: |
+    32 bitli ishorali butun son `x` berilgan. Uning raqamlarini teskari tartibda yozib qaytaring, ishora saqlanadi.
+
+    Natija 32 bitli ishorali son oralig'idan `[-2^31, 2^31 − 1]` chiqib ketsa, `0` qaytaring. 64 bitli sonlardan foydalanmasdan yechib ko'ring.
+  en: |
+    Given a signed 32-bit integer `x`, return it with its digits reversed, keeping the sign.
+
+    If the result goes outside the signed 32-bit range `[-2^31, 2^31 − 1]`, return `0`. Try to solve it without 64-bit numbers.
+constraints:
+  - "-2^31 <= x <= 2^31 - 1"
+examples:
+  - input: {x: 123}
+  - input: {x: -123}
+  - input: {x: 120}
+    explanation:
+      uz: "021 → 21: boshidagi nol tushib qoladi."
+      en: "021 → 21: the leading zero drops."
+  - input: {x: 1534236469}
+    explanation:
+      uz: "Teskarisi 9646324351 — 2^31 − 1 dan katta, shuning uchun 0."
+      en: "The reverse is 9646324351 — larger than 2^31 − 1, so 0."
+hints:
+  - uz: "`x % 10` — oxirgi raqam, `x / 10` — uni tashlab yuboradi. Javobni `rev = rev · 10 + raqam` bilan quring."
+    en: "`x % 10` is the last digit, `x / 10` drops it. Build the answer with `rev = rev · 10 + digit`."
+  - uz: To'lib ketishni ko'paytirishdan **oldin** tekshiring — `rev > (2^31 − 1) / 10` bo'lsa, keyingi qadamda chegaradan chiqadi.
+    en: Check for overflow **before** multiplying — if `rev > (2^31 − 1) / 10`, the next step goes past the limit.
+complexity: {time: "O(log |x|)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Raqamma-raqam
+    `x` dan oxirgi raqamni olamiz va `rev` ning oxiriga qo'shamiz:
+    - `d = x % 10`, `x = x / 10`,
+    - `rev = rev · 10 + d`.
+
+    Java, C++, Kotlin, JavaScript (`Math.trunc`) da bo'lish va qoldiq nolga qarab kesiladi, shuning uchun manfiy son uchun ham to'g'ri ishlaydi: `-123 % 10 = -3`. Python da esa ishorani alohida saqlab, modul bilan ishlash qulayroq.
+
+    ### To'lib ketishni oldindan tekshirish
+    `rev · 10 + d` hisoblanishidan oldin:
+    - `rev > MAX / 10` yoki (`rev == MAX / 10` va `d > 7`) — chegaradan chiqadi,
+    - manfiy tomonda xuddi shunday: `rev < MIN / 10` yoki (`rev == MIN / 10` va `d < −8`).
+
+    Bunday bo'lsa `0` qaytaramiz. Shunda hech qachon 32 bitdan katta son hosil bo'lmaydi.
+
+    ### Misolda ko'rib chiqamiz
+    `x = 120`: `d = 0` → `rev = 0`; `d = 2` → `rev = 2`; `d = 1` → `rev = 21`. Javob **21**.
+
+    ### Murakkablik
+    - Vaqt: **O(log |x|)** — raqamlar soni, ko'pi bilan 10.
+    - Xotira: **O(1)**.
+  en: |
+    ### Digit by digit
+    Take the last digit of `x` and append it to `rev`:
+    - `d = x % 10`, `x = x / 10`,
+    - `rev = rev · 10 + d`.
+
+    In Java, C++, Kotlin and JavaScript (`Math.trunc`), division and remainder truncate toward zero, so this works for negative numbers too: `-123 % 10 = -3`. In Python it is easier to keep the sign aside and work with the absolute value.
+
+    ### Checking overflow in advance
+    Before computing `rev · 10 + d`:
+    - `rev > MAX / 10` or (`rev == MAX / 10` and `d > 7`) — it goes past the limit,
+    - the same on the negative side: `rev < MIN / 10` or (`rev == MIN / 10` and `d < −8`).
+
+    If so, return `0`. This way a number larger than 32 bits is never formed.
+
+    ### Walkthrough
+    `x = 120`: `d = 0` → `rev = 0`; `d = 2` → `rev = 2`; `d = 1` → `rev = 21`. The answer is **21**.
+
+    ### Complexity
+    - Time: **O(log |x|)** — the number of digits, at most 10.
+    - Space: **O(1)**.

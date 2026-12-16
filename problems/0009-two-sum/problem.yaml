@@ -1,0 +1,110 @@
+id: 9
+slug: two-sum
+difficulty: easy
+tags: [array, hash-table]
+title:
+  uz: Ikki son yig'indisi — juftlikni topish
+  en: Two Sum
+function:
+  name: twoSum
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: target, type: int}
+  returns: "int[]"
+compare: anyOrder
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va butun son `target` berilgan. Yig'indisi `target` ga teng bo'lgan **ikkita turli elementning indekslarini** qaytaring.
+
+    - Har bir test uchun javob **aynan bitta** ekani kafolatlanadi.
+    - Bitta elementni ikki marta ishlatish mumkin emas.
+    - Indekslarni istalgan tartibda qaytarish mumkin.
+  en: |
+    Given an array of integers `nums` and an integer `target`, return **the indices of two different elements** whose sum equals `target`.
+
+    - Each test has **exactly one** answer.
+    - You may not use the same element twice.
+    - The indices can be returned in any order.
+constraints:
+  - "2 <= nums.length <= 10^4"
+  - "-10^9 <= nums[i] <= 10^9"
+  - "-10^9 <= target <= 10^9"
+  - "Exactly one valid answer exists"
+examples:
+  - input: {nums: [2, 7, 11, 15], target: 9}
+    explanation:
+      uz: nums[0] + nums[1] = 2 + 7 = 9, shuning uchun javob [0, 1].
+      en: nums[0] + nums[1] = 2 + 7 = 9, so the answer is [0, 1].
+  - input: {nums: [3, 2, 4], target: 6}
+  - input: {nums: [3, 3], target: 6}
+hints:
+  - uz: Eng oddiy yechim — barcha juftliklarni tekshirish, O(n²). Undan tezroq yo'l bormi?
+    en: The simplest solution checks every pair, O(n²). Is there something faster?
+  - uz: "`x` sonini ko'rib turganingizda sizga aynan qaysi son kerak? Javob: `target - x`."
+    en: "When you look at a number `x`, which number do you need? Answer: `target - x`."
+  - uz: Avval ko'rilgan sonlarni va ularning indekslarini xesh-jadvalda saqlang.
+    en: Store the numbers you have already seen, with their indices, in a hash map.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### 1-yondashuv: barcha juftliklar (sekin)
+    Har bir `i` va undan keyingi har bir `j` uchun `nums[i] + nums[j] == target` ni tekshiramiz. Bu ishlaydi, lekin `n = 10⁴` da taxminan 50 million juftlik — **O(n²)**. Yaxshiroq usul bor.
+
+    ### 2-yondashuv: xesh-jadval (tez)
+    **Asosiy savol:** `x` sonini ko'rib turibmiz. Unga qo'shilib `target` ni beradigan son — `need = target - x`. Agar biz `need` ni **avval ko'rgan bo'lsak**, javob topildi!
+
+    "Avval ko'rganmizmi?" degan savolga xesh-jadval (`HashMap`, `dict`, `unordered_map`, `Map`) **O(1)** vaqtda javob beradi. Jadvalda `son → indeks` juftliklarini saqlaymiz.
+
+    ### Qadamlar
+    1. Bo'sh jadval `seen` yarating.
+    2. Massivni chapdan o'ngga aylanib chiqing; har bir `i` uchun:
+       - `need = target - nums[i]`;
+       - agar `need` jadvalda bo'lsa → `[seen[need], i]` ni qaytaring;
+       - aks holda `seen[nums[i]] = i` deb yozib qo'ying.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 2, 4]`, `target = 6`
+
+    | i | nums[i] | need | seen (oldin) | natija |
+    |---|---|---|---|---|
+    | 0 | 3 | 3 | {} | yo'q, 3→0 ni qo'shamiz |
+    | 1 | 2 | 4 | {3:0} | yo'q, 2→1 ni qo'shamiz |
+    | 2 | 4 | 2 | {3:0, 2:1} | **topildi** → [1, 2] |
+
+    ### Nima uchun avval tekshirib, keyin qo'shamiz?
+    `nums = [3, 3]`, `target = 6` ni oling. Agar avval `3` ni jadvalga qo'shib, keyin `need = 3` ni qidirsak, element **o'zi bilan** juftlashib qoladi. Tekshiruvni qo'shishdan oldin qilsak, bu muammo bo'lmaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir element bir marta, jadval amallari o'rtacha O(1).
+    - Xotira: **O(n)** — jadvalda ko'pi bilan n ta yozuv.
+  en: |
+    ### Approach 1: every pair (slow)
+    For every `i` and every `j` after it, check `nums[i] + nums[j] == target`. It works, but for `n = 10⁴` it is about 50 million pairs — **O(n²)**. We can do better.
+
+    ### Approach 2: hash map (fast)
+    **The key question:** we are looking at `x`. The number that completes it to `target` is `need = target - x`. If we **have already seen** `need`, we are done!
+
+    A hash map (`HashMap`, `dict`, `unordered_map`, `Map`) answers "have we seen it?" in **O(1)**. We store `value → index` pairs in it.
+
+    ### Steps
+    1. Create an empty map `seen`.
+    2. Walk through the array; for every `i`:
+       - `need = target - nums[i]`;
+       - if `need` is in the map → return `[seen[need], i]`;
+       - otherwise record `seen[nums[i]] = i`.
+
+    ### Walkthrough
+    `nums = [3, 2, 4]`, `target = 6`
+
+    | i | nums[i] | need | seen (before) | result |
+    |---|---|---|---|---|
+    | 0 | 3 | 3 | {} | no, add 3→0 |
+    | 1 | 2 | 4 | {3:0} | no, add 2→1 |
+    | 2 | 4 | 2 | {3:0, 2:1} | **found** → [1, 2] |
+
+    ### Why check first and insert afterwards?
+    Take `nums = [3, 3]`, `target = 6`. If we inserted `3` first and then looked for `need = 3`, the element would pair **with itself**. Checking before inserting avoids that.
+
+    ### Complexity
+    - Time: **O(n)** — each element once, map operations are O(1) on average.
+    - Space: **O(n)** — up to n entries in the map.

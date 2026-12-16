@@ -1,0 +1,113 @@
+id: 38
+slug: validate-binary-search-tree
+difficulty: medium
+tags: [tree, binary-tree, bst, dfs]
+title:
+  uz: Binar qidiruv daraxtini tekshirish
+  en: Validate Binary Search Tree
+function:
+  name: isValidBST
+  params:
+    - {name: root, type: TreeNode}
+  returns: bool
+statement:
+  uz: |
+    Binar daraxtning ildizi `root` berilgan. U to'g'ri **binar qidiruv daraxti** (BST) ekanini aniqlang.
+
+    To'g'ri BST'da har bir tugun uchun:
+    - uning **chap** qism daraxtidagi barcha qiymatlar tugun qiymatidan **qat'iy kichik**;
+    - uning **o'ng** qism daraxtidagi barcha qiymatlar tugun qiymatidan **qat'iy katta**;
+    - chap va o'ng qism daraxtlarning o'zi ham BST.
+
+    ![Chapdagi daraxt — to'g'ri BST. O'ngdagisida 3 qiymatli tugun ildiz 5 ning o'ng tomonida turibdi, lekin 5 dan kichik — bu BST emas](img/bst.webp)
+  en: |
+    Given the `root` of a binary tree, determine whether it is a valid **binary search tree** (BST).
+
+    In a valid BST, for every node:
+    - all values in its **left** subtree are **strictly less** than the node's value;
+    - all values in its **right** subtree are **strictly greater** than the node's value;
+    - both the left and right subtrees are BSTs themselves.
+
+    ![The tree on the left is a valid BST. On the right, the node with value 3 sits on the right side of the root 5 but is less than 5 — not a BST](img/bst.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "-2^31 <= Node.val <= 2^31 - 1"
+examples:
+  - input: {root: [2, 1, 3]}
+  - input: {root: [5, 1, 4, null, null, 3, 6]}
+    explanation:
+      uz: Ildiz 5, lekin uning o'ng farzandi 4 — 5 dan kichik.
+      en: The root is 5, but its right child is 4, which is less than 5.
+  - input: {root: [5, 4, 6, null, null, 3, 7]}
+    explanation:
+      uz: Har bir tugun o'z farzandlari bilan to'g'ri munosabatda, lekin 3 ildiz 5 ning o'ng qism daraxtida turibdi.
+      en: Every node is fine with its own children, but 3 sits in the right subtree of the root 5.
+hints:
+  - uz: Har bir tugunni faqat o'z farzandlari bilan solishtirish yetarli emas — 3-misolga qarang.
+    en: Comparing every node only with its children is not enough — look at example 3.
+  - uz: Har bir tugun uchun uning qiymati yotishi kerak bo'lgan **oraliqni** `(low, high)` ni pastga uzating.
+    en: Pass down to each node the **range** `(low, high)` its value must lie in.
+  - uz: BST'ni in-order (chap → tugun → o'ng) aylanib chiqsak, qiymatlar qanday tartibda keladi?
+    en: If you walk a BST in-order (left → node → right), in what order do the values come?
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Tuzoq
+    Eng birinchi fikr — har bir tugunni farzandlari bilan solishtirish: `left.val < node.val < right.val`. Lekin bu **yetarli emas**. 3-misolda `[5, 4, 6, null, null, 3, 7]`: `6` ning chap farzandi `3` — `3 < 6`, mahalliy jihatdan to'g'ri. Ammo `3` ildiz `5` ning **o'ng** qism daraxtida, demak `5` dan katta bo'lishi shart edi.
+
+    ### G'oya: oraliqni pastga uzatish
+    Har bir tugunning qiymati qandaydir `(low, high)` oraliqda yotishi kerak:
+    - ildiz uchun oraliq cheksiz: `(−∞, +∞)`;
+    - chapga tushganda yuqori chegara tugun qiymatiga aylanadi: `(low, node.val)`;
+    - o'ngga tushganda pastki chegara tugun qiymatiga aylanadi: `(node.val, high)`.
+
+    Shunday qilib har bir tugun **barcha ajdodlari** qo'ygan cheklovlarni biladi.
+
+    ### Qadamlar
+    1. `check(node, low, high)`:
+       - `node` bo'sh bo'lsa — `true`;
+       - `node.val <= low` yoki `node.val >= high` bo'lsa — `false`;
+       - `check(node.left, low, node.val)` va `check(node.right, node.val, high)` ikkalasi ham `true` bo'lishi kerak.
+    2. `check(root, −∞, +∞)` ni qaytaring.
+
+    ### Chegaralar bilan ehtiyot bo'ling
+    Qiymatlar butun `int` oralig'ini egallaydi: `−2³¹` va `2³¹ − 1` ham bo'lishi mumkin. Shuning uchun "cheksiz" o'rniga `Integer.MIN_VALUE` / `MAX_VALUE` dan foydalanib bo'lmaydi — `[2147483647]` daraxti noto'g'ri deb topiladi. To'g'ri yo'llar:
+    - chegaralarni `long` da saqlash (`Long.MIN_VALUE`, `Long.MAX_VALUE`);
+    - yoki "chegara yo'q" ni `null` bilan ifodalash.
+
+    ### Boshqa usul: in-order
+    BST'ni in-order aylanib chiqsak, qiymatlar **qat'iy o'sib** borishi kerak. Oldingi qiymatni eslab, har bir keyingisi undan katta ekanini tekshirish ham O(n).
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(h)** — rekursiya chuqurligi.
+  en: |
+    ### The trap
+    The first idea is to compare every node with its children: `left.val < node.val < right.val`. But that is **not enough**. In example 3, `[5, 4, 6, null, null, 3, 7]`: the left child of `6` is `3` — `3 < 6`, locally fine. But `3` sits in the **right** subtree of the root `5`, so it had to be greater than `5`.
+
+    ### Idea: pass the range down
+    Every node's value must lie in some range `(low, high)`:
+    - for the root the range is unbounded: `(−∞, +∞)`;
+    - going left, the upper bound becomes the node's value: `(low, node.val)`;
+    - going right, the lower bound becomes the node's value: `(node.val, high)`.
+
+    This way every node knows the limits set by **all of its ancestors**.
+
+    ### Steps
+    1. `check(node, low, high)`:
+       - if `node` is empty, return `true`;
+       - if `node.val <= low` or `node.val >= high`, return `false`;
+       - both `check(node.left, low, node.val)` and `check(node.right, node.val, high)` must be `true`.
+    2. Return `check(root, −∞, +∞)`.
+
+    ### Careful with the bounds
+    Values cover the whole `int` range: `−2³¹` and `2³¹ − 1` may appear. So you cannot use `Integer.MIN_VALUE` / `MAX_VALUE` as "infinity" — the tree `[2147483647]` would be rejected. The right ways:
+    - keep the bounds in a `long` (`Long.MIN_VALUE`, `Long.MAX_VALUE`);
+    - or represent "no bound" with `null`.
+
+    ### Another way: in-order
+    Walking a BST in-order, the values must be **strictly increasing**. Remembering the previous value and checking that each next one is greater is also O(n).
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(h)** — the recursion depth.

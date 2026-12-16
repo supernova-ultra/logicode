@@ -1,0 +1,94 @@
+id: 168
+slug: reverse-linked-list-ii
+difficulty: medium
+tags: [linked-list]
+title:
+  uz: Bog'langan ro'yxatning bir qismini teskari aylantirish
+  en: Reverse Linked List II
+function:
+  name: reverseBetween
+  params:
+    - {name: head, type: ListNode}
+    - {name: left, type: int}
+    - {name: right, type: int}
+  returns: ListNode
+statement:
+  uz: |
+    Bog'langan ro'yxatning boshi `head` va ikkita son `left <= right` berilgan. Ro'yxatning `left`-tugunidan `right`-tugunigacha bo'lgan qismini (ikkalasi ham kiradi, sanash 1 dan) teskari aylantiring va yangi ro'yxat boshini qaytaring.
+
+    Qolgan tugunlar o'z joyida qoladi. Buni bir o'tishda bajarishga harakat qiling.
+
+    ![2- dan 4-tugungacha bo'lgan qism teskari aylantiriladi](img/reverse-part.webp)
+  en: |
+    Given the `head` of a linked list and two numbers `left <= right`, reverse the part of the list from node `left` to node `right` (both included, counting from 1) and return the head of the new list.
+
+    The other nodes stay where they are. Try to do it in one pass.
+
+    ![The part from node 2 to node 4 is reversed](img/reverse-part.webp)
+constraints:
+  - "1 <= number of nodes n <= 5 · 10^4"
+  - "-5000 <= Node.val <= 5000"
+  - "1 <= left <= right <= n"
+examples:
+  - input: {head: [1, 2, 3, 4, 5], left: 2, right: 4}
+    explanation:
+      uz: "2 → 3 → 4 qismi 4 → 3 → 2 ga aylanadi."
+      en: "The part 2 → 3 → 4 becomes 4 → 3 → 2."
+  - input: {head: [5], left: 1, right: 1}
+hints:
+  - uz: Ro'yxat boshidan oldin "soxta" tugun qo'ying — shunda `left = 1` holati alohida ko'rilmaydi.
+    en: Put a "dummy" node before the head — then `left = 1` needs no special case.
+  - uz: "`left − 1`-tugunda (`prev`) to'xtang. Keyin `right − left` marta: `prev` dan keyingi qismning ikkinchi tugunini olib, `prev` ning darhol orqasiga qo'ying."
+    en: "Stop at node `left − 1` (`prev`). Then `right − left` times: take the second node of the part after `prev` and move it right behind `prev`."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Soxta bosh
+    `dummy → head` qilib, soxta tugun qo'shamiz. `left = 1` bo'lsa, ro'yxat boshi o'zgaradi — soxta tugun bilan bu alohida holat bo'lmaydi: javob doim `dummy.next`.
+
+    ### Joyida "qo'shib olish"
+    `prev` — `left − 1`-tugun (soxta tugundan `left − 1` qadam). `cur = prev.next` — teskari aylantiriladigan qismning birinchi tuguni; u oxirida qismning **oxiriga** tushadi.
+
+    `right − left` marta takrorlaymiz:
+    ```
+    nxt = cur.next          // keyingi tugunni olamiz
+    cur.next = nxt.next     // uni zanjirdan chiqaramiz
+    nxt.next = prev.next    // va qismning boshiga qo'yamiz
+    prev.next = nxt
+    ```
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, 4, 5]`, `left = 2`, `right = 4`: `prev = 1`, `cur = 2`.
+    - 1-qadam: 3 ni boshga → `1 → 3 → 2 → 4 → 5`,
+    - 2-qadam: 4 ni boshga → `1 → 4 → 3 → 2 → 5`.
+
+    Javob **[1, 4, 3, 2, 5]**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — bitta o'tish.
+    - Xotira: **O(1)** — faqat ko'rsatkichlar.
+  en: |
+    ### A dummy head
+    Add a dummy node: `dummy → head`. When `left = 1` the head of the list changes — with the dummy node this is no special case: the answer is always `dummy.next`.
+
+    ### Pulling nodes forward in place
+    `prev` is node `left − 1` (`left − 1` steps from the dummy). `cur = prev.next` is the first node of the part to reverse; it ends up at the **end** of the part.
+
+    Repeat `right − left` times:
+    ```
+    nxt = cur.next          // take the next node
+    cur.next = nxt.next     // unlink it
+    nxt.next = prev.next    // and put it at the front of the part
+    prev.next = nxt
+    ```
+
+    ### Walkthrough
+    `[1, 2, 3, 4, 5]`, `left = 2`, `right = 4`: `prev = 1`, `cur = 2`.
+    - step 1: 3 to the front → `1 → 3 → 2 → 4 → 5`,
+    - step 2: 4 to the front → `1 → 4 → 3 → 2 → 5`.
+
+    The answer is **[1, 4, 3, 2, 5]**.
+
+    ### Complexity
+    - Time: **O(n)** — one pass.
+    - Space: **O(1)** — pointers only.

@@ -1,0 +1,76 @@
+id: 148
+slug: max-area-of-island
+difficulty: medium
+tags: [array, matrix, dfs, bfs, union-find]
+title:
+  uz: Orolning eng katta maydoni
+  en: Max Area of Island
+function:
+  name: maxAreaOfIsland
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `m × n` o'lchamli `grid` xaritasi berilgan: `1` — quruqlik, `0` — suv. **Orol** — yuqori, past, chap yoki o'ng tomoni bilan tutashgan `1` lar to'plami (diagonal hisoblanmaydi).
+
+    Orolning maydoni — undagi `1` lar soni. Eng katta orolning maydonini qaytaring, orol bo'lmasa — `0`.
+
+    ![Eng katta orol 6 katakdan iborat](img/max-island.webp)
+  en: |
+    You are given an `m × n` map `grid`: `1` is land, `0` is water. An **island** is a group of `1`s connected up, down, left or right (diagonals do not count).
+
+    The area of an island is the number of `1`s in it. Return the area of the largest island, or `0` if there is none.
+
+    ![The largest island has 6 cells](img/max-island.webp)
+constraints:
+  - "1 <= m, n <= 300"
+  - "grid[i][j] is 0 or 1"
+examples:
+  - input:
+      grid:
+        - [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+        - [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0]
+        - [0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+        - [0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]
+        - [0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0]
+        - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+        - [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0]
+        - [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
+    explanation:
+      uz: "Eng katta orol o'ng tomonda, 6 katakdan iborat. Diagonal tutashuv hisoblanmaydi."
+      en: "The largest island is on the right, with 6 cells. Diagonal contact does not count."
+  - input: {grid: [[0, 0, 0, 0, 0, 0, 0, 0]]}
+hints:
+  - uz: "\"Orollar soni\" masalasidagi kabi har bir yangi orolni DFS yoki BFS bilan to'liq aylanib chiqing — bu safar kataklarni sanab boring."
+    en: "As in \"Number of Islands\", walk every new island fully with DFS or BFS — this time count its cells."
+  - uz: Ko'rilgan katakni `0` ga aylantiring, shunda u qayta sanalmaydi.
+    en: Turn a visited cell into `0` so it is not counted again.
+complexity: {time: "O(m · n)", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### Har bir orolni bir marta aylanib chiqamiz
+    Xaritani qator bo'yicha ko'rib chiqamiz. Yangi `1` topilganda — bu hali sanalmagan orol. Undan BFS (yoki DFS) boshlab, unga tutashgan barcha `1` larni sanaymiz va ularni `0` ga aylantiramiz. Natija — shu orolning maydoni; eng kattasini saqlaymiz.
+
+    ### Nega `0` ga aylantirish kerak
+    Aks holda bitta orolning boshqa kataklaridan yana BFS boshlanadi va u bir necha marta sanaladi (yoki BFS cheksiz aylanadi). Asl xaritani o'zgartirish istalmasa, alohida `seen` massivi ishlatiladi.
+
+    ### Chuqur rekursiya
+    `300 × 300` xaritada ilon shaklidagi orol 45 000 dan ortiq katakdan iborat bo'lishi mumkin — rekursiv DFS ba'zi tillarda stekni to'ldirib yuboradi. Navbatli BFS yoki o'z stekingiz bilan DFS xavfsizroq.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)** — har bir katak bir marta ko'riladi.
+    - Xotira: **O(m · n)** — eng yomon holatda navbat.
+  en: |
+    ### Walk every island once
+    Scan the map row by row. A new `1` is an island not counted yet. Start a BFS (or DFS) from it, count all `1`s connected to it and turn them into `0`. The count is the island's area; keep the largest.
+
+    ### Why turn cells into `0`
+    Otherwise a BFS starts again from the island's other cells and it is counted several times (or the BFS loops forever). If the map must stay unchanged, use a separate `seen` array.
+
+    ### Deep recursion
+    On a `300 × 300` map a snake-shaped island can have more than 45 000 cells — a recursive DFS may overflow the stack in some languages. BFS with a queue, or DFS with your own stack, is safer.
+
+    ### Complexity
+    - Time: **O(m · n)** — each cell is looked at once.
+    - Space: **O(m · n)** — the queue at worst.

@@ -1,0 +1,85 @@
+id: 60
+slug: binary-tree-level-order-traversal
+difficulty: medium
+tags: [tree, binary-tree, bfs, queue]
+title:
+  uz: Daraxtni sathma-sath aylanish
+  en: Binary Tree Level Order Traversal
+function:
+  name: levelOrder
+  params:
+    - {name: root, type: TreeNode}
+  returns: "list<list<int>>"
+statement:
+  uz: |
+    Binar daraxtning ildizi `root` berilgan. Tugunlar qiymatlarini **sathma-sath** qaytaring: har bir sath — alohida ro'yxat, sath ichida chapdan o'ngga.
+
+    ![Har bir sath o'z rangida: birinchi sath 3, ikkinchisi 9 va 20, uchinchisi 15 va 7](img/levels.webp)
+  en: |
+    Given the `root` of a binary tree, return the values of its nodes **level by level**: each level is a separate list, from left to right within the level.
+
+    ![Each level in its own colour: the first level is 3, the second 9 and 20, the third 15 and 7](img/levels.webp)
+constraints:
+  - "0 <= number of nodes <= 10^4"
+  - "-1000 <= Node.val <= 1000"
+examples:
+  - input: {root: [3, 9, 20, null, null, 15, 7]}
+  - input: {root: [1]}
+  - input: {root: []}
+hints:
+  - uz: Navbat (queue) bilan kenglik bo'yicha qidiruv (BFS) tugunlarni aynan sathma-sath beradi. Sathlar chegarasini qanday bilasiz?
+    en: Breadth-first search with a queue visits nodes exactly level by level. How do you know where one level ends?
+  - uz: Har bir sath boshida navbatda roppa-rosa shu sathning tugunlari turadi — ularning sonini eslab qoling.
+    en: At the start of each level the queue holds exactly that level's nodes — remember how many there are.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: navbat bilan BFS
+    Navbatga ildizni qo'yamiz. Har bir sath boshida navbatda **faqat shu sathning** tugunlari bo'ladi. Ularning sonini `size` deb eslab qolamiz va roppa-rosa `size` ta tugunni olamiz — ularning farzandlari navbat oxiriga qo'shiladi va keyingi sathni tashkil qiladi.
+
+    ### Qadamlar
+    1. `root` bo'sh bo'lsa — `[]`.
+    2. `queue = [root]`, `result = []`.
+    3. Navbat bo'sh bo'lmaguncha:
+       - `size = queue.length`, `level = []`;
+       - `size` marta: tugunni oling, qiymatini `level` ga qo'shing, chap va o'ng farzandlarini (bo'lsa) navbatga qo'ying;
+       - `level` ni `result` ga qo'shing.
+    4. `result` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `[3, 9, 20, null, null, 15, 7]`:
+
+    | navbat (sath boshida) | size | sath |
+    |---|---|---|
+    | [3] | 1 | [3] |
+    | [9, 20] | 2 | [9, 20] |
+    | [15, 7] | 2 | [15, 7] |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — navbatda eng keng sath turadi.
+  en: |
+    ### Idea: BFS with a queue
+    Put the root into a queue. At the start of each level the queue holds **only that level's** nodes. Remember their count as `size` and take exactly `size` nodes — their children are added to the back of the queue and form the next level.
+
+    ### Steps
+    1. If `root` is empty, return `[]`.
+    2. `queue = [root]`, `result = []`.
+    3. While the queue is not empty:
+       - `size = queue.length`, `level = []`;
+       - `size` times: take a node, add its value to `level`, push its left and right children (if any);
+       - append `level` to `result`.
+    4. Return `result`.
+
+    ### Walkthrough
+    `[3, 9, 20, null, null, 15, 7]`:
+
+    | queue (level start) | size | level |
+    |---|---|---|
+    | [3] | 1 | [3] |
+    | [9, 20] | 2 | [9, 20] |
+    | [15, 7] | 2 | [15, 7] |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the queue holds the widest level.

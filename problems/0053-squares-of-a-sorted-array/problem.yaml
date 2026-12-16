@@ -1,0 +1,104 @@
+id: 53
+slug: squares-of-a-sorted-array
+difficulty: easy
+tags: [array, two-pointers, sorting]
+title:
+  uz: Saralangan massiv kvadratlari
+  en: Squares of a Sorted Array
+function:
+  name: sortedSquares
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Kamaymaydigan tartibda saralangan butun sonlar massivi `nums` berilgan. Har bir sonning **kvadratidan** iborat, yana kamaymaydigan tartibda saralangan massivni qaytaring.
+
+    Yechimni O(n) vaqtda qila olasizmi?
+
+    ![Eng katta kvadrat har doim ikki chetning birida. Ikki ko'rsatkich chetlardan ichkariga yuradi, javob esa oxiridan to'ldiriladi](img/squares.webp)
+  en: |
+    Given an integer array `nums` sorted in non-decreasing order, return an array of the **squares** of each number, also sorted in non-decreasing order.
+
+    Can you do it in O(n) time?
+
+    ![The largest square is always at one of the two ends. Two pointers move inwards from the ends while the answer is filled from the back](img/squares.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+  - "nums is sorted in non-decreasing order"
+examples:
+  - input: {nums: [-4, -1, 0, 3, 10]}
+    explanation:
+      uz: 'Kvadratlar: [16, 1, 0, 9, 100]. Saralangach: [0, 1, 9, 16, 100].'
+      en: 'Squares: [16, 1, 0, 9, 100]. Sorted: [0, 1, 9, 16, 100].'
+  - input: {nums: [-7, -3, 2, 3, 11]}
+hints:
+  - uz: Kvadratga oshirib saralash O(n log n). Massiv allaqachon saralangan — eng katta kvadrat qayerda bo'lishi mumkin?
+    en: Squaring and sorting is O(n log n). The array is already sorted — where can the largest square be?
+  - uz: Ikki ko'rsatkichni chetlarga qo'ying va javobni **oxiridan** to'ldiring.
+    en: Put two pointers at the ends and fill the answer **from the back**.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Manfiy sonlar kvadratga oshirilganda katta bo'lib ketadi: `-4` → `16`. Shuning uchun kvadratlar tartibi buziladi. Lekin bitta narsa aniq: **eng katta kvadrat** har doim massivning **chap yoki o'ng chetida** — eng kichik manfiy yoki eng katta musbat son.
+
+    ### G'oya: ikki ko'rsatkich
+    `l` chap chetda, `r` o'ng chetda. Javob massivini **oxiridan** to'ldiramiz:
+    - `nums[l]²` va `nums[r]²` dan kattasini javobning bo'sh joyining oxiriga yozamiz;
+    - kattasi qaysi tomonda bo'lsa, o'sha ko'rsatkichni ichkariga suramiz.
+
+    ### Qadamlar
+    1. `l = 0`, `r = n − 1`, `pos = n − 1`.
+    2. `l <= r` ekan:
+       - `|nums[l]| > |nums[r]|` bo'lsa — `res[pos] = nums[l]²`, `l++`;
+       - aks holda — `res[pos] = nums[r]²`, `r--`;
+       - `pos--`.
+    3. `res` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [-4, -1, 0, 3, 10]`
+
+    | l | r | taqqoslash | yozildi | res |
+    |---|---|---|---|---|
+    | -4 | 10 | 16 < 100 | 100 | [_, _, _, _, 100] |
+    | -4 | 3 | 16 > 9 | 16 | [_, _, _, 16, 100] |
+    | -1 | 3 | 1 < 9 | 9 | [_, _, 9, 16, 100] |
+    | -1 | 0 | 1 > 0 | 1 | [_, 1, 9, 16, 100] |
+    | 0 | 0 | — | 0 | [0, 1, 9, 16, 100] |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — javob massivi.
+  en: |
+    ### Observation
+    Squaring makes negative numbers large: `-4` → `16`, so the squares lose their order. But one thing is certain: the **largest square** is always at the **left or right end** of the array — the most negative or the largest positive number.
+
+    ### Idea: two pointers
+    `l` at the left end, `r` at the right end. Fill the answer **from the back**:
+    - write the larger of `nums[l]²` and `nums[r]²` into the last free slot of the answer;
+    - move the pointer on the larger side inwards.
+
+    ### Steps
+    1. `l = 0`, `r = n − 1`, `pos = n − 1`.
+    2. While `l <= r`:
+       - if `|nums[l]| > |nums[r]|`: `res[pos] = nums[l]²`, `l++`;
+       - otherwise: `res[pos] = nums[r]²`, `r--`;
+       - `pos--`.
+    3. Return `res`.
+
+    ### Walkthrough
+    `nums = [-4, -1, 0, 3, 10]`
+
+    | l | r | compare | written | res |
+    |---|---|---|---|---|
+    | -4 | 10 | 16 < 100 | 100 | [_, _, _, _, 100] |
+    | -4 | 3 | 16 > 9 | 16 | [_, _, _, 16, 100] |
+    | -1 | 3 | 1 < 9 | 9 | [_, _, 9, 16, 100] |
+    | -1 | 0 | 1 > 0 | 1 | [_, 1, 9, 16, 100] |
+    | 0 | 0 | — | 0 | [0, 1, 9, 16, 100] |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the answer array.

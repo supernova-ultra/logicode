@@ -1,0 +1,80 @@
+id: 6
+slug: fizz-buzz
+difficulty: beginner
+tags: [basics, math, simulation]
+title:
+  uz: Fizz Buzz
+  en: Fizz Buzz
+function:
+  name: fizzBuzz
+  params:
+    - {name: n, type: int}
+  returns: "string[]"
+statement:
+  uz: |
+    Butun son `n` berilgan. `n` ta satrdan iborat `answer` massivini qaytaring, bunda `i`-o'rindagi satr (`i` 1 dan `n` gacha):
+
+    - `"FizzBuzz"` — agar `i` ham 3 ga, ham 5 ga bo'linsa;
+    - `"Fizz"` — agar `i` faqat 3 ga bo'linsa;
+    - `"Buzz"` — agar `i` faqat 5 ga bo'linsa;
+    - aks holda `i` sonining o'zi satr ko'rinishida (masalan `"7"`).
+  en: |
+    Given an integer `n`, return an array `answer` of `n` strings where the string for `i` (from 1 to `n`) is:
+
+    - `"FizzBuzz"` if `i` is divisible by both 3 and 5;
+    - `"Fizz"` if `i` is divisible by 3 only;
+    - `"Buzz"` if `i` is divisible by 5 only;
+    - otherwise `i` itself as a string (for example `"7"`).
+constraints:
+  - "1 <= n <= 10^4"
+examples:
+  - input: {n: 5}
+  - input: {n: 15}
+    explanation:
+      uz: 15 ham 3 ga, ham 5 ga bo'linadi, shuning uchun oxirgi satr `"FizzBuzz"`.
+      en: 15 is divisible by both 3 and 5, so the last string is `"FizzBuzz"`.
+hints:
+  - uz: Shartlarni qaysi tartibda tekshirish muhim. 15 uchun nima chiqishini o'ylab ko'ring.
+    en: The order of the checks matters. Think about what happens for 15.
+complexity: {time: "O(n)", space: "O(1) (javobdan tashqari / besides the answer)"}
+editorial:
+  uz: |
+    ### G'oya
+    1 dan `n` gacha har bir son uchun to'rtta holatdan qaysi biri to'g'ri kelishini aniqlaymiz. Asosiy nozik joy — **tekshiruvlar tartibi**.
+
+    ### Nima uchun tartib muhim?
+    Agar avval "3 ga bo'linadimi?" deb so'rasak, 15 uchun `"Fizz"` deb javob berib, to'xtab qolamiz — `"FizzBuzz"` holatiga hech qachon yetib bormaymiz. Shuning uchun eng **aniq** (eng kam sonlarga mos keladigan) shartni birinchi tekshiramiz: 15 ga bo'linishni.
+
+    ### Qadamlar
+    `i = 1, 2, ..., n` uchun:
+    1. `i % 15 == 0` → `"FizzBuzz"` (3 va 5 ga bo'linish = 15 ga bo'linish, chunki 3 va 5 o'zaro tub);
+    2. aks holda `i % 3 == 0` → `"Fizz"`;
+    3. aks holda `i % 5 == 0` → `"Buzz"`;
+    4. aks holda `i` ni satrga aylantiring.
+
+    ### Misolda ko'rib chiqamiz
+    `n = 15`: 1, 2, **Fizz**, 4, **Buzz**, **Fizz**, 7, 8, **Fizz**, **Buzz**, 11, **Fizz**, 13, 14, **FizzBuzz**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: javob massivi uchun **O(n)**, qo'shimcha xotira **O(1)**.
+  en: |
+    ### Idea
+    For every number from 1 to `n`, decide which of the four cases applies. The subtle part is **the order of the checks**.
+
+    ### Why does the order matter?
+    If we first ask "is it divisible by 3?", then for 15 we answer `"Fizz"` and stop — we never reach the `"FizzBuzz"` case. So check the most **specific** condition (the one that matches the fewest numbers) first: divisibility by 15.
+
+    ### Steps
+    For `i = 1, 2, ..., n`:
+    1. `i % 15 == 0` → `"FizzBuzz"` (divisible by 3 and 5 = divisible by 15, since 3 and 5 are coprime);
+    2. else `i % 3 == 0` → `"Fizz"`;
+    3. else `i % 5 == 0` → `"Buzz"`;
+    4. else convert `i` to a string.
+
+    ### Walkthrough
+    `n = 15`: 1, 2, **Fizz**, 4, **Buzz**, **Fizz**, 7, 8, **Fizz**, **Buzz**, 11, **Fizz**, 13, 14, **FizzBuzz**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** for the answer, **O(1)** extra.

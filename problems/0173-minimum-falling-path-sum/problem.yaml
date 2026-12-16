@@ -1,0 +1,91 @@
+id: 173
+slug: minimum-falling-path-sum
+difficulty: medium
+tags: [array, dp, matrix]
+title:
+  uz: Eng kichik tushish yo'li yig'indisi
+  en: Minimum Falling Path Sum
+function:
+  name: minFallingPathSum
+  params:
+    - {name: matrix, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `n × n` o'lchamli `matrix` berilgan. **Tushish yo'li** birinchi qatorning istalgan katagidan boshlanadi va har qadamda bir qator pastga tushadi: `(r, c)` katakdan keyingi katak `(r + 1, c − 1)`, `(r + 1, c)` yoki `(r + 1, c + 1)` bo'ladi (matritsa ichida qolsa).
+
+    Yo'l oxirgi qatorda tugaydi. Tushish yo'lidagi sonlarning **eng kichik** yig'indisini qaytaring.
+
+    ![Tushish yo'li 1 → 5 → 7, yig'indisi 13](img/falling.webp)
+  en: |
+    You are given an `n × n` `matrix`. A **falling path** starts at any cell of the first row and goes one row down at every step: from cell `(r, c)` the next cell is `(r + 1, c − 1)`, `(r + 1, c)` or `(r + 1, c + 1)` (if it is inside the matrix).
+
+    The path ends in the last row. Return the **smallest** sum of the numbers on a falling path.
+
+    ![The falling path 1 → 5 → 7 with sum 13](img/falling.webp)
+constraints:
+  - "1 <= n <= 500"
+  - "-100 <= matrix[i][j] <= 100"
+examples:
+  - input: {matrix: [[2, 1, 3], [6, 5, 4], [7, 8, 9]]}
+    explanation:
+      uz: "Eng yaxshi yo'llar: 1 → 5 → 7 va 1 → 4 → 8, yig'indisi 13."
+      en: "The best paths are 1 → 5 → 7 and 1 → 4 → 8, both with sum 13."
+  - input: {matrix: [[-19, 57], [-40, -5]]}
+hints:
+  - uz: "`(r, c)` katakka yetib keluvchi eng yaxshi yo'l yig'indisi yuqoridagi qatorning qaysi uchta katagiga bog'liq?"
+    en: "Which three cells of the row above does the best sum for reaching `(r, c)` depend on?"
+  - uz: "Faqat oldingi qatorning qiymatlarini saqlash kifoya: `dp[c] = matrix[r][c] + min(prev[c − 1], prev[c], prev[c + 1])`."
+    en: "Keeping only the previous row is enough: `dp[c] = matrix[r][c] + min(prev[c − 1], prev[c], prev[c + 1])`."
+complexity: {time: "O(n²)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Nega ochko'z usul ishlamaydi
+    Har qadamda eng kichik qo'shnini tanlash yaxshi emas: kichik son keyinroq juda katta sonlar "yo'lagi"ga olib kirishi mumkin. Masalan, `[[0, 1, 9], [9, 9, 0], [9, 9, 0]]` da 0 dan boshlash 9 lar ichiga olib kiradi, 1 dan boshlash esa `1 + 0 + 0 = 1` beradi.
+
+    ### Dinamik dasturlash
+    `best[r][c]` — `(r, c)` katakda tugaydigan eng kichik tushish yo'li yig'indisi. Bu katakka faqat yuqoridagi uchta qo'shnidan kelish mumkin:
+
+    `best[r][c] = matrix[r][c] + min(best[r − 1][c − 1], best[r − 1][c], best[r − 1][c + 1])`
+
+    (matritsadan tashqaridagi qo'shnilar hisobga olinmaydi). Birinchi qator: `best[0][c] = matrix[0][c]`. Javob — oxirgi qatordagi eng kichik qiymat.
+
+    ### Xotirani tejash
+    Har bir qator faqat oldingisiga bog'liq — ikkita `n` uzunlikdagi massiv yetarli.
+
+    ### Misolda
+    `[[2, 1, 3], [6, 5, 4], [7, 8, 9]]`:
+    - 1-qator: `[2, 1, 3]`,
+    - 2-qator: `[6 + 1, 5 + 1, 4 + 1] = [7, 6, 5]`,
+    - 3-qator: `[7 + 6, 8 + 5, 9 + 5] = [13, 13, 14]`.
+
+    Javob **13**.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — har bir katak bir marta.
+    - Xotira: **O(n)**.
+  en: |
+    ### Why greedy fails
+    Taking the smallest neighbour at every step is not safe: a small number can lead into a "corridor" of large ones. In `[[0, 1, 9], [9, 9, 0], [9, 9, 0]]`, starting at 0 leads into the 9s, while starting at 1 gives `1 + 0 + 0 = 1`.
+
+    ### Dynamic programming
+    `best[r][c]` is the smallest sum of a falling path that ends at `(r, c)`. This cell can only be reached from its three neighbours above:
+
+    `best[r][c] = matrix[r][c] + min(best[r − 1][c − 1], best[r − 1][c], best[r − 1][c + 1])`
+
+    (neighbours outside the matrix are skipped). First row: `best[0][c] = matrix[0][c]`. The answer is the smallest value in the last row.
+
+    ### Saving memory
+    Each row depends only on the previous one — two arrays of length `n` are enough.
+
+    ### Walkthrough
+    `[[2, 1, 3], [6, 5, 4], [7, 8, 9]]`:
+    - row 1: `[2, 1, 3]`,
+    - row 2: `[6 + 1, 5 + 1, 4 + 1] = [7, 6, 5]`,
+    - row 3: `[7 + 6, 8 + 5, 9 + 5] = [13, 13, 14]`.
+
+    The answer is **13**.
+
+    ### Complexity
+    - Time: **O(n²)** — each cell once.
+    - Space: **O(n)**.

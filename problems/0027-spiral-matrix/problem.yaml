@@ -1,0 +1,97 @@
+id: 27
+slug: spiral-matrix
+difficulty: medium
+tags: [array, matrix, simulation]
+title:
+  uz: Spiral bo'ylab aylanish
+  en: Spiral Matrix
+function:
+  name: spiralOrder
+  params:
+    - {name: matrix, type: "int[][]"}
+  returns: "list<int>"
+statement:
+  uz: |
+    `m × n` o'lchamli matritsa `matrix` berilgan. Uning barcha elementlarini **spiral tartibda** qaytaring: chap yuqori burchakdan boshlab o'ngga, pastga, chapga, yuqoriga — va shu tarzda ichkariga qarab.
+
+    ![3 × 4 matritsani spiral bo'ylab aylanish yo'li](img/spiral.webp)
+  en: |
+    Given an `m × n` matrix `matrix`, return all of its elements in **spiral order**: start at the top-left corner and go right, down, left, up — and keep going inward.
+
+    ![The spiral path through a 3 × 4 matrix](img/spiral.webp)
+constraints:
+  - "1 <= m, n <= 100"
+  - "-100 <= matrix[i][j] <= 100"
+examples:
+  - input: {matrix: [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]}
+    explanation:
+      uz: 'Tashqi halqa: 1 2 3 4 → 8 12 → 11 10 9 → 5. Ichki qism: 6 7.'
+      en: 'Outer ring: 1 2 3 4 → 8 12 → 11 10 9 → 5. Inner part: 6 7.'
+  - input: {matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}
+hints:
+  - uz: To'rtta chegara tuting — `top`, `bottom`, `left`, `right`. Har bir tomon o'qilgach, tegishli chegarani ichkariga suring.
+    en: Keep four borders — `top`, `bottom`, `left`, `right`. After reading a side, move that border inward.
+  - uz: Bitta qator yoki bitta ustun qolganda, bir elementni ikki marta olmaslik uchun nimani tekshirish kerak?
+    en: When a single row or column is left, what must you check so that no element is taken twice?
+complexity: {time: "O(m · n)", space: "O(1) (javobdan tashqari / besides the answer)"}
+editorial:
+  uz: |
+    ### G'oya: to'rtta chegara
+    Hali o'qilmagan qism doim to'rtburchak bo'ladi. Uni to'rtta chegara bilan ifodalaymiz: `top`, `bottom` (qatorlar) va `left`, `right` (ustunlar).
+
+    Bitta aylana — to'rt tomon:
+    1. **Yuqori qator** chapdan o'ngga: `matrix[top][left..right]`, keyin `top++`.
+    2. **O'ng ustun** yuqoridan pastga: `matrix[top..bottom][right]`, keyin `right--`.
+    3. **Pastki qator** o'ngdan chapga: `matrix[bottom][right..left]`, keyin `bottom--`.
+    4. **Chap ustun** pastdan yuqoriga: `matrix[bottom..top][left]`, keyin `left++`.
+
+    `top <= bottom` va `left <= right` ekan, takrorlaymiz.
+
+    ### Nozik joy: oxirgi qator yoki ustun
+    1- va 2-qadamdan keyin to'rtburchak **bo'sh** bo'lib qolishi mumkin. Masalan, `[[1, 2, 3]]` — bitta qator: 1-qadam `1 2 3` ni oladi, `top` = 1 > `bottom` = 0. Agar 3-qadamni tekshiruvsiz bajarsak, `3 2 1` yana qo'shiladi! Shuning uchun:
+    - 3-qadamni faqat `top <= bottom` bo'lsa,
+    - 4-qadamni faqat `left <= right` bo'lsa bajaring.
+
+    ### Misolda ko'rib chiqamiz
+    `[[1,2,3,4],[5,6,7,8],[9,10,11,12]]`
+    - yuqori: 1 2 3 4 (top = 1)
+    - o'ng: 8 12 (right = 2)
+    - past: 11 10 9 (bottom = 1)
+    - chap: 5 (left = 1)
+    - yuqori: 6 7 (top = 2) — endi `top > bottom`, tugadi.
+
+    Javob: `[1,2,3,4,8,12,11,10,9,5,6,7]`.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)** — har bir element bir marta olinadi.
+    - Xotira: **O(1)** (javob ro'yxatidan tashqari).
+  en: |
+    ### Idea: four borders
+    The part not read yet is always a rectangle. We describe it with four borders: `top`, `bottom` (rows) and `left`, `right` (columns).
+
+    One loop has four sides:
+    1. **Top row**, left to right: `matrix[top][left..right]`, then `top++`.
+    2. **Right column**, top to bottom: `matrix[top..bottom][right]`, then `right--`.
+    3. **Bottom row**, right to left: `matrix[bottom][right..left]`, then `bottom--`.
+    4. **Left column**, bottom to top: `matrix[bottom..top][left]`, then `left++`.
+
+    Repeat while `top <= bottom` and `left <= right`.
+
+    ### The tricky part: the last row or column
+    After steps 1 and 2 the rectangle may already be **empty**. For example `[[1, 2, 3]]` — one row: step 1 takes `1 2 3`, then `top` = 1 > `bottom` = 0. Running step 3 without a check would add `3 2 1` again! So:
+    - run step 3 only if `top <= bottom`,
+    - run step 4 only if `left <= right`.
+
+    ### Walkthrough
+    `[[1,2,3,4],[5,6,7,8],[9,10,11,12]]`
+    - top: 1 2 3 4 (top = 1)
+    - right: 8 12 (right = 2)
+    - bottom: 11 10 9 (bottom = 1)
+    - left: 5 (left = 1)
+    - top: 6 7 (top = 2) — now `top > bottom`, done.
+
+    Answer: `[1,2,3,4,8,12,11,10,9,5,6,7]`.
+
+    ### Complexity
+    - Time: **O(m · n)** — every element is taken once.
+    - Space: **O(1)** besides the answer list.

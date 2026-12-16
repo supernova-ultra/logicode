@@ -1,0 +1,82 @@
+id: 99
+slug: valid-palindrome
+difficulty: easy
+tags: [string, two-pointers]
+title:
+  uz: Palindrom ibora
+  en: Valid Palindrome
+function:
+  name: isPalindrome
+  params:
+    - {name: s, type: string}
+  returns: bool
+statement:
+  uz: |
+    Ibora **palindrom** deyiladi, agar undagi barcha katta harflarni kichigiga aylantirib, harf va raqam bo'lmagan belgilarni olib tashlaganda chapdan ham, o'ngdan ham bir xil o'qilsa.
+
+    `s` satri berilgan. U palindrom bo'lsa `true`, aks holda `false` qaytaring.
+  en: |
+    A phrase is a **palindrome** if, after turning every uppercase letter into lowercase and removing every character that is not a letter or a digit, it reads the same from left to right and from right to left.
+
+    Given a string `s`, return `true` if it is a palindrome and `false` otherwise.
+constraints:
+  - "1 <= s.length <= 2 * 10^5"
+  - "s consists of printable ASCII characters."
+examples:
+  - input: {s: "A man, a plan, a canal: Panama"}
+    explanation:
+      uz: "Tozalangandan keyin: \"amanaplanacanalpanama\" — palindrom."
+      en: "After cleaning: \"amanaplanacanalpanama\" — a palindrome."
+  - input: {s: "race a car"}
+    explanation:
+      uz: "\"raceacar\" teskarisi \"racaecar\" — teng emas."
+      en: "\"raceacar\" reversed is \"racaecar\" — not equal."
+  - input: {s: " "}
+    explanation:
+      uz: "Tozalangandan keyin bo'sh satr qoladi — u palindrom."
+      en: "After cleaning the string is empty — and that is a palindrome."
+hints:
+  - uz: Yangi satr tuzish shart emas. Ikki ko'rsatkich — biri boshida, biri oxirida — bilan yuring.
+    en: You do not need to build a new string. Walk with two pointers — one at the start, one at the end.
+  - uz: Har bir ko'rsatkich harf yoki raqam bo'lmagan belgilarni o'tkazib yuborsin. Keyin ikki belgini kichik harfda solishtiring.
+    en: Let each pointer skip the characters that are not letters or digits. Then compare the two characters in lowercase.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ikki ko'rsatkich
+    `l = 0`, `r = n − 1`. Har qadamda:
+    1. `l` harf yoki raqamgacha o'ngga suriladi, `r` esa chapga,
+    2. `lower(s[l]) != lower(s[r])` bo'lsa — javob `false`,
+    3. aks holda `l++`, `r--`.
+
+    Ko'rsatkichlar uchrashsa — javob `true`.
+
+    ### Misolda ko'rib chiqamiz
+    `"race a car"`: `r`↔`r`, `a`↔`a`, `c`↔`c`, `e`↔`a` — teng emas, javob **false**.
+
+    ### Nozik joylar
+    - Raqamlar ham hisobga olinadi: `"0P"` — palindrom emas.
+    - Faqat belgilardan iborat satr (masalan, `" "` yoki `".,"`) — palindrom.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — yangi satr tuzilmaydi.
+  en: |
+    ### Two pointers
+    `l = 0`, `r = n − 1`. At every step:
+    1. `l` moves right to a letter or digit, and `r` moves left,
+    2. if `lower(s[l]) != lower(s[r])` — the answer is `false`,
+    3. otherwise `l++`, `r--`.
+
+    When the pointers meet, the answer is `true`.
+
+    ### Walkthrough
+    `"race a car"`: `r`↔`r`, `a`↔`a`, `c`↔`c`, `e`↔`a` — not equal, the answer is **false**.
+
+    ### Subtle points
+    - Digits count too: `"0P"` is not a palindrome.
+    - A string of only symbols (such as `" "` or `".,"`) is a palindrome.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — no new string is built.

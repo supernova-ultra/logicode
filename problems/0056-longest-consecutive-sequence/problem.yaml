@@ -1,0 +1,96 @@
+id: 56
+slug: longest-consecutive-sequence
+difficulty: medium
+tags: [array, hash-table, union-find]
+title:
+  uz: Eng uzun ketma-ket sonlar
+  en: Longest Consecutive Sequence
+function:
+  name: longestConsecutive
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Saralanmagan butun sonlar massivi `nums` berilgan. Massiv elementlaridan tuzish mumkin bo'lgan **ketma-ket butun sonlar** (`x, x+1, x+2, …`) zanjirining eng katta uzunligini qaytaring.
+
+    Yechim O(n) vaqtda ishlashi kerak.
+  en: |
+    Given an unsorted integer array `nums`, return the length of the longest chain of **consecutive integers** (`x, x+1, x+2, …`) that can be formed from its elements.
+
+    The solution must run in O(n) time.
+constraints:
+  - "0 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [100, 4, 200, 1, 3, 2]}
+    explanation:
+      uz: Eng uzun zanjir — 1, 2, 3, 4. Uzunligi 4.
+      en: The longest chain is 1, 2, 3, 4. Its length is 4.
+  - input: {nums: [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]}
+  - input: {nums: [1, 0, 1, 2]}
+hints:
+  - uz: Saralash O(n log n) beradi. O(n) uchun har bir sonning qo'shnisi borligini tez tekshirish kerak — qanday tuzilma bilan?
+    en: Sorting gives O(n log n). For O(n) you need to check quickly whether a number's neighbour exists — with which structure?
+  - uz: Zanjirni faqat uning **boshidan** sanang. Son zanjir boshi ekanini qanday bilasiz?
+    en: Count a chain only from its **start**. How do you know a number starts a chain?
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: xesh-to'plam va zanjir boshlari
+    Barcha sonlarni xesh-to'plamga solamiz — endi "`x` bormi?" degan savolga O(1) da javob beramiz.
+
+    Har bir son uchun zanjirni sanash juda sekin bo'lishi mumkin: bitta zanjir ko'p marta qayta sanaladi. Shuning uchun faqat **zanjir boshidan** sanaymiz: `x − 1` to'plamda **yo'q** bo'lsa, `x` — zanjir boshi. Shundan keyin `x + 1`, `x + 2`, … bor ekan, sanab boramiz.
+
+    ### Qadamlar
+    1. `set` ga barcha sonlarni qo'shing.
+    2. To'plamdagi har bir `x` uchun:
+       - `x − 1` to'plamda bo'lsa — o'tkazing;
+       - aks holda `len = 1`; `x + len` to'plamda ekan, `len++`;
+       - `best = max(best, len)`.
+    3. `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `[100, 4, 200, 1, 3, 2]`:
+    - `100`: 99 yo'q → zanjir boshi; 101 yo'q → uzunlik 1.
+    - `4`: 3 bor → bosh emas.
+    - `1`: 0 yo'q → bosh; 2, 3, 4 bor, 5 yo'q → uzunlik **4**.
+
+    ### Nega O(n)?
+    Ichki sikl faqat zanjir boshidan ishga tushadi va zanjir bo'ylab bir marta yuradi. Har bir son ko'pi bilan bitta zanjirda sanaladi — jami O(n).
+
+    ### Ehtiyot bo'ling
+    Massiv emas, **to'plam** bo'ylab yuring: aks holda bir xil sonlar (masalan, ko'p marta takrorlangan zanjir boshi) zanjirni qayta-qayta sanatadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Idea: a hash set and chain starts
+    Put all numbers into a hash set — now "is `x` there?" is answered in O(1).
+
+    Counting a chain from every number can be too slow: one chain gets recounted many times. So count only from the **start of a chain**: if `x − 1` is **not** in the set, `x` starts a chain. Then count `x + 1`, `x + 2`, … while they exist.
+
+    ### Steps
+    1. Add all numbers to `set`.
+    2. For every `x` in the set:
+       - if `x − 1` is in the set, skip it;
+       - otherwise `len = 1`; while `x + len` is in the set, `len++`;
+       - `best = max(best, len)`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `[100, 4, 200, 1, 3, 2]`:
+    - `100`: 99 is missing → a start; 101 is missing → length 1.
+    - `4`: 3 exists → not a start.
+    - `1`: 0 is missing → a start; 2, 3, 4 exist, 5 does not → length **4**.
+
+    ### Why O(n)?
+    The inner loop only starts at a chain start and walks along the chain once. Every number is counted in at most one chain — O(n) in total.
+
+    ### Be careful
+    Loop over the **set**, not the array: otherwise equal numbers (say, a chain start repeated many times) make the chain be counted again and again.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

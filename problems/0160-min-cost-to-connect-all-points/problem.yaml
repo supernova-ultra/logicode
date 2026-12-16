@@ -1,0 +1,81 @@
+id: 160
+slug: min-cost-to-connect-all-points
+difficulty: medium
+tags: [graph, array, union-find, greedy]
+title:
+  uz: Barcha nuqtalarni ulashning eng arzon narxi
+  en: Min Cost to Connect All Points
+function:
+  name: minCostConnectPoints
+  params:
+    - {name: points, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Uylarni eng qisqa kabellar bilan ulash](img/cables.webp)
+
+    Tekislikdagi nuqtalar `points[i] = [x, y]` berilgan. Ikki nuqtani ulash narxi — ular orasidagi **Manxetten masofasi** `|x1 − x2| + |y1 − y2|`.
+
+    Barcha nuqtalarni bir-biriga (to'g'ridan-to'g'ri yoki boshqa nuqtalar orqali) ulashning eng kam umumiy narxini qaytaring.
+  en: |
+    ![Connecting houses with the shortest cables](img/cables.webp)
+
+    Given points on a plane `points[i] = [x, y]`, the cost of connecting two points is their **Manhattan distance** `|x1 − x2| + |y1 − y2|`.
+
+    Return the least total cost to connect all points (directly or through other points).
+constraints:
+  - "1 <= points.length <= 1000"
+  - "-10^6 <= x, y <= 10^6"
+  - "All points are distinct."
+examples:
+  - input: {points: [[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]}
+    explanation:
+      uz: "Eng arzon ulanish: 4 + 3 + 4 + 9 = 20."
+      en: "The cheapest way to connect: 4 + 3 + 4 + 9 = 20."
+  - input: {points: [[3, 12], [-2, 5], [-4, 1]]}
+  - input: {points: [[0, 0]]}
+hints:
+  - uz: Bu — to'liq grafda **minimal qamrovchi daraxt** (MST) masalasi.
+    en: This is the **minimum spanning tree** (MST) problem on a complete graph.
+  - uz: "Qirralar `n²/2` ta. Prim algoritmini massiv bilan (uyumsiz) yozsangiz, O(n²) — qirralarni saqlashning keragi ham yo'q."
+    en: "There are `n²/2` edges. Prim's algorithm with a plain array (no heap) is O(n²) — no need to even store the edges."
+complexity: {time: "O(n²)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Minimal qamrovchi daraxt
+    Hamma nuqtalarni ulaydigan eng arzon qirralar to'plami tsiklsiz bo'ladi (tsikldagi qirralardan birini olib tashlasak, bog'lanish saqlanadi va narx kamayadi). Demak, bu — daraxt, aniqrog'i **minimal qamrovchi daraxt**.
+
+    ### Prim algoritmi — zich graf uchun
+    Graf to'liq: `n = 1000` da ~500 000 qirra. Prim ning massivli varianti aynan shunday graflar uchun:
+    - `dist[v]` — `v` dan daraxtgacha eng arzon qirra, boshida `∞`; `dist[0] = 0`.
+    - `n` marta: daraxtda bo'lmagan, `dist` eng kichik `u` ni tanlaymiz (O(n) qidiruv), javobga `dist[u]` ni qo'shamiz, `u` ni daraxtga qo'shamiz va har bir `v` uchun `dist[v] = min(dist[v], |u − v|)`.
+
+    Jami O(n²) — qirralarni saralash yoki saqlash shart emas.
+
+    ### Kruskal bilan solishtirish
+    Kruskal (qirralarni saralab Union-Find) ham to'g'ri, lekin `n²/2` qirrani saqlash va saralash kerak — O(n² log n) vaqt va O(n²) xotira.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)**.
+    - Xotira: **O(n)**.
+
+    Eng katta javob `999 · 4 · 10^6 ≈ 4 · 10^9` bo'lishi mumkinligi uchun testlarda u 32 bitga sig'adigan qilib tanlangan (`2^31 − 1` dan oshmaydi).
+  en: |
+    ### Minimum spanning tree
+    The cheapest set of edges that connects all points has no cycle (removing an edge of a cycle keeps everything connected and lowers the cost). So it is a tree — precisely a **minimum spanning tree**.
+
+    ### Prim's algorithm — for a dense graph
+    The graph is complete: about 500 000 edges for `n = 1000`. The array version of Prim is made for such graphs:
+    - `dist[v]` — the cheapest edge from `v` to the tree, `∞` at first; `dist[0] = 0`.
+    - `n` times: pick `u` not in the tree with the smallest `dist` (an O(n) scan), add `dist[u]` to the answer, put `u` in the tree and for every `v` set `dist[v] = min(dist[v], |u − v|)`.
+
+    O(n²) in total — no need to sort or even store the edges.
+
+    ### Compared with Kruskal
+    Kruskal (sort the edges, then Union-Find) is also correct, but it has to store and sort `n²/2` edges — O(n² log n) time and O(n²) memory.
+
+    ### Complexity
+    - Time: **O(n²)**.
+    - Space: **O(n)**.
+
+    The answer could be as large as `999 · 4 · 10^6 ≈ 4 · 10^9`, so the tests keep it within 32 bits (at most `2^31 − 1`).

@@ -1,0 +1,77 @@
+id: 86
+slug: remove-nth-node-from-end-of-list
+difficulty: medium
+tags: [linked-list, two-pointers]
+title:
+  uz: Oxiridan n-tugunni o'chirish
+  en: Remove Nth Node From End of List
+function:
+  name: removeNthFromEnd
+  params:
+    - {name: head, type: ListNode}
+    - {name: n, type: int}
+  returns: ListNode
+statement:
+  uz: |
+    Bog'langan ro'yxatning boshi `head` berilgan. Ro'yxat **oxiridan** `n`-tugunni o'chiring va boshni qaytaring.
+
+    Ro'yxat bo'ylab **bir marta** o'tib yechishga harakat qiling.
+
+    ![fast n qadam oldinga ketadi, keyin ikkalasi birga yuradi. fast oxiriga yetganda slow o'chiriladigan tugundan oldin turadi](img/nth.webp)
+  en: |
+    Given the `head` of a linked list, remove the `n`-th node **from the end** of the list and return its head.
+
+    Try to do it in **one pass**.
+
+    ![fast goes n steps ahead, then both move together. When fast reaches the end, slow stands just before the node to remove](img/nth.webp)
+constraints:
+  - "1 <= list length <= 10^5"
+  - "-10^4 <= Node.val <= 10^4"
+  - "1 <= n <= list length"
+examples:
+  - input: {head: [1, 2, 3, 4, 5], n: 2}
+  - input: {head: [1], n: 1}
+  - input: {head: [1, 2], n: 1}
+hints:
+  - uz: Ikki o'tishda oson — avval uzunlikni sanang. Bir o'tish uchun ikkita ko'rsatkich orasidagi masofani `n` ga teng qilib saqlang.
+    en: Two passes are easy — count the length first. For one pass, keep two pointers exactly `n` apart.
+  - uz: Boshning o'zi o'chirilishi mumkin. Ro'yxat oldiga soxta (`dummy`) tugun qo'yish bu holatni soddalashtiradi.
+    en: The head itself may be removed. A fake (`dummy`) node in front of the list makes this case simple.
+complexity: {time: "O(L)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: oraliq `n` bo'lgan ikki ko'rsatkich
+    Ro'yxat oldiga `dummy` tugun qo'yamiz — shunda boshni o'chirish ham oddiy holga aylanadi.
+    1. `fast` va `slow` — ikkalasi `dummy` da.
+    2. `fast` ni `n` qadam oldinga suramiz.
+    3. `fast.next` bo'sh bo'lmaguncha ikkalasini birga suramiz.
+    4. Endi `slow` o'chiriladigan tugundan **oldin** turibdi: `slow.next = slow.next.next`.
+    5. `dummy.next` ni qaytaramiz.
+
+    ### Nega ishlaydi?
+    Ular orasidagi masofa doim `n`. `fast` oxirgi tugunda turganda, `slow` dan keyingi tugun oxiridan `n`-tugun bo'ladi.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, 4, 5]`, `n = 2`: `fast` 2 qadam yurib `2` ga keladi. Keyin birga: `fast` `5` ga yetganda `slow` `3` da. `3.next = 5` → **[1, 2, 3, 5]**.
+
+    ### Murakkablik
+    - Vaqt: **O(L)** — bir o'tish.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea: two pointers `n` apart
+    Put a `dummy` node in front of the list — then removing the head is an ordinary case too.
+    1. `fast` and `slow` both start at `dummy`.
+    2. Move `fast` `n` steps ahead.
+    3. While `fast.next` is not empty, move both together.
+    4. Now `slow` stands just **before** the node to remove: `slow.next = slow.next.next`.
+    5. Return `dummy.next`.
+
+    ### Why does it work?
+    The gap between them is always `n`. When `fast` is on the last node, the node after `slow` is the `n`-th from the end.
+
+    ### Walkthrough
+    `[1, 2, 3, 4, 5]`, `n = 2`: `fast` makes 2 steps to `2`. Then together: when `fast` reaches `5`, `slow` is on `3`. `3.next = 5` → **[1, 2, 3, 5]**.
+
+    ### Complexity
+    - Time: **O(L)** — one pass.
+    - Space: **O(1)**.

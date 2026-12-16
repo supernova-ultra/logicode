@@ -1,0 +1,132 @@
+id: 23
+slug: median-of-two-sorted-arrays
+difficulty: hard
+tags: [array, binary-search, divide-and-conquer]
+title:
+  uz: Ikki saralangan massivning medianasi
+  en: Median of Two Sorted Arrays
+function:
+  name: findMedianSortedArrays
+  params:
+    - {name: nums1, type: "int[]"}
+    - {name: nums2, type: "int[]"}
+  returns: double
+statement:
+  uz: |
+    O'sish tartibida saralangan ikki massiv `nums1` (uzunligi `m`) va `nums2` (uzunligi `n`) berilgan. Ikkalasini birlashtirgandagi **medianani** qaytaring.
+
+    **Mediana** — saralangan ro'yxatning o'rtasidagi qiymat. Elementlar soni juft bo'lsa — o'rtadagi ikki sonning o'rta arifmetigi.
+
+    Algoritm **O(log (m + n))** vaqtda ishlashi kerak. Javob `10^-5` aniqlikda tekshiriladi.
+  en: |
+    Given two sorted arrays `nums1` (length `m`) and `nums2` (length `n`), return the **median** of the two arrays combined.
+
+    The **median** is the middle value of a sorted list. If the number of elements is even, it is the average of the two middle values.
+
+    The algorithm must run in **O(log (m + n))** time. The answer is checked with `10^-5` precision.
+constraints:
+  - "0 <= m, n <= 1000"
+  - "1 <= m + n <= 2000"
+  - "-10^6 <= nums1[i], nums2[i] <= 10^6"
+examples:
+  - input: {nums1: [1, 3], nums2: [2]}
+    explanation:
+      uz: Birlashtirilgan massiv — [1, 2, 3], mediana — 2.
+      en: The merged array is [1, 2, 3], the median is 2.
+  - input: {nums1: [1, 2], nums2: [3, 4]}
+    explanation:
+      uz: Birlashtirilgan massiv — [1, 2, 3, 4], mediana — (2 + 3) / 2 = 2.5.
+      en: The merged array is [1, 2, 3, 4], the median is (2 + 3) / 2 = 2.5.
+hints:
+  - uz: Ikkala massivni birlashtirish O(m + n) — oson, lekin talab O(log (m + n)). Qaysi algoritm logarifmik vaqtda ishlaydi?
+    en: Merging both arrays is O(m + n) — easy, but we need O(log (m + n)). Which algorithm runs in logarithmic time?
+  - uz: Birlashgan massivni "chap yarim" va "o'ng yarim"ga bo'lish haqida o'ylang. Agar `nums1` dan `i` ta element chap yarimga tushsa, `nums2` dan nechtasi tushadi?
+    en: Think of splitting the merged array into a "left half" and a "right half". If `i` elements of `nums1` go to the left half, how many from `nums2` do?
+  - uz: Kichikroq massiv bo'yicha `i` ni ikkilik qidiruv bilan toping.
+    en: Binary search `i` over the shorter array.
+complexity: {time: "O(log min(m, n))", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oddiy yechim
+    Ikki massivni birlashtirib (11-masaladagi kabi), o'rtadagi elementni olish — **O(m + n)**. To'g'ri, lekin talab qilingan tezlikda emas. Bu masalaning asl qiyinligi — logarifmik vaqt.
+
+    ### G'oya: to'g'ri "kesim"ni topish
+    Birlashgan massivni xayolan ikki teng yarimga bo'lamiz: **chap yarimdagi har bir son o'ng yarimdagi har bir sondan katta emas**. Mediana — chegaradagi sonlar.
+
+    Chap yarimga `nums1` dan `i` ta, `nums2` dan `j` ta element tushsin. Chap yarim uzunligi belgilangan: `i + j = half = (m + n + 1) / 2`. Demak, `i` ni tanlasak, `j = half − i` avtomatik aniqlanadi!
+
+    Kesim **to'g'ri** bo'lishi uchun:
+    - `L1 = nums1[i-1]` ≤ `R2 = nums2[j]`
+    - `L2 = nums2[j-1]` ≤ `R1 = nums1[i]`
+
+    (Massiv chetidan tashqaridagi qiymatlar: chap tomonda `−∞`, o'ng tomonda `+∞`.)
+
+    Agar `L1 > R2` bo'lsa — `nums1` dan ortiqcha ko'p olganmiz, `i` ni **kamaytirish** kerak. Agar `L2 > R1` bo'lsa — `i` ni **oshirish** kerak. Bu monoton xususiyat — demak, **ikkilik qidiruv**!
+
+    ### Qadamlar
+    1. `nums1` kaltaroq bo'lsin (aks holda almashtiring). `lo = 0`, `hi = m`, `half = (m + n + 1) / 2`.
+    2. `lo <= hi` ekan:
+       - `i = (lo + hi) / 2`, `j = half - i`;
+       - `L1, R1, L2, R2` ni hisoblang (chegarada ±∞);
+       - `L1 <= R2` va `L2 <= R1` bo'lsa — topildi:
+         - `m + n` toq: javob `max(L1, L2)`;
+         - juft: javob `(max(L1, L2) + min(R1, R2)) / 2`;
+       - `L1 > R2` bo'lsa: `hi = i - 1`; aks holda `lo = i + 1`.
+
+    ### Misolda ko'rib chiqamiz
+    `nums1 = [1, 2]`, `nums2 = [3, 4]`, `half = 2`.
+    - `i = 1, j = 1`: `L1 = 1, R1 = 2, L2 = 3, R2 = 4`. `L2 = 3 > R1 = 2` → `i` ni oshiramiz: `lo = 2`.
+    - `i = 2, j = 0`: `L1 = 2, R1 = +∞, L2 = −∞, R2 = 3`. Ikkala shart bajarildi. Juft: `(max(2, −∞) + min(+∞, 3)) / 2 = (2 + 3) / 2 = `**`2.5`**.
+
+    ### Nega qisqa massiv bo'yicha qidiramiz?
+    `i` `0..m` oralig'ida bo'lsa, `j = half − i` doim `0..n` oralig'ida qoladi — faqat `m ≤ n` bo'lganda. Aks holda `j` manfiy bo'lib, indeks chegaradan chiqadi.
+
+    ### Ko'p uchraydigan xatolar
+    - Butun sonli bo'lish: `(a + b) / 2` Java/C++ da butun natija beradi. `/ 2.0` yozing.
+    - Bo'sh massiv: `m = 0` bo'lsa ham algoritm ishlaydi — `i = 0` va chegaraviy qiymatlar ±∞.
+
+    ### Murakkablik
+    - Vaqt: **O(log min(m, n))**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Simple solution
+    Merge the two arrays (as in problem 11) and take the middle — **O(m + n)**. Correct, but not as fast as required. The real difficulty of this problem is the logarithmic time.
+
+    ### Idea: find the right "cut"
+    Imagine splitting the merged array into two equal halves so that **every number in the left half is not greater than every number in the right half**. The median is made of the numbers at the border.
+
+    Let `i` elements of `nums1` and `j` of `nums2` go to the left half. The left half has a fixed size: `i + j = half = (m + n + 1) / 2`. So once we pick `i`, `j = half − i` follows automatically!
+
+    The cut is **correct** when:
+    - `L1 = nums1[i-1]` ≤ `R2 = nums2[j]`
+    - `L2 = nums2[j-1]` ≤ `R1 = nums1[i]`
+
+    (Values outside the arrays: `−∞` on the left, `+∞` on the right.)
+
+    If `L1 > R2`, we took too many from `nums1` — **decrease** `i`. If `L2 > R1`, **increase** `i`. This is monotonic — so **binary search**!
+
+    ### Steps
+    1. Make `nums1` the shorter one (swap otherwise). `lo = 0`, `hi = m`, `half = (m + n + 1) / 2`.
+    2. While `lo <= hi`:
+       - `i = (lo + hi) / 2`, `j = half - i`;
+       - compute `L1, R1, L2, R2` (±∞ at the borders);
+       - if `L1 <= R2` and `L2 <= R1`, we found it:
+         - `m + n` odd: answer `max(L1, L2)`;
+         - even: answer `(max(L1, L2) + min(R1, R2)) / 2`;
+       - if `L1 > R2`: `hi = i - 1`; else `lo = i + 1`.
+
+    ### Walkthrough
+    `nums1 = [1, 2]`, `nums2 = [3, 4]`, `half = 2`.
+    - `i = 1, j = 1`: `L1 = 1, R1 = 2, L2 = 3, R2 = 4`. `L2 = 3 > R1 = 2` → increase `i`: `lo = 2`.
+    - `i = 2, j = 0`: `L1 = 2, R1 = +∞, L2 = −∞, R2 = 3`. Both conditions hold. Even: `(max(2, −∞) + min(+∞, 3)) / 2 = (2 + 3) / 2 = `**`2.5`**.
+
+    ### Why search over the shorter array?
+    With `i` in `0..m`, `j = half − i` stays in `0..n` only when `m ≤ n`. Otherwise `j` can become negative and the index goes out of bounds.
+
+    ### Common mistakes
+    - Integer division: `(a + b) / 2` gives an integer in Java/C++. Write `/ 2.0`.
+    - An empty array: with `m = 0` the algorithm still works — `i = 0` and the border values are ±∞.
+
+    ### Complexity
+    - Time: **O(log min(m, n))**.
+    - Space: **O(1)**.

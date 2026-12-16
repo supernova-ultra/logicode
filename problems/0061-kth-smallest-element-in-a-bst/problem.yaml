@@ -1,0 +1,82 @@
+id: 61
+slug: kth-smallest-element-in-a-bst
+difficulty: medium
+tags: [tree, binary-tree, bst, dfs]
+title:
+  uz: BST'dagi k-chi eng kichik element
+  en: Kth Smallest Element in a BST
+function:
+  name: kthSmallest
+  params:
+    - {name: root, type: TreeNode}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Binar qidiruv daraxtining (BST) ildizi `root` va `k` soni berilgan. Daraxtdagi barcha qiymatlar ichida **`k`-chi eng kichigini** qaytaring (`k` 1 dan sanaladi).
+
+    ![In-order tartibda tugunlar o'sish tartibida keladi: kichik raqamlar — tartib raqami. k = 3 bo'lsa javob 3](img/kth.webp)
+  en: |
+    Given the `root` of a binary search tree (BST) and a number `k`, return the **`k`-th smallest** of all values in the tree (`k` counts from 1).
+
+    ![In in-order the nodes come in increasing order: the small numbers are the positions. For k = 3 the answer is 3](img/kth.webp)
+constraints:
+  - "1 <= k <= number of nodes <= 10^4"
+  - "0 <= Node.val <= 10^4"
+  - "The values are distinct"
+examples:
+  - input: {root: [3, 1, 4, null, 2], k: 1}
+  - input: {root: [5, 3, 6, 2, 4, null, null, 1], k: 3}
+hints:
+  - uz: BST'ni qaysi tartibda aylansangiz, qiymatlar o'sish tartibida keladi?
+    en: In which order should you walk a BST so the values come in increasing order?
+  - uz: In-order aylanishda nechta tugun ko'rilganini sanang va `k`-chisida to'xtang.
+    en: Count the nodes seen during the in-order walk and stop at the `k`-th one.
+complexity: {time: "O(h + k)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    BST'da har bir tugunning chap qism daraxtidagi hamma qiymat undan kichik, o'ngdagisi esa katta. Shuning uchun **in-order** aylanish (chap → tugun → o'ng) qiymatlarni **o'sish tartibida** beradi. `k`-chi ko'rilgan tugun — javob.
+
+    ### G'oya: stek bilan in-order
+    Rekursiyasiz in-order — chapga borgancha tushamiz va yo'ldagi tugunlarni stekka qo'yamiz. Stekdan olingan tugun — navbatdagi eng kichik qiymat. Keyin uning o'ng qism daraxtiga o'tamiz.
+
+    ### Qadamlar
+    1. `node = root`, `stack = []`.
+    2. Takrorlang:
+       - `node` bo'sh bo'lmaguncha: `stack.push(node)`, `node = node.left`;
+       - `node = stack.pop()`; `k--`; `k == 0` bo'lsa — `node.val` ni qaytaring;
+       - `node = node.right`.
+
+    ### Misolda ko'rib chiqamiz
+    `[5, 3, 6, 2, 4, null, null, 1]`, `k = 3`: in-order tartib — `1, 2, 3, 4, 5, 6`. Uchinchisi — **3**.
+
+    ### Nega butun daraxtni aylanmaymiz?
+    Hamma qiymatlarni yig'ib, `k − 1` indeksdagini olish ham to'g'ri, lekin O(n). Stek bilan `k`-chi tugunda darhol to'xtaymiz: **O(h + k)**.
+
+    ### Murakkablik
+    - Vaqt: **O(h + k)** — `h` daraxt balandligi.
+    - Xotira: **O(h)** — stek.
+  en: |
+    ### Observation
+    In a BST every value in a node's left subtree is smaller than it and every value on the right is larger. So the **in-order** walk (left → node → right) gives the values in **increasing order**. The `k`-th node seen is the answer.
+
+    ### Idea: in-order with a stack
+    In-order without recursion: go left as far as possible, pushing the nodes on the way. The node popped from the stack is the next smallest value. Then move to its right subtree.
+
+    ### Steps
+    1. `node = root`, `stack = []`.
+    2. Repeat:
+       - while `node` is not empty: `stack.push(node)`, `node = node.left`;
+       - `node = stack.pop()`; `k--`; if `k == 0`, return `node.val`;
+       - `node = node.right`.
+
+    ### Walkthrough
+    `[5, 3, 6, 2, 4, null, null, 1]`, `k = 3`: the in-order sequence is `1, 2, 3, 4, 5, 6`. The third is **3**.
+
+    ### Why not walk the whole tree?
+    Collecting every value and taking index `k − 1` is also correct, but O(n). With the stack we stop right at the `k`-th node: **O(h + k)**.
+
+    ### Complexity
+    - Time: **O(h + k)** — `h` is the tree height.
+    - Space: **O(h)** — the stack.

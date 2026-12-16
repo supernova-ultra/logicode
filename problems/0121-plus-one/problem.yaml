@@ -1,0 +1,72 @@
+id: 121
+slug: plus-one
+difficulty: easy
+tags: [array, math]
+title:
+  uz: Birni qo'shish
+  en: Plus One
+function:
+  name: plusOne
+  params:
+    - {name: digits, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Katta manfiy bo'lmagan butun son raqamlari massivi `digits` ko'rinishida berilgan: eng katta xona birinchi turadi. Son `0` ning o'zi bo'lmasa, boshida nol yo'q.
+
+    Songa `1` qo'shing va natijani xuddi shu ko'rinishda qaytaring.
+  en: |
+    A large non-negative integer is given as an array of its digits `digits`, most significant digit first. There are no leading zeros, except for the number `0` itself.
+
+    Add `1` to the number and return the result in the same form.
+constraints:
+  - "1 <= digits.length <= 1000"
+  - "0 <= digits[i] <= 9"
+  - "digits has no leading zeros (except the number 0)."
+examples:
+  - input: {digits: [1, 2, 3]}
+    explanation:
+      uz: "123 + 1 = 124."
+      en: "123 + 1 = 124."
+  - input: {digits: [4, 3, 2, 9]}
+    explanation:
+      uz: "4329 + 1 = 4330 — oxirgi 9 nolga aylanib, birni chapga uzatadi."
+      en: "4329 + 1 = 4330 — the last 9 becomes 0 and carries 1 to the left."
+  - input: {digits: [9, 9]}
+hints:
+  - uz: Qo'lda qo'shgandek oxiridan boshlang. 9 dan kichik raqamni topsangiz — uni oshirib, to'xtang.
+    en: Start from the end, as you would add by hand. When you meet a digit below 9 — increase it and stop.
+  - uz: Hamma raqamlar 9 bo'lsa, javob `1` va undan keyin `n` ta nol.
+    en: If every digit is 9, the answer is `1` followed by `n` zeros.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Qo'lda qo'shish kabi
+    Oxirgi raqamdan chapga yuramiz:
+    - raqam `9` dan kichik bo'lsa — uni `1` ga oshiramiz va **darhol** javobni qaytaramiz, chapdagilar o'zgarmaydi,
+    - raqam `9` bo'lsa — `0` qilamiz va birni chapga uzatamiz.
+
+    ### Hamma raqam 9 bo'lsa
+    Tsikl tugasa, demak hamma raqam nolga aylandi: `999 + 1 = 1000`. Javob — boshiga `1` qo'shilgan massiv.
+
+    ### Nega sonni butun songa aylantirmaymiz
+    1000 xonali son `long` ga ham sig'maydi. Raqamlar bilan ishlash har qanday uzunlikda to'g'ri.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — faqat hamma raqam 9 bo'lganda yangi massiv.
+  en: |
+    ### Like adding by hand
+    Walk left from the last digit:
+    - if the digit is below `9` — increase it by `1` and return the answer **at once**, the digits to the left do not change,
+    - if the digit is `9` — make it `0` and carry 1 to the left.
+
+    ### When every digit is 9
+    If the loop ends, every digit became zero: `999 + 1 = 1000`. The answer is the array with a `1` added in front.
+
+    ### Why not turn it into a number
+    A 1000-digit number does not even fit in a `long`. Working with the digits is correct for any length.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — a new array only when every digit is 9.

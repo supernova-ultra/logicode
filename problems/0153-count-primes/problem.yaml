@@ -1,0 +1,78 @@
+id: 153
+slug: count-primes
+difficulty: medium
+tags: [math, number-theory, array]
+title:
+  uz: Tub sonlarni sanash
+  en: Count Primes
+function:
+  name: countPrimes
+  params:
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun son `n` berilgan. `n` dan **qat'iy kichik** tub sonlar sonini qaytaring.
+
+    Tub son — 1 dan katta va faqat 1 ga hamda o'ziga bo'linadigan son: 2, 3, 5, 7, 11, …
+  en: |
+    Given an integer `n`, return the number of primes **strictly less** than `n`.
+
+    A prime is a number greater than 1 divisible only by 1 and itself: 2, 3, 5, 7, 11, …
+constraints:
+  - "0 <= n <= 5 · 10^6"
+examples:
+  - input: {n: 10}
+    explanation:
+      uz: "10 dan kichik tub sonlar: 2, 3, 5, 7."
+      en: "The primes below 10 are 2, 3, 5, 7."
+  - input: {n: 0}
+  - input: {n: 2}
+    explanation:
+      uz: "2 dan qat'iy kichik tub son yo'q."
+      en: "There is no prime strictly below 2."
+hints:
+  - uz: Har bir sonni alohida tekshirish (`√k` gacha bo'luvchilar) `n = 5 · 10^6` da sekin.
+    en: Testing every number on its own (divisors up to `√k`) is slow for `n = 5 · 10^6`.
+  - uz: Eratosfen g'alviri — har bir tub `p` ning karralilarini `p²` dan boshlab o'chirib chiqing.
+    en: The sieve of Eratosthenes — cross out the multiples of every prime `p`, starting from `p²`.
+complexity: {time: "O(n log log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Eratosfen g'alviri
+    `isPrime[0 .. n − 1]` massivini `true` bilan to'ldiramiz, `0` va `1` — `false`. Keyin `p = 2, 3, …` uchun, `p · p < n` ekan:
+    - `isPrime[p]` bo'lsa — `p` tub. Uning karralilarini `p · p, p · p + p, p · p + 2p, …` o'chiramiz.
+
+    Oxirida `true` larni sanaymiz.
+
+    ### Nega `p²` dan boshlanadi
+    `p` ning `p²` dan kichik karralisi `k · p` (`k < p`) — u allaqachon `k` ning tub bo'luvchisi tomonidan o'chirilgan. Shu sababli tashqi tsikl ham `√n` da to'xtaydi: undan katta tub sonlarning `p²` si `n` dan oshadi.
+
+    ### Nega tez
+    Ish hajmi — `n/2 + n/3 + n/5 + n/7 + …` (faqat tub sonlar bo'yicha) = **O(n log log n)** — amalda deyarli chiziqli. Har bir sonni alohida tekshirish esa O(n √n).
+
+    ### Xotira haqida
+    `n = 5 · 10^6` da baytlar massivi ~5 MB. Python da `bytearray` va kesimga (`slice`) qiymat berish tsikldan ancha tez.
+
+    ### Murakkablik
+    - Vaqt: **O(n log log n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### The sieve of Eratosthenes
+    Fill `isPrime[0 .. n − 1]` with `true`, and set `0` and `1` to `false`. Then for `p = 2, 3, …` while `p · p < n`:
+    - if `isPrime[p]` — `p` is prime. Cross out its multiples `p · p, p · p + p, p · p + 2p, …`.
+
+    At the end count the `true`s.
+
+    ### Why start at `p²`
+    A multiple of `p` below `p²` is `k · p` with `k < p` — it was already crossed out by a prime factor of `k`. For the same reason the outer loop stops at `√n`: for larger primes `p²` is beyond `n`.
+
+    ### Why it is fast
+    The work is `n/2 + n/3 + n/5 + n/7 + …` (over primes only) = **O(n log log n)** — almost linear in practice. Testing every number on its own is O(n √n).
+
+    ### About memory
+    For `n = 5 · 10^6` a byte array is ~5 MB. In Python a `bytearray` and slice assignment are much faster than a loop.
+
+    ### Complexity
+    - Time: **O(n log log n)**.
+    - Space: **O(n)**.

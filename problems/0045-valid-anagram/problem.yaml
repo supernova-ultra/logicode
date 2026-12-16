@@ -1,0 +1,84 @@
+id: 45
+slug: valid-anagram
+difficulty: easy
+tags: [string, hash-table, counting]
+title:
+  uz: Anagrammani tekshirish
+  en: Valid Anagram
+function:
+  name: isAnagram
+  params:
+    - {name: s, type: string}
+    - {name: t, type: string}
+  returns: bool
+statement:
+  uz: |
+    Ikki satr `s` va `t` berilgan. Agar `t` — `s` ning **anagrammasi** bo'lsa `true`, aks holda `false` qaytaring.
+
+    Anagramma — xuddi shu harflardan, xuddi shu miqdorda, lekin boshqa tartibda tuzilgan so'z. Masalan, `"listen"` va `"silent"`.
+  en: |
+    Given two strings `s` and `t`, return `true` if `t` is an **anagram** of `s`, and `false` otherwise.
+
+    An anagram uses the same letters, the same number of times, possibly in a different order. For example, `"listen"` and `"silent"`.
+constraints:
+  - "1 <= s.length, t.length <= 5 * 10^4"
+  - "s and t consist of lowercase English letters"
+examples:
+  - input: {s: "anagram", t: "nagaram"}
+  - input: {s: "rat", t: "car"}
+  - input: {s: "listen", t: "silent"}
+hints:
+  - uz: Ikki satr anagramma bo'lishi uchun har bir harf ularda necha marta uchrashi kerak?
+    en: For two strings to be anagrams, how many times must each letter appear in them?
+  - uz: Faqat 26 ta kichik lotin harfi bor — 26 o'lchamli sanoq massivi yetarli.
+    en: There are only 26 lowercase letters, so a count array of size 26 is enough.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: harflarni sanash
+    Ikki satr anagramma bo'ladi, agar **har bir harf** ikkalasida bir xil marta uchrasa. Tartib ahamiyatsiz.
+
+    26 ta katakli `count` massivini olamiz:
+    - `s` dagi har bir harf uchun `count` ni **oshiramiz**;
+    - `t` dagi har bir harf uchun **kamaytiramiz**.
+
+    Oxirida hamma katak `0` bo'lsa — anagramma.
+
+    ### Qadamlar
+    1. Uzunliklar har xil bo'lsa — darhol `false`.
+    2. `count[c − 'a']++` (`s` uchun), `count[c − 'a']--` (`t` uchun).
+    3. Biror katak `0` bo'lmasa — `false`, aks holda `true`.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "rat"`, `t = "car"`: `s` dan keyin `r:1, a:1, t:1`. `t` dan keyin `r:0, a:0, t:1, c:−1` → `t` va `c` kataklari nol emas → **`false`**.
+
+    ### Boshqa usul
+    Ikkala satrni saralab, tengligini tekshirish ham to'g'ri, lekin O(n log n).
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 26 ta katak.
+  en: |
+    ### Idea: count the letters
+    Two strings are anagrams if **every letter** appears the same number of times in both. The order does not matter.
+
+    Take an array `count` of 26 cells:
+    - **increase** `count` for every letter of `s`;
+    - **decrease** it for every letter of `t`.
+
+    If every cell is `0` at the end, they are anagrams.
+
+    ### Steps
+    1. If the lengths differ, return `false` at once.
+    2. `count[c − 'a']++` for `s`, `count[c − 'a']--` for `t`.
+    3. If some cell is not `0`, return `false`; otherwise `true`.
+
+    ### Walkthrough
+    `s = "rat"`, `t = "car"`: after `s` we have `r:1, a:1, t:1`. After `t`: `r:0, a:0, t:1, c:−1` → the cells for `t` and `c` are not zero → **`false`**.
+
+    ### Another way
+    Sorting both strings and comparing them is also correct, but O(n log n).
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 26 cells.

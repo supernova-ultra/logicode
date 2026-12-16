@@ -1,0 +1,82 @@
+id: 200
+slug: count-good-numbers
+difficulty: medium
+tags: [math, number-theory, combinatorics, recursion]
+title:
+  uz: Yaxshi raqamli satrlarni sanash
+  en: Count Good Numbers
+function:
+  name: countGoodNumbers
+  params:
+    - {name: n, type: long}
+  returns: int
+statement:
+  uz: |
+    Raqamlardan iborat satr **yaxshi** deyiladi, agar:
+    - **juft** indekslardagi (0, 2, 4, ...) raqamlar juft bo'lsa: `0, 2, 4, 6, 8`;
+    - **toq** indekslardagi (1, 3, 5, ...) raqamlar tub bo'lsa: `2, 3, 5, 7`.
+
+    Masalan, `"2582"` yaxshi, `"3245"` esa yaxshi emas (0-indeksdagi 3 toq).
+
+    Uzunligi `n` bo'lgan yaxshi satrlar sonini `10^9 + 7` ga bo'lgandagi qoldiq bilan qaytaring. Satr `0` bilan boshlanishi mumkin.
+
+    ![n = 4: juft o'rinlarga 5 ta, toq o'rinlarga 4 ta raqam](img/digits.webp)
+  en: |
+    A string of digits is **good** if:
+    - digits at **even** indices (0, 2, 4, ...) are even: `0, 2, 4, 6, 8`;
+    - digits at **odd** indices (1, 3, 5, ...) are prime: `2, 3, 5, 7`.
+
+    For example, `"2582"` is good, while `"3245"` is not (the 3 at index 0 is odd).
+
+    Return the number of good strings of length `n`, modulo `10^9 + 7`. A string may start with `0`.
+
+    ![n = 4: 5 digits fit the even positions, 4 the odd ones](img/digits.webp)
+constraints:
+  - "1 <= n <= 10^15"
+examples:
+  - input: {n: 1}
+    explanation:
+      uz: "0, 2, 4, 6, 8 — 5 ta."
+      en: "0, 2, 4, 6, 8 — five of them."
+  - input: {n: 4}
+    explanation:
+      uz: "5 · 4 · 5 · 4 = 400."
+      en: "5 · 4 · 5 · 4 = 400."
+  - input: {n: 50}
+hints:
+  - uz: "Har bir o'rin mustaqil tanlanadi. Juft o'rinlar `⌈n/2⌉` ta, toq o'rinlar `⌊n/2⌋` ta. Javob `5^⌈n/2⌉ · 4^⌊n/2⌋`."
+    en: "Every position is chosen on its own. There are `⌈n/2⌉` even positions and `⌊n/2⌋` odd ones. The answer is `5^⌈n/2⌉ · 4^⌊n/2⌋`."
+  - uz: "`n` 10^15 gacha — darajani bittalab ko'paytirib bo'lmaydi. **Tez darajaga ko'tarish**: `a^e = (a^(e/2))²`, toq `e` da yana bitta `a`. Har ko'paytmadan keyin modulni oling."
+    en: "`n` is up to 10^15 — multiplying one by one is too slow. Use **fast exponentiation**: `a^e = (a^(e/2))²`, times one more `a` for odd `e`. Take the modulus after every product."
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Sanash
+    O'rinlar bir-biriga bog'liq emas: har bir juft o'ringa 5 ta, har bir toq o'ringa 4 ta raqam. Juft indekslar `0, 2, ...` — `⌈n/2⌉` ta, toq indekslar — `⌊n/2⌋` ta. Ko'paytirish qoidasi bo'yicha:
+
+    `javob = 5^⌈n/2⌉ · 4^⌊n/2⌋  (mod 10^9 + 7)`.
+
+    ### Tez darajaga ko'tarish
+    `e` ni ikkilik sanoq tizimida yozamiz. `a, a², a⁴, a⁸, ...` larni ketma-ket kvadratga ko'tarib hosil qilamiz va `e` ning 1 bitlariga mos keladiganlarini ko'paytiramiz. `e = 5·10^14` uchun ~50 qadam.
+
+    ### Toshib ketishdan ehtiyot bo'ling
+    Ikki qoldiqning ko'paytmasi `10^18` gacha — bu 64 bitga sig'adi (`long`), lekin 32 bitga sig'maydi. JavaScript da oddiy `number` faqat `2^53` gacha aniq, shuning uchun `BigInt` kerak (yoki ko'paytirishni bo'laklarga ajratish).
+
+    ### Murakkablik
+    - Vaqt: **O(log n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Counting
+    Positions do not depend on each other: 5 digits fit every even position and 4 every odd one. Even indices `0, 2, ...` number `⌈n/2⌉`, odd indices `⌊n/2⌋`. By the product rule:
+
+    `answer = 5^⌈n/2⌉ · 4^⌊n/2⌋  (mod 10^9 + 7)`.
+
+    ### Fast exponentiation
+    Write `e` in binary. Get `a, a², a⁴, a⁸, ...` by squaring again and again, and multiply together the ones that match the 1 bits of `e`. For `e = 5·10^14` that is about 50 steps.
+
+    ### Watch for overflow
+    The product of two remainders is up to `10^18` — it fits in 64 bits (`long`) but not in 32. In JavaScript a plain `number` is exact only up to `2^53`, so use `BigInt` (or split the multiplication).
+
+    ### Complexity
+    - Time: **O(log n)**.
+    - Space: **O(1)**.

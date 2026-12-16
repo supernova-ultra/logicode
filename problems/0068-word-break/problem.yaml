@@ -1,0 +1,84 @@
+id: 68
+slug: word-break
+difficulty: medium
+tags: [string, hash-table, dp]
+title:
+  uz: Satrni so'zlarga bo'lish
+  en: Word Break
+function:
+  name: wordBreak
+  params:
+    - {name: s, type: string}
+    - {name: wordDict, type: "string[]"}
+  returns: bool
+statement:
+  uz: |
+    `s` satri va so'zlar lug'ati `wordDict` berilgan. `s` ni lug'atdagi so'zlar ketma-ketligiga (orasida bo'shliqsiz) **bo'lish mumkinmi**? Lug'atdagi so'zdan istalgancha marta foydalanish mumkin.
+  en: |
+    Given a string `s` and a dictionary of words `wordDict`, can `s` be **split** into a sequence of dictionary words (written without spaces)? A dictionary word may be used any number of times.
+constraints:
+  - "1 <= s.length <= 300"
+  - "1 <= wordDict.length <= 1000"
+  - "1 <= wordDict[i].length <= 20"
+  - "s and wordDict[i] consist of lowercase English letters"
+  - "The words of wordDict are distinct"
+examples:
+  - input: {s: "leetcode", wordDict: ["leet", "code"]}
+  - input: {s: "applepenapple", wordDict: ["apple", "pen"]}
+    explanation:
+      uz: '"apple" + "pen" + "apple". "apple" ikki marta ishlatildi — bu mumkin.'
+      en: '"apple" + "pen" + "apple". "apple" is used twice — that is allowed.'
+  - input: {s: "catsandog", wordDict: ["cats", "dog", "sand", "and", "cat"]}
+hints:
+  - uz: Boshidan birinchi so'zni tanlab, qolganini rekursiv tekshirish mumkin — lekin "aaaa…ab" kabi satrda bu eksponensial. Qaysi savollar qayta-qayta so'raladi?
+    en: You could pick the first word and check the rest recursively — but on a string like "aaaa…ab" this is exponential. Which questions are asked again and again?
+  - uz: '`ok[i]` — "`s` ning birinchi `i` ta harfini bo''lish mumkinmi?". `ok[i]` ni oldingi `ok[j]` lardan qanday hisoblaysiz?'
+    en: '`ok[i]` — "can the first `i` letters of `s` be split?". How do you compute `ok[i]` from earlier `ok[j]`?'
+complexity: {time: "O(n · L)", space: "O(n + D)"}
+editorial:
+  uz: |
+    ### Nega oddiy rekursiya sekin?
+    `s = "aaaa…ab"`, lug'at `["a", "aa", "aaa", …]`. Rekursiya `s` ning har bir qoldig'ini juda ko'p xil yo'l bilan qayta tekshiradi — eksponensial vaqt. Lekin bitta qoldiq haqidagi javob har doim bir xil — uni bir marta hisoblash kifoya.
+
+    ### G'oya: prefikslar bo'yicha dinamik dasturlash
+    `ok[i]` — `s[0..i)` prefiksini so'zlarga bo'lish mumkinmi. `ok[0] = true` (bo'sh prefiks).
+
+    `ok[i] = true`, agar shunday `j` bo'lsaki, `ok[j] = true` va `s[j..i)` lug'atda bo'lsa. So'z uzunligi ko'pi bilan `L = 20`, shuning uchun faqat `i − 20 ≤ j < i` ni tekshirish yetarli.
+
+    Lug'atni **xesh-to'plamga** solamiz — "bu so'z bormi?" savoli tez bo'ladi.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "applepenapple"`, lug'at `{apple, pen}`:
+    - `ok[0] = true`;
+    - `ok[5] = true` — `ok[0]` va "apple";
+    - `ok[8] = true` — `ok[5]` va "pen";
+    - `ok[13] = true` — `ok[8]` va "apple".
+
+    Javob: `ok[13]` = **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n · L)** ta qism satrni tekshirish (har biri uzunligi bo'yicha O(L)).
+    - Xotira: **O(n + D)** — `D` lug'at hajmi.
+  en: |
+    ### Why is plain recursion slow?
+    `s = "aaaa…ab"` with the dictionary `["a", "aa", "aaa", …]`. The recursion re-checks every suffix of `s` in a huge number of ways — exponential time. But the answer for one suffix is always the same — computing it once is enough.
+
+    ### Idea: dynamic programming over prefixes
+    `ok[i]` — can the prefix `s[0..i)` be split into words. `ok[0] = true` (the empty prefix).
+
+    `ok[i] = true` if there is some `j` with `ok[j] = true` and `s[j..i)` in the dictionary. A word has at most `L = 20` letters, so checking `i − 20 ≤ j < i` is enough.
+
+    Put the dictionary into a **hash set** — "is this word there?" becomes fast.
+
+    ### Walkthrough
+    `s = "applepenapple"`, dictionary `{apple, pen}`:
+    - `ok[0] = true`;
+    - `ok[5] = true` — `ok[0]` and "apple";
+    - `ok[8] = true` — `ok[5]` and "pen";
+    - `ok[13] = true` — `ok[8]` and "apple".
+
+    The answer is `ok[13]` = **true**.
+
+    ### Complexity
+    - Time: **O(n · L)** substring checks (each O(L) in its length).
+    - Space: **O(n + D)** — `D` is the dictionary size.

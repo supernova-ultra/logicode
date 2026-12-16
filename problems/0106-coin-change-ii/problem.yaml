@@ -1,0 +1,97 @@
+id: 106
+slug: coin-change-ii
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Tangalar bilan to'lash II
+  en: Coin Change II
+function:
+  name: change
+  params:
+    - {name: amount, type: int}
+    - {name: coins, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Turli qiymatli tangalar `coins` va summa `amount` berilgan. Har bir turdagi tangadan **cheksiz** miqdorda bor.
+
+    `amount` ni necha xil usulda yig'ish mumkin? Faqat tangalar **to'plami** hisobga olinadi, tartibi emas: `1 + 2` va `2 + 1` — bitta usul. Yig'ib bo'lmasa, `0` qaytaring.
+  en: |
+    Given coins of different values `coins` and a sum `amount`, there is an **unlimited** number of coins of every kind.
+
+    In how many ways can you make up `amount`? Only the **set** of coins counts, not the order: `1 + 2` and `2 + 1` are one way. If it cannot be made, return `0`.
+constraints:
+  - "1 <= coins.length <= 300"
+  - "1 <= coins[i] <= 5000, all values in coins are distinct"
+  - "0 <= amount <= 5000"
+  - "For every s <= amount, the number of ways to make s fits in a signed 32-bit integer."
+examples:
+  - input: {amount: 5, coins: [1, 2, 5]}
+    explanation:
+      uz: "5 = 5, 5 = 2+2+1, 5 = 2+1+1+1, 5 = 1+1+1+1+1 — 4 usul."
+      en: "5 = 5, 5 = 2+2+1, 5 = 2+1+1+1, 5 = 1+1+1+1+1 — 4 ways."
+  - input: {amount: 3, coins: [2]}
+  - input: {amount: 10, coins: [10]}
+hints:
+  - uz: Tartib hisobga olinmasligi uchun tangalarni birma-bir ko'rib chiqing — tashqi tsikl tangalar bo'yicha, ichkisi summalar bo'yicha.
+    en: To ignore the order, handle the coins one at a time — the outer loop over the coins, the inner one over the sums.
+  - uz: "`ways[s] += ways[s − c]`, `s` kichikdan kattaga — shunda bir xil tanga bir necha marta ishlatilishi mumkin. `ways[0] = 1`."
+    en: "`ways[s] += ways[s − c]`, with `s` from small to large — this lets the same coin be used many times. `ways[0] = 1`."
+complexity: {time: "O(n · amount)", space: "O(amount)"}
+editorial:
+  uz: |
+    ### Tartibni qanday chetlab o'tamiz
+    Agar har bir summa uchun "oxirgi tanga qaysi?" deb so'rasak, `1 + 2` va `2 + 1` alohida sanaladi. To'plamlarni sanash uchun tangalarni **birma-bir qo'shamiz**: avval faqat birinchi tanga bilan, keyin ikkinchisini qo'shib va hokazo. Shunda har bir to'plam tangalar tartibida faqat bir marta quriladi.
+
+    ### DP
+    `ways[s]` — hozirgacha ko'rilgan tangalar bilan `s` ni yig'ish usullari. `ways[0] = 1` (hech narsa olmaslik).
+
+    Yangi tanga `c` uchun `s = c .. amount` (kichikdan kattaga):
+
+    `ways[s] += ways[s − c]`
+
+    `s` **o'sish** tartibida yurilgani uchun `ways[s − c]` allaqachon `c` ni o'z ichiga olgan — tanga cheksiz ko'p ishlatiladi. (0/1 rukzakda esa kattadan kichikka yurilardi.)
+
+    ### Misolda ko'rib chiqamiz
+    `amount = 5`, `coins = [1, 2, 5]`:
+
+    | tanga | ways[0..5] |
+    |---|---|
+    | — | 1 0 0 0 0 0 |
+    | 1 | 1 1 1 1 1 1 |
+    | 2 | 1 1 2 2 3 3 |
+    | 5 | 1 1 2 2 3 **4** |
+
+    Javob **4**.
+
+    ### Murakkablik
+    - Vaqt: **O(n · amount)**.
+    - Xotira: **O(amount)**.
+  en: |
+    ### How to avoid the order
+    If for every sum we ask "which coin was last?", then `1 + 2` and `2 + 1` are counted separately. To count sets, **add the coins one at a time**: first only the first coin, then add the second, and so on. Every set is then built only once, in the order of the coins.
+
+    ### DP
+    `ways[s]` — the ways to make `s` with the coins seen so far. `ways[0] = 1` (take nothing).
+
+    For a new coin `c`, for `s = c .. amount` (from small to large):
+
+    `ways[s] += ways[s − c]`
+
+    Because `s` goes **upward**, `ways[s − c]` already includes `c` — the coin can be used any number of times. (In 0/1 knapsack the walk goes from large to small.)
+
+    ### Walkthrough
+    `amount = 5`, `coins = [1, 2, 5]`:
+
+    | coin | ways[0..5] |
+    |---|---|
+    | — | 1 0 0 0 0 0 |
+    | 1 | 1 1 1 1 1 1 |
+    | 2 | 1 1 2 2 3 3 |
+    | 5 | 1 1 2 2 3 **4** |
+
+    The answer is **4**.
+
+    ### Complexity
+    - Time: **O(n · amount)**.
+    - Space: **O(amount)**.

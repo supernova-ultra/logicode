@@ -1,0 +1,427 @@
+id: kt-input
+title: Foydalanuvchidan ma'lumot olish — readln
+minutes: 20
+goals:
+  - "`readln()` bilan klaviaturadan matn o'qishni o'rganasiz"
+  - O'qilgan matnni songa aylantirib, hisob-kitob qilasiz
+  - Bir qatordagi bir nechta sonni o'qishni o'rganasiz
+
+blocks:
+  - md: |
+      Hozirgacha dasturlarimiz har safar **bir xil** natija berardi. Qiziqroq dasturlar foydalanuvchi bilan **muloqot qiladi**: ma'lumot so'raydi, unga qarab javob beradi. Kalkulyator, o'yin, bankomat — hammasi shunday ishlaydi.
+
+  - callout: life
+    title: Bankomat
+    text: |
+      Bankomat sizdan PIN-kod so'raydi va **kutadi**. Siz raqamlarni terib "OK" ni bosmaguningizcha, u keyingi qadamga o'tmaydi. Siz kiritgan raqamlarni olib, keyingi ishni bajaradi.
+
+      `readln()` ham shunday ishlaydi: dastur shu joyda **to'xtab**, foydalanuvchi bitta qator yozib Enter bosishini kutadi. Keyin o'sha qatorni matn sifatida qaytaradi.
+
+  - code: |
+      fun main() {
+          println("Ismingiz nima?")
+          val ism = readln()
+          println("Salom, " + ism + "!")
+      }
+    stdin: "Malika"
+
+  - md: |
+      Yuqoridagi "Kirish" maydoniga qarang: dasturga `Malika` kiritildi. `readln()` uni o'qib, `ism` o'zgaruvchisiga joyladi.
+
+      > **readln** — *read line*, "qatorni o'qi". U doim **`String`** qaytaradi — hatto foydalanuvchi raqam yozgan bo'lsa ham.
+
+  - callout: tip
+    title: Kirish ma'lumotlari ilovada qanday beriladi?
+    text: |
+      Haqiqiy dasturda foydalanuvchi klaviaturada yozadi. Bizning ilovada esa kirish ma'lumotlari **oldindan** beriladi: kod ostidagi "Kirish" maydoniga yoziladi. Topshiriqlarda tekshiruvchi ham dasturingizga turli kirishlar berib ko'radi.
+
+  - md: |
+      ### Sonlarni o'qish
+
+      `readln()` matn qaytaradi. Son bilan hisoblash uchun uni `toInt()` bilan aylantiramiz. Avvalgi darsdan eslang: `"5" + 1` — `"51"`, `"5".toInt() + 1` esa — `6`.
+
+  - scenarios:
+      code: |
+        fun main() {
+            val a = readln().toInt()
+            val b = readln().toInt()
+            println(a + b)
+        }
+      cases:
+        - label: "3 va 4"
+          stdin: "3\n4"
+          note: "Birinchi `readln()` birinchi qatorni (3), ikkinchisi ikkinchi qatorni (4) o'qiydi."
+        - label: "100 va -1"
+          stdin: "100\n-1"
+          note: Manfiy sonlar ham to'g'ri o'qiladi.
+        - label: "0 va 0"
+          stdin: "0\n0"
+          note: Bir xil kod — har xil kirish, har xil natija. Dasturning kuchi shunda!
+
+  - md: |
+      `readln().toInt()` — ikki amalni bir qatorda bajaramiz: avval qatorni o'qiymiz, keyin uni darhol songa aylantiramiz. Bu juda ko'p ishlatiladi, shuning uchun uni yodda tuting.
+
+  - trace:
+      code: |
+        fun main() {
+            val narx = readln().toInt()
+            val soni = readln().toInt()
+            val jami = narx * soni
+            println(jami)
+        }
+      stdin: "4500\n3"
+      steps:
+        - line: 2
+          vars: {narx: "4500"}
+          note: "Birinchi qator `\"4500\"` o'qildi va songa aylantirildi."
+        - line: 3
+          vars: {narx: "4500", soni: "3"}
+          note: "Ikkinchi qator — `\"3\"` → 3."
+        - line: 4
+          vars: {narx: "4500", soni: "3", jami: "13500"}
+          note: "`*` — ko'paytirish: 4500 × 3 = 13500."
+        - line: 5
+          vars: {narx: "4500", soni: "3", jami: "13500"}
+          out: "13500\n"
+
+  - check:
+      output: "Kirish `7` bo'lsa, ekranga nima chiqadi?"
+      code: |
+        fun main() {
+            val s = readln()
+            println(s + s)
+        }
+      stdin: "7"
+      options: ["14", "77", "7", "s + s"]
+      why: "`readln()` — `String`. Ikki matnni `+` qilish ularni yopishtiradi: `\"7\" + \"7\" = \"77\"`. 14 olish uchun `toInt()` kerak edi."
+
+  - md: |
+      ### Bir qatorda bir nechta son
+
+      Ko'pincha sonlar bitta qatorda, bo'sh joy bilan ajratib beriladi: `3 4`. Bunday qatorni bo'laklarga ajratish uchun `split(" ")` ishlatiladi. U matnni bo'sh joylardan "kesib", bo'laklar ro'yxatini qaytaradi. `[0]` — birinchi bo'lak, `[1]` — ikkinchi (hisob **noldan** boshlanadi).
+
+  - code: |
+      fun main() {
+          val qism = readln().split(" ")
+          val a = qism[0].toInt()
+          val b = qism[1].toInt()
+          println(a * b)
+      }
+    stdin: "6 7"
+
+  - callout: deep
+    title: Qisqaroq usul
+    text: |
+      Tajribali Kotlin dasturchilari buni bir qatorda yozadi:
+
+      ```kotlin
+      val (a, b) = readln().split(" ").map { it.toInt() }
+      ```
+
+      `map` va `{ it... }` nimaligini keyingi bo'limlarda batafsil o'rganamiz. Hozircha uni "shablon" sifatida ishlatsangiz bo'ladi: u barcha bo'laklarni songa aylantiradi va `a`, `b` ga joylaydi.
+
+  - callout: mistake
+    text: |
+      `readln()` faqat **bitta qatorni** o'qiydi. Kirish `5 8` (bitta qatorda) bo'lsa, `readln().toInt()` butun `"5 8"` matnini songa aylantirmoqchi bo'ladi va xato bilan to'xtaydi. Ikki son bitta qatorda bo'lsa — `split` kerak. Har biri alohida qatorda bo'lsa — ikki marta `readln()`.
+
+  - md: |
+      ### Xulosa
+
+      - `readln()` — bitta qatorni o'qiydi va `String` qaytaradi.
+      - Son kerak bo'lsa: `readln().toInt()` (yoki `toLong()`, `toDouble()`).
+      - Har bir `readln()` keyingi qatorni o'qiydi.
+      - Bir qatordagi sonlar: `readln().split(" ")`, keyin `[0]`, `[1]`... bo'laklarini aylantirish.
+
+quiz:
+  - choice: "`readln()` qanday turdagi qiymat qaytaradi?"
+    options: ["`Int`", "`String`", "`Double`", "Kiritilgan qiymatga qarab o'zgaradi"]
+    answer: 1
+    why: "`readln()` doim `String` qaytaradi. Son kerak bo'lsa, uni `toInt()` kabi funksiyalar bilan aylantirish kerak."
+
+  - output: "Kirish ikki qatordan iborat: `10` va `3`. Natija qanday?"
+    code: |
+      fun main() {
+          val a = readln().toInt()
+          val b = readln().toInt()
+          println(a - b)
+      }
+    stdin: "10\n3"
+    options: ["13", "7", "103", "-7"]
+    why: "`a` = 10, `b` = 3, `a - b` = 7."
+
+  - output: "Kirish: `Olim`. Natija qanday?"
+    code: |
+      fun main() {
+          val ism = readln()
+          println("Xush kelibsiz, " + ism)
+      }
+    stdin: "Olim"
+    options: ["Xush kelibsiz, Olim", "Xush kelibsiz, ism", "Olim", "Xush kelibsiz,"]
+    why: "`ism` o'zgaruvchisida kiritilgan matn — `Olim`. U salomlashuv matniga yopishtiriladi."
+
+  - output: "Kirish: `2 9` (bitta qatorda). Natija qanday?"
+    code: |
+      fun main() {
+          val p = readln().split(" ")
+          println(p[1])
+      }
+    stdin: "2 9"
+    options: ["2", "9", "2 9", "11"]
+    why: "`split(\" \")` ikki bo'lak beradi: `[\"2\", \"9\"]`. Hisob noldan boshlanadi, shuning uchun `p[1]` — ikkinchi bo'lak, `9`."
+
+  - fill: Kiritilgan qatorni butun songa aylantiring.
+    code: |
+      fun main() {
+          val n = readln().___()
+          println(n * 2)
+      }
+    answer: [toInt, toLong]
+    stdin: "5"
+    check: false
+    why: "`readln().toInt()` — qatorni o'qib, uni songa aylantiradi."
+
+  - choice: "Kirish `4 5` bitta qatorda. `val a = readln().toInt()` qatori nima qiladi?"
+    options:
+      - "`a` ga 4 joylanadi"
+      - "`a` ga 45 joylanadi"
+      - "Dastur xato bilan to'xtaydi: `\"4 5\"` son emas"
+      - "`a` ga 9 joylanadi"
+    answer: 2
+    why: "`readln()` butun qatorni — `\"4 5\"` ni — o'qiydi. Bo'sh joyli matn son emas, shuning uchun `toInt()` `NumberFormatException` bilan to'xtaydi. Bunday kirish uchun `split` kerak."
+
+  - order: Ikki sonni (har biri alohida qatorda) o'qib, ko'paytmasini chiqaradigan dastur tuzing.
+    lines:
+      - "fun main() {"
+      - "    val x = readln().toInt()"
+      - "    val y = readln().toInt()"
+      - "    println(x * y)"
+      - "}"
+    stdin: "6\n7"
+    why: Avval ikkala son o'qiladi, keyin natija hisoblanib chiqariladi. O'zgaruvchini yaratishdan oldin ishlatib bo'lmaydi.
+
+tasks:
+  - id: greet
+    title: Salomlashish
+    level: 1
+    text: |
+      Foydalanuvchi ismini kiritadi. Dastur `Salom, <ism>!` deb javob qaytarsin.
+
+      **Kirish:** bitta qatorda ism.
+
+      **Chiqish:** `Salom, ` so'zi, ism va undov belgisi.
+    solution: |
+      fun main() {
+          val ism = readln()
+          println("Salom, " + ism + "!")
+      }
+    tests:
+      - in: "Ali"
+      - in: "Gulnora"
+      - in: "Sardorbek"
+    hints:
+      - "`val ism = readln()`"
+      - "`println(\"Salom, \" + ism + \"!\")`"
+    wrong:
+      - |
+        fun main() {
+            println("Salom, Ali!")
+        }
+
+  - id: sum
+    title: Ikki son yig'indisi
+    level: 1
+    text: |
+      Ikki butun son berilgan, har biri alohida qatorda. Ularning yig'indisini chiqaring.
+
+      **Kirish:** ikki qator, har birida bitta butun son (−1000 dan 1000 gacha).
+
+      **Chiqish:** bitta son — yig'indi.
+    solution: |
+      fun main() {
+          val a = readln().toInt()
+          val b = readln().toInt()
+          println(a + b)
+      }
+    tests:
+      - in: "3\n4"
+      - in: "-10\n25"
+      - in: "0\n0"
+      - in: "999\n1000"
+      - in: "-500\n-500"
+    hints:
+      - "Har bir sonni `readln().toInt()` bilan o'qing."
+    wrong:
+      - |
+        fun main() {
+            val a = readln()
+            val b = readln()
+            println(a + b)
+        }
+
+  - id: rectangle
+    title: To'rtburchak
+    level: 1
+    text: |
+      To'g'ri to'rtburchakning eni va bo'yi bitta qatorda, bo'sh joy bilan ajratib berilgan. Uning **yuzini** va **perimetrini** chiqaring (har birini alohida qatorda).
+
+      **Kirish:** bitta qatorda ikki butun son `a` va `b` (1 ≤ a, b ≤ 10000).
+
+      **Chiqish:** birinchi qatorda yuz (`a·b`), ikkinchisida perimetr (`2·(a+b)`).
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          println(a * b)
+          println(2 * (a + b))
+      }
+    tests:
+      - in: "3 4"
+      - in: "1 1"
+      - in: "10 25"
+      - in: "10000 10000"
+      - in: "7 2"
+    hints:
+      - "`val p = readln().split(\" \")`, keyin `p[0].toInt()` va `p[1].toInt()`."
+      - "Perimetr: `2 * (a + b)` — qavslar muhim!"
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println(a * b)
+            println(2 * a + b)
+        }
+
+  - id: shop
+    title: Do'konda
+    level: 2
+    text: |
+      Mahsulot narxi, soni va to'langan pul berilgan (har biri alohida qatorda). Qaytim qancha bo'lishini chiqaring.
+
+      **Kirish:** uch qator: narx, soni va to'langan pul (butun sonlar, to'lov har doim yetarli).
+
+      **Chiqish:** qaytim.
+    solution: |
+      fun main() {
+          val narx = readln().toInt()
+          val soni = readln().toInt()
+          val pul = readln().toInt()
+          println(pul - narx * soni)
+      }
+    tests:
+      - in: "3000\n2\n10000"
+      - in: "1500\n4\n6000"
+      - in: "12000\n1\n50000"
+      - in: "7\n7\n100"
+    hints:
+      - "Avval jami narxni hisoblang: `narx * soni`."
+      - "Qaytim — `pul - narx * soni`. Ko'paytirish ayirishdan oldin bajariladi."
+    wrong:
+      - |
+        fun main() {
+            val narx = readln().toInt()
+            val soni = readln().toInt()
+            val pul = readln().toInt()
+            println(pul - narx)
+        }
+
+  - id: big
+    title: Katta sonlar
+    level: 2
+    text: |
+      Ikki butun son bitta qatorda berilgan. Ularning ko'paytmasini chiqaring.
+
+      **Kirish:** ikki son `a` va `b` (1 ≤ a, b ≤ 1 000 000 000).
+
+      **Chiqish:** `a · b`.
+
+      Ehtiyot bo'ling: natija `Int` ga sig'maydigan darajada katta bo'lishi mumkin.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toLong()
+          val b = p[1].toLong()
+          println(a * b)
+      }
+    tests:
+      - in: "6 7"
+      - in: "100000 100000"
+      - in: "1000000000 1000000000"
+      - in: "123456789 987654321"
+    hints:
+      - "Eng katta natija 10¹⁸ ga teng. `Int` esa ≈ 2·10⁹ gacha."
+      - "`toInt()` o'rniga `toLong()` ishlating."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println(a * b)
+        }
+
+  - id: echo3
+    title: Teskari tartibda
+    level: 2
+    text: |
+      Uch qatorli matn berilgan. Ularni **teskari tartibda** chiqaring: avval uchinchisini, keyin ikkinchisini, oxirida birinchisini.
+    solution: |
+      fun main() {
+          val a = readln()
+          val b = readln()
+          val c = readln()
+          println(c)
+          println(b)
+          println(a)
+      }
+    tests:
+      - in: "bir\nikki\nuch"
+      - in: "Kotlin\nJava\nPython"
+      - in: "1\n2\n3"
+    hints:
+      - Avval uchala qatorni uch xil o'zgaruvchiga o'qib oling, keyin chiqaring.
+    wrong:
+      - |
+        fun main() {
+            val a = readln()
+            val b = readln()
+            val c = readln()
+            println(a)
+            println(b)
+            println(c)
+        }
+
+  - id: age
+    title: Kelajakdagi yosh
+    level: 3
+    bonus: true
+    text: |
+      Foydalanuvchining ismi (birinchi qatorda) va yoshi (ikkinchi qatorda) berilgan. Dastur quyidagi ko'rinishda javob bersin:
+
+      ```
+      <ism>, 10 yildan keyin siz <yosh+10> yoshda bo'lasiz.
+      ```
+
+      **Misol:** kirish `Ali` va `15` bo'lsa, chiqish: `Ali, 10 yildan keyin siz 25 yoshda bo'lasiz.`
+    solution: |
+      fun main() {
+          val ism = readln()
+          val yosh = readln().toInt()
+          println(ism + ", 10 yildan keyin siz " + (yosh + 10) + " yoshda bo'lasiz.")
+      }
+    tests:
+      - in: "Ali\n15"
+      - in: "Zarina\n30"
+      - in: "Bobur\n0"
+    hints:
+      - "Matnni bo'laklardan yig'ing: `ism + \", 10 yildan keyin siz \" + ...`."
+      - "`(yosh + 10)` ni qavsga oling. Aks holda matnga avval `yosh`, keyin `10` yopishib qoladi: `\"1510\"`."
+    wrong:
+      - |
+        fun main() {
+            val ism = readln()
+            val yosh = readln()
+            println(ism + ", 10 yildan keyin siz " + yosh + 10 + " yoshda bo'lasiz.")
+        }

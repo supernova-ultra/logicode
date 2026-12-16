@@ -1,0 +1,89 @@
+id: 159
+slug: meeting-rooms-ii
+difficulty: medium
+tags: [array, interval, sorting, heap, prefix-sum]
+title:
+  uz: Majlis xonalari II
+  en: Meeting Rooms II
+function:
+  name: minMeetingRooms
+  params:
+    - {name: intervals, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Majlis xonalari: ba'zilari band, ba'zilari bo'sh](img/rooms.webp)
+
+    Majlislar vaqtlari `intervals[i] = [start, end]` berilgan — majlis `start` da boshlanib, `end` da tugaydi. Barcha majlislarni o'tkazish uchun eng kam nechta xona kerak?
+
+    Bitta xonada bir vaqtda faqat bitta majlis bo'ladi. Majlis `t` da tugasa, shu xonada boshqa majlis `t` da boshlanishi mumkin.
+
+    ![0–30 majlisi davomida 5–10 va 15–20 majlislari uchun ikkinchi xona kerak](img/timeline.webp)
+  en: |
+    ![Meeting rooms: some busy, some free](img/rooms.webp)
+
+    Given meeting times `intervals[i] = [start, end]` — a meeting starts at `start` and ends at `end` — what is the least number of rooms needed to hold all meetings?
+
+    A room holds one meeting at a time. If a meeting ends at `t`, another one may start in the same room at `t`.
+
+    ![During the 0–30 meeting the 5–10 and 15–20 meetings need a second room](img/timeline.webp)
+constraints:
+  - "1 <= intervals.length <= 10^5"
+  - "0 <= start < end <= 10^9"
+examples:
+  - input: {intervals: [[0, 30], [5, 10], [15, 20]]}
+    explanation:
+      uz: "[0, 30] bir xonani to'liq band qiladi, [5, 10] va [15, 20] ikkinchi xonaga sig'adi."
+      en: "[0, 30] fills one room, [5, 10] and [15, 20] fit in a second one."
+  - input: {intervals: [[7, 10], [2, 4]]}
+  - input: {intervals: [[1, 5], [5, 10]]}
+    explanation:
+      uz: "Birinchisi 5 da tugaydi, ikkinchisi 5 da boshlanadi — bitta xona yetarli."
+      en: "The first ends at 5, the second starts at 5 — one room is enough."
+hints:
+  - uz: Javob — bir vaqtning o'zida ketayotgan majlislarning eng ko'p soni.
+    en: The answer is the largest number of meetings going on at the same moment.
+  - uz: Boshlanish va tugash vaqtlarini alohida saralang va ikki ko'rsatkich bilan yuring. Teng vaqtda avval tugashni hisoblang.
+    en: Sort the start and end times separately and walk them with two pointers. At equal times count the end first.
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Bir vaqtdagi majlislar
+    Kerakli xonalar soni — biror vaqtda bir vaqtning o'zida ketayotgan majlislarning eng ko'p soni. Undan kam bo'lsa — o'sha paytda kimgadir xona yetmaydi; shuncha xona esa doim yetarli (bo'shagan xonani keyingi majlisga beramiz).
+
+    ### Hodisalar bo'yicha yurish
+    Barcha `start` larni va barcha `end` larni alohida saralaymiz. Ikki ko'rsatkich bilan vaqt bo'yicha yuramiz:
+    - `starts[i] < ends[j]` — yangi majlis boshlanadi, band xonalar `+1`, `i++`,
+    - aks holda — bir majlis tugaydi, `−1`, `j++`.
+
+    Band xonalarning eng ko'p qiymati — javob.
+
+    ### Teng vaqt
+    `start == end` bo'lsa, avval **tugash**ni hisoblaymiz (`<` sharti shuni beradi). Aks holda `[1, 5]` va `[5, 10]` uchun 2 xona chiqadi — bu xato.
+
+    ### Boshqa usul: uyum
+    Majlislarni boshlanish bo'yicha saralab, band xonalarning tugash vaqtlarini minimal uyumda saqlaymiz. Yangi majlis eng erta bo'shaydigan xona tugaganidan keyin boshlansa — o'sha xonani olamiz, aks holda yangi xona. Javob — uyumning eng katta hajmi.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — saralash.
+    - Xotira: **O(n)**.
+  en: |
+    ### Meetings at the same time
+    The number of rooms needed is the largest number of meetings going on at one moment. With fewer rooms someone has no room at that moment; with that many there is always enough (a freed room goes to the next meeting).
+
+    ### Walking over events
+    Sort all `start`s and all `end`s separately. Walk through time with two pointers:
+    - `starts[i] < ends[j]` — a meeting begins, busy rooms `+1`, `i++`,
+    - otherwise — a meeting ends, `−1`, `j++`.
+
+    The largest number of busy rooms is the answer.
+
+    ### Equal times
+    When `start == end`, count the **end** first (the `<` test does that). Otherwise `[1, 5]` and `[5, 10]` would need 2 rooms — wrong.
+
+    ### Another way: a heap
+    Sort meetings by start and keep the end times of busy rooms in a min-heap. If the new meeting starts after the earliest room frees up, take that room; otherwise open a new one. The answer is the largest heap size.
+
+    ### Complexity
+    - Time: **O(n log n)** — sorting.
+    - Space: **O(n)**.

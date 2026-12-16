@@ -1,0 +1,102 @@
+id: 14
+slug: binary-search
+difficulty: easy
+tags: [array, binary-search]
+title:
+  uz: Ikkilik qidiruv
+  en: Binary Search
+function:
+  name: search
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: target, type: int}
+  returns: int
+statement:
+  uz: |
+    O'sish tartibida saralangan, takrorlanmaydigan butun sonlar massivi `nums` va son `target` berilgan. Agar `target` massivda bo'lsa, uning indeksini, aks holda `-1` qaytaring.
+
+    Algoritm **O(log n)** vaqtda ishlashi kerak.
+
+    ![Har qadamda qidiruv oralig'i ikki marta qisqaradi; 9 topildi](img/bsearch.webp)
+  en: |
+    Given an array of distinct integers `nums` sorted in ascending order and a number `target`, return the index of `target` if it is in the array, otherwise `-1`.
+
+    The algorithm must run in **O(log n)** time.
+
+    ![Each step halves the search range; 9 is found](img/bsearch.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i], target <= 10^9"
+  - "All values in nums are distinct and sorted ascending"
+examples:
+  - input: {nums: [-1, 0, 3, 5, 9, 12], target: 9}
+  - input: {nums: [-1, 0, 3, 5, 9, 12], target: 2}
+hints:
+  - uz: Lug'atdan so'z qidirganingizda birinchi sahifadan boshlaysizmi?
+    en: When you look up a word in a dictionary, do you start from the first page?
+  - uz: O'rtadagi elementni `target` bilan solishtiring — qidiruv sohasining yarmini tashlab yuborish mumkin.
+    en: Compare the middle element with `target` — half of the search range can be discarded.
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    "1 dan 100 gacha o'ylangan sonni top" o'yinini eslang. Eng yaxshi strategiya — har safar **o'rtadagi** sonni aytish: "katta" yoki "kichik" degan javob qolgan variantlarning yarmini yo'qotadi. 100 ta sondan 7 ta savolda topasiz.
+
+    Massiv saralangani uchun ham xuddi shunday qilamiz: o'rtadagi `nums[mid]` ni `target` bilan solishtiramiz va qidiruvni bitta yarmida davom ettiramiz.
+
+    ### Qadamlar
+    1. `lo = 0`, `hi = n - 1` — qidiruv sohasi `[lo, hi]`.
+    2. `lo <= hi` ekan:
+       - `mid = lo + (hi - lo) / 2`;
+       - `nums[mid] == target` → `mid` ni qaytaring;
+       - `nums[mid] < target` → javob o'ngda: `lo = mid + 1`;
+       - aks holda → javob chapda: `hi = mid - 1`.
+    3. Soha bo'sh qoldi — `-1` qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [-1, 0, 3, 5, 9, 12]`, `target = 9`
+
+    | lo | hi | mid | nums[mid] | qaror |
+    |---|---|---|---|---|
+    | 0 | 5 | 2 | 3 | 3 < 9 → o'ngga |
+    | 3 | 5 | 4 | 9 | **topildi**, javob 4 |
+
+    ### Nozik joylar
+    - **`mid = lo + (hi - lo) / 2`** — `(lo + hi) / 2` katta indekslarda `int` to'lib ketishiga olib kelishi mumkin.
+    - **`lo <= hi`** (`<` emas) — soha bitta elementdan iborat bo'lganda ham uni tekshirish kerak.
+    - **`mid + 1` / `mid - 1`** — `mid` allaqachon tekshirilgan. `lo = mid` deb yozilsa, sikl abadiy aylanib qolishi mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(log n)** — har qadamda soha ikki baravar qisqaradi; 10⁵ element uchun ~17 qadam.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    Remember the "guess my number from 1 to 100" game. The best strategy is to always say the **middle** number: the answer "higher" or "lower" rules out half of the remaining options. You need at most 7 guesses for 100 numbers.
+
+    Since the array is sorted, we do the same: compare the middle element `nums[mid]` with `target` and continue in one half.
+
+    ### Steps
+    1. `lo = 0`, `hi = n - 1` — the search range is `[lo, hi]`.
+    2. While `lo <= hi`:
+       - `mid = lo + (hi - lo) / 2`;
+       - `nums[mid] == target` → return `mid`;
+       - `nums[mid] < target` → the answer is on the right: `lo = mid + 1`;
+       - otherwise → on the left: `hi = mid - 1`.
+    3. The range is empty — return `-1`.
+
+    ### Walkthrough
+    `nums = [-1, 0, 3, 5, 9, 12]`, `target = 9`
+
+    | lo | hi | mid | nums[mid] | decision |
+    |---|---|---|---|---|
+    | 0 | 5 | 2 | 3 | 3 < 9 → go right |
+    | 3 | 5 | 4 | 9 | **found**, answer 4 |
+
+    ### Subtle points
+    - **`mid = lo + (hi - lo) / 2`** — `(lo + hi) / 2` can overflow `int` for large indices.
+    - **`lo <= hi`** (not `<`) — a range with a single element must still be checked.
+    - **`mid + 1` / `mid - 1`** — `mid` is already checked. Writing `lo = mid` can loop forever.
+
+    ### Complexity
+    - Time: **O(log n)** — the range halves every step; about 17 steps for 10⁵ elements.
+    - Space: **O(1)**.

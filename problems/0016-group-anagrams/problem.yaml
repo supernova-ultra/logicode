@@ -1,0 +1,104 @@
+id: 16
+slug: group-anagrams
+difficulty: medium
+tags: [array, string, hash-table, sorting]
+title:
+  uz: Anagrammalarni guruhlash
+  en: Group Anagrams
+function:
+  name: groupAnagrams
+  params:
+    - {name: strs, type: "string[]"}
+  returns: "list<list<string>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    Satrlar massivi `strs` berilgan. **Anagrammalarni** bitta guruhga yig'ing va guruhlar ro'yxatini qaytaring.
+
+    **Anagramma** — bir xil harflardan (har biri bir xil miqdorda), faqat boshqa tartibda tuzilgan so'z. Masalan, `"eat"`, `"tea"` va `"ate"` — anagrammalar.
+
+    Guruhlar va guruh ichidagi satrlar **istalgan tartibda** bo'lishi mumkin.
+  en: |
+    Given an array of strings `strs`, group the **anagrams** together and return the list of groups.
+
+    An **anagram** is a word made of the same letters (each used the same number of times) in a different order. For example, `"eat"`, `"tea"` and `"ate"` are anagrams.
+
+    The groups and the strings inside each group may be in **any order**.
+constraints:
+  - "1 <= strs.length <= 10^4"
+  - "0 <= strs[i].length <= 100"
+  - "strs[i] consists of lowercase English letters"
+examples:
+  - input: {strs: ["eat", "tea", "tan", "ate", "nat", "bat"]}
+    explanation:
+      uz: '"bat" ga anagramma yo''q. "nat" va "tan" — bitta guruh, "ate", "eat", "tea" — boshqa guruh.'
+      en: '"bat" has no anagram. "nat" and "tan" form one group, "ate", "eat", "tea" another.'
+  - input: {strs: [""]}
+  - input: {strs: ["a"]}
+hints:
+  - uz: Ikki so'z qachon anagramma bo'ladi? Ularni bir xil ko'rinishga keltiradigan "kalit" o'ylab toping.
+    en: When are two words anagrams? Think of a "key" that turns all of them into the same thing.
+  - uz: So'zning harflarini saralasangiz nima bo'ladi? `"tea"` → `"aet"`, `"ate"` → `"aet"`.
+    en: What happens if you sort a word's letters? `"tea"` → `"aet"`, `"ate"` → `"aet"`.
+  - uz: Kalit → so'zlar ro'yxati ko'rinishidagi xesh-jadval (lug'at) ishlating.
+    en: Use a hash map from key → list of words.
+complexity: {time: "O(n · k log k), k — so'z uzunligi / word length", space: "O(n · k)"}
+editorial:
+  uz: |
+    ### G'oya: har bir guruhga bitta "kalit"
+    Ikki so'z anagramma bo'lishi uchun ular **bir xil harflardan** iborat bo'lishi kerak. Agar so'zning harflarini alifbo tartibida saralasak, barcha anagrammalar **bir xil satrga** aylanadi:
+
+    | so'z | saralangan |
+    |---|---|
+    | eat | aet |
+    | tea | aet |
+    | ate | aet |
+    | tan | ant |
+    | nat | ant |
+    | bat | abt |
+
+    Bu saralangan satr — guruhning **kaliti**. Endi xesh-jadval (lug'at) tuzamiz: kalit → shu kalitga ega so'zlar ro'yxati.
+
+    ### Qadamlar
+    1. Bo'sh lug'at `groups` yarating.
+    2. Har bir `s` so'z uchun: `key = harflari saralangan s`; `s` ni `groups[key]` ro'yxatiga qo'shing.
+    3. Lug'atdagi barcha ro'yxatlarni qaytaring.
+
+    ### Saralashsiz kalit
+    Harflar faqat kichik lotin harflari bo'lgani uchun kalit sifatida **26 ta hisoblagich** ham ishlatish mumkin: `"eat"` → `a:1, e:1, t:1`. Bu kalitni O(k) da quradi (saralash O(k log k)). `k ≤ 100` bo'lganda farq kichik, ammo g'oya foydali.
+
+    ### Ko'p uchraydigan xato
+    Har bir juftlikni "anagrammami?" deb tekshirish — **O(n²·k)**. 10⁴ ta so'zda bu 10⁸ dan ortiq amal. Kalit g'oyasi har bir so'zga faqat bir marta qaraydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n · k log k)** — har bir so'z saralanadi.
+    - Xotira: **O(n · k)** — barcha so'zlar lug'atda saqlanadi.
+  en: |
+    ### Idea: one "key" per group
+    Two words are anagrams if they consist of **the same letters**. If we sort a word's letters alphabetically, all anagrams turn into **the same string**:
+
+    | word | sorted |
+    |---|---|
+    | eat | aet |
+    | tea | aet |
+    | ate | aet |
+    | tan | ant |
+    | nat | ant |
+    | bat | abt |
+
+    That sorted string is the group's **key**. Now build a hash map: key → list of words with that key.
+
+    ### Steps
+    1. Create an empty map `groups`.
+    2. For every word `s`: `key = s with its letters sorted`; append `s` to `groups[key]`.
+    3. Return all lists stored in the map.
+
+    ### A key without sorting
+    Since only lowercase English letters appear, you can also use **26 counters** as the key: `"eat"` → `a:1, e:1, t:1`. Such a key is built in O(k) instead of O(k log k). With `k ≤ 100` the difference is small, but the idea is useful.
+
+    ### A common mistake
+    Checking every pair "are these anagrams?" is **O(n²·k)** — more than 10⁸ operations for 10⁴ words. The key idea looks at each word only once.
+
+    ### Complexity
+    - Time: **O(n · k log k)** — every word is sorted.
+    - Space: **O(n · k)** — every word is stored in the map.

@@ -1,0 +1,83 @@
+id: 161
+slug: number-of-connected-components-in-an-undirected-graph
+difficulty: medium
+tags: [graph, union-find, dfs, bfs]
+title:
+  uz: Yo'nalishsiz grafdagi bog'langan bo'laklar soni
+  en: Number of Connected Components in an Undirected Graph
+function:
+  name: countComponents
+  params:
+    - {name: n, type: int}
+    - {name: edges, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `0` dan `n − 1` gacha raqamlangan `n` ta uchli yo'nalishsiz graf berilgan, `edges[i] = [a, b]` — `a` va `b` orasidagi qirra.
+
+    Grafdagi **bog'langan bo'laklar** sonini qaytaring. Bog'langan bo'lak — bir-biriga qirralar orqali yetib boriladigan uchlarning eng katta to'plami. Hech qanday qirrasi bo'lmagan uch — alohida bo'lak.
+
+    ![Ikki bo'lak: 0, 1, 2 va 3, 4](img/components.webp)
+  en: |
+    You are given an undirected graph with `n` nodes numbered from `0` to `n − 1`, where `edges[i] = [a, b]` is an edge between `a` and `b`.
+
+    Return the number of **connected components**. A connected component is a largest set of nodes that can reach each other through edges. A node with no edges is a component of its own.
+
+    ![Two components: 0, 1, 2 and 3, 4](img/components.webp)
+constraints:
+  - "1 <= n <= 10^5"
+  - "0 <= edges.length <= 2 · 10^5"
+  - "0 <= a, b < n, a != b"
+  - "There are no repeated edges."
+examples:
+  - input: {n: 5, edges: [[0, 1], [1, 2], [3, 4]]}
+    explanation:
+      uz: "{0, 1, 2} va {3, 4}."
+      en: "{0, 1, 2} and {3, 4}."
+  - input: {n: 5, edges: [[0, 1], [1, 2], [2, 3], [3, 4]]}
+  - input: {n: 3, edges: []}
+hints:
+  - uz: Union-Find — boshida `n` ta bo'lak. Har bir qirra ikki **har xil** bo'lakni birlashtirsa, bo'laklar soni bittaga kamayadi.
+    en: Union-Find — `n` components at the start. Every edge that joins two **different** components lowers the count by one.
+  - uz: Yoki har bir ko'rilmagan uchdan BFS/DFS boshlang va necha marta boshlaganingizni sanang.
+    en: Or start a BFS/DFS from every unvisited node and count how many times you started.
+complexity: {time: "O(n + E · α(n))", space: "O(n)"}
+editorial:
+  uz: |
+    ### Union-Find
+    Boshida har bir uch — alohida bo'lak, `count = n`. Har bir qirra `[a, b]` uchun:
+    - `find(a) != find(b)` — ikki har xil bo'lak birlashadi: `union`, `count −= 1`,
+    - aks holda qirra bo'lak ichida — hech narsa o'zgarmaydi.
+
+    Oxirida `count` — javob.
+
+    ### Tez ishlashi uchun
+    `find` da yo'lni qisqartirish (`parent[x] = parent[parent[x]]`) va `union` da kichik daraxtni kattasiga ulash — amallar deyarli O(1). Ularsiz zanjir ko'rinishidagi graf `find` ni O(n) ga sekinlashtirishi mumkin.
+
+    ### Boshqa usul: BFS
+    Qo'shnilik ro'yxatini quramiz. Har bir hali ko'rilmagan uchdan BFS boshlab, uning butun bo'lagini belgilaymiz. BFS necha marta boshlangan bo'lsa — shuncha bo'lak.
+
+    Rekursiv DFS da ehtiyot bo'ling: `10^5` uzunlikdagi zanjirda stek to'lib ketishi mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(n + E · α(n))**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Union-Find
+    At the start every node is its own component, `count = n`. For every edge `[a, b]`:
+    - `find(a) != find(b)` — two different components merge: `union`, `count −= 1`,
+    - otherwise the edge is inside a component — nothing changes.
+
+    At the end `count` is the answer.
+
+    ### Making it fast
+    Path compression in `find` (`parent[x] = parent[parent[x]]`) and joining the smaller tree under the larger in `union` — the operations become almost O(1). Without them a chain-shaped graph can slow `find` to O(n).
+
+    ### Another way: BFS
+    Build adjacency lists. From every node not seen yet, start a BFS and mark its whole component. The number of BFS starts is the number of components.
+
+    Be careful with a recursive DFS: a chain of length `10^5` can overflow the stack.
+
+    ### Complexity
+    - Time: **O(n + E · α(n))**.
+    - Space: **O(n)**.

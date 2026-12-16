@@ -1,0 +1,82 @@
+id: 112
+slug: minimum-size-subarray-sum
+difficulty: medium
+tags: [array, sliding-window, binary-search, prefix-sum]
+title:
+  uz: Eng qisqa yetarli qism massiv
+  en: Minimum Size Subarray Sum
+function:
+  name: minSubArrayLen
+  params:
+    - {name: target, type: int}
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Musbat sonlar massivi `nums` va musbat `target` soni berilgan. Yig'indisi **kamida** `target` bo'lgan eng qisqa uzluksiz qism massivning uzunligini qaytaring. Bunday qism massiv bo'lmasa, `0` qaytaring.
+  en: |
+    Given an array of positive integers `nums` and a positive number `target`, return the length of the shortest contiguous subarray whose sum is **at least** `target`. If there is no such subarray, return `0`.
+constraints:
+  - "1 <= target <= 10^9"
+  - "1 <= nums.length <= 10^5"
+  - "1 <= nums[i] <= 10^4"
+examples:
+  - input: {target: 7, nums: [2, 3, 1, 2, 4, 3]}
+    explanation:
+      uz: "[4, 3] — yig'indisi 7, uzunligi 2."
+      en: "[4, 3] sums to 7 and has length 2."
+  - input: {target: 4, nums: [1, 4, 4]}
+  - input: {target: 11, nums: [1, 1, 1, 1, 1, 1, 1, 1]}
+hints:
+  - uz: Hamma sonlar musbat — oynani o'ngga kengaytirsak yig'indi oshadi, chapdan qisqartirsak kamayadi.
+    en: All numbers are positive — widening the window to the right raises the sum, shrinking it from the left lowers it.
+  - uz: O'ng chegarani suring; yig'indi `target` ga yetgan sari chap chegarani iloji boricha o'ngga suring va uzunlikni yangilang.
+    en: Move the right edge; whenever the sum reaches `target`, move the left edge right as far as possible and update the length.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Siljuvchi oyna
+    Sonlar musbat bo'lgani uchun oyna `[l, r]` yig'indisi `r` oshganda o'sadi, `l` oshganda kamayadi. Shuning uchun ikki ko'rsatkich yetarli:
+    1. `r` ni o'ngga surib, `sum += nums[r]`,
+    2. `sum >= target` bo'lgan paytda — javobni `r − l + 1` bilan yangilaymiz, `sum −= nums[l]`, `l++`.
+
+    Har bir element oynaga bir marta kiradi va bir marta chiqadi — O(n).
+
+    ### Misolda ko'rib chiqamiz
+    `target = 7`, `nums = [2, 3, 1, 2, 4, 3]`:
+
+    | r | oyna | yig'indi | javob |
+    |---|---|---|---|
+    | 3 | [2, 3, 1, 2] | 8 | 4 |
+    | 4 | [1, 2, 4] | 7 | 3 |
+    | 5 | [4, 3] | 7 | **2** |
+
+    ### Boshqa usul
+    Prefiks yig'indilar o'sadi, shuning uchun har bir `l` uchun kerakli `r` ni ikkilik qidiruv bilan topish mumkin — O(n log n).
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### A sliding window
+    The numbers are positive, so the sum of the window `[l, r]` grows when `r` grows and shrinks when `l` grows. Two pointers are enough:
+    1. move `r` right, `sum += nums[r]`,
+    2. while `sum >= target` — update the answer with `r − l + 1`, then `sum −= nums[l]`, `l++`.
+
+    Every element enters the window once and leaves once — O(n).
+
+    ### Walkthrough
+    `target = 7`, `nums = [2, 3, 1, 2, 4, 3]`:
+
+    | r | window | sum | answer |
+    |---|---|---|---|
+    | 3 | [2, 3, 1, 2] | 8 | 4 |
+    | 4 | [1, 2, 4] | 7 | 3 |
+    | 5 | [4, 3] | 7 | **2** |
+
+    ### Another way
+    The prefix sums are increasing, so for every `l` the needed `r` can be found with binary search — O(n log n).
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

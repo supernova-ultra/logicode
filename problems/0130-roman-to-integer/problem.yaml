@@ -1,0 +1,99 @@
+id: 130
+slug: roman-to-integer
+difficulty: easy
+tags: [string, math, hash-table]
+title:
+  uz: Rim raqamidan songa
+  en: Roman to Integer
+function:
+  name: romanToInt
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    Rim raqamlarida yettita belgi bor:
+
+    | belgi | I | V | X | L | C | D | M |
+    |---|---|---|---|---|---|---|---|
+    | qiymat | 1 | 5 | 10 | 50 | 100 | 500 | 1000 |
+
+    Odatda belgilar kattadan kichikka yoziladi va qiymatlari qo'shiladi: `XII = 12`. Lekin oltita holatda kichik belgi kattasidan **oldin** keladi va ayiriladi: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`, `CD = 400`, `CM = 900`.
+
+    To'g'ri yozilgan rim raqami `s` berilgan. Uning qiymatini qaytaring.
+  en: |
+    Roman numerals use seven symbols:
+
+    | symbol | I | V | X | L | C | D | M |
+    |---|---|---|---|---|---|---|---|
+    | value | 1 | 5 | 10 | 50 | 100 | 500 | 1000 |
+
+    Symbols are usually written from largest to smallest and their values are added: `XII = 12`. But in six cases a smaller symbol comes **before** a larger one and is subtracted: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`, `CD = 400`, `CM = 900`.
+
+    Given a valid Roman numeral `s`, return its value.
+constraints:
+  - "1 <= s.length <= 15"
+  - "s is a valid Roman numeral for a number in [1, 3999]."
+examples:
+  - input: {s: "III"}
+  - input: {s: "LVIII"}
+    explanation:
+      uz: "L = 50, V = 5, III = 3."
+      en: "L = 50, V = 5, III = 3."
+  - input: {s: "MCMXCIV"}
+    explanation:
+      uz: "M = 1000, CM = 900, XC = 90, IV = 4."
+      en: "M = 1000, CM = 900, XC = 90, IV = 4."
+hints:
+  - uz: Belgi o'zidan keyingi belgidan kichik bo'lsa — u ayiriladi, aks holda qo'shiladi.
+    en: If a symbol is smaller than the one after it, it is subtracted; otherwise it is added.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Bitta qoida
+    Oltita ayirish holatini alohida yodlash shart emas. Ularning hammasida kichik belgi **kattaroq** belgidan oldin turadi. Demak:
+    - `value(s[i]) < value(s[i+1])` — `s[i]` ayiriladi,
+    - aks holda — qo'shiladi.
+
+    Oxirgi belgi har doim qo'shiladi.
+
+    ### Misolda ko'rib chiqamiz
+    `MCMXCIV`:
+
+    | belgi | keyingi | amal | yig'indi |
+    |---|---|---|---|
+    | M | C | +1000 | 1000 |
+    | C | M | −100 | 900 |
+    | M | X | +1000 | 1900 |
+    | X | C | −10 | 1890 |
+    | C | I | +100 | 1990 |
+    | I | V | −1 | 1989 |
+    | V | — | +5 | **1994** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### One rule
+    There is no need to memorise the six subtraction cases. In all of them the smaller symbol stands before a **larger** one. So:
+    - `value(s[i]) < value(s[i+1])` — `s[i]` is subtracted,
+    - otherwise — it is added.
+
+    The last symbol is always added.
+
+    ### Walkthrough
+    `MCMXCIV`:
+
+    | symbol | next | step | sum |
+    |---|---|---|---|
+    | M | C | +1000 | 1000 |
+    | C | M | −100 | 900 |
+    | M | X | +1000 | 1900 |
+    | X | C | −10 | 1890 |
+    | C | I | +100 | 1990 |
+    | I | V | −1 | 1989 |
+    | V | — | +5 | **1994** |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

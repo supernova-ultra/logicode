@@ -1,0 +1,645 @@
+id: kt-nested
+title: Ichma-ich sikllar va naqshlar
+minutes: 25
+goals:
+  - Ichma-ich sikllar qanday bajarilishini aniq tushunasiz
+  - "Yulduzchalardan naqshlar chizishni o'rganasiz: to'rtburchak, uchburchak, piramida"
+  - "Iteratsiyalar sonini hisoblash va dastur tezligini baholashni o'rganasiz"
+
+blocks:
+  - md: |
+      Sikl tanasida **har qanday** kod bo'lishi mumkin — jumladan, boshqa sikl ham. Bunday sikllar **ichma-ich** (nested) deyiladi. Ular jadvallar, naqshlar, juftliklarni tekshirish va ko'plab algoritmlar uchun kerak.
+
+  - callout: life
+    title: Soat millari
+    text: |
+      Soatni eslang: daqiqa mili **bir marta** to'liq aylanishi uchun, soniya mili **60 marta** aylanadi. Soniya mili — ichki sikl, daqiqa mili — tashqi sikl.
+
+      Ichma-ich sikllar ham shunday: tashqi siklning **har bir** iteratsiyasida ichki sikl **boshidan oxirigacha** to'liq aylanadi.
+
+  - trace:
+      code: |
+        fun main() {
+            for (i in 1..2) {
+                for (j in 1..3) {
+                    print("($i,$j) ")
+                }
+                println()
+            }
+        }
+      steps:
+        - line: 2
+          vars: {i: "1"}
+          note: "Tashqi sikl: `i` = 1."
+        - line: 3
+          vars: {i: "1", j: "1"}
+          note: "Ichki sikl boshlandi: `j` = 1."
+        - line: 4
+          vars: {i: "1", j: "1"}
+          out: "(1,1) "
+        - line: 3
+          vars: {i: "1", j: "2"}
+        - line: 4
+          vars: {i: "1", j: "2"}
+          out: "(1,2) "
+        - line: 3
+          vars: {i: "1", j: "3"}
+        - line: 4
+          vars: {i: "1", j: "3"}
+          out: "(1,3) "
+          note: "Ichki sikl tugadi (j 1, 2, 3 bo'ldi)."
+        - line: 6
+          vars: {i: "1"}
+          out: "\n"
+          note: "Ichki sikldan keyin — yangi qator."
+        - line: 2
+          vars: {i: "2"}
+          note: "Tashqi sikl: `i` = 2. Ichki sikl yana **boshidan** boshlanadi."
+        - line: 3
+          vars: {i: "2", j: "1"}
+        - line: 4
+          vars: {i: "2", j: "1"}
+          out: "(2,1) "
+        - line: 3
+          vars: {i: "2", j: "2"}
+        - line: 4
+          vars: {i: "2", j: "2"}
+          out: "(2,2) "
+        - line: 3
+          vars: {i: "2", j: "3"}
+        - line: 4
+          vars: {i: "2", j: "3"}
+          out: "(2,3) "
+        - line: 6
+          vars: {i: "2"}
+          out: "\n"
+          note: "Jami 2 × 3 = 6 marta ichki tana bajarildi."
+
+  - callout: remember
+    text: |
+      Tashqi sikl `n` marta, ichki sikl `m` marta aylansa, ichki tana jami **`n × m`** marta bajariladi.
+
+  - md: |
+      ### Naqshlar: qatorlar va ustunlar
+
+      Ekranga naqsh chizishning siri oddiy: **tashqi sikl — qatorlar**, **ichki sikl — bitta qatordagi belgilar**. Ichki sikldan keyin `println()` — qator tugadi.
+
+  - code: |
+      fun main() {
+          val qator = 3
+          val ustun = 5
+          for (i in 1..qator) {
+              for (j in 1..ustun) {
+                  print("*")
+              }
+              println()
+          }
+      }
+
+  - md: |
+      Endi ichki siklning uzunligini **qator raqamiga bog'laymiz**: `i`-qatorda `i` ta yulduzcha — uchburchak hosil bo'ladi:
+
+  - scenarios:
+      code: |
+        fun main() {
+            val n = readln().toInt()
+            for (i in 1..n) {
+                for (j in 1..i) {
+                    print("*")
+                }
+                println()
+            }
+        }
+      cases:
+        - label: "n = 3"
+          stdin: "3"
+        - label: "n = 5"
+          stdin: "5"
+        - label: "n = 1"
+          stdin: "1"
+
+  - md: |
+      ### Piramida
+
+      Piramida uchun har bir qatorda avval **bo'sh joylar**, keyin **yulduzchalar** chiqariladi. Ularning sonini topish uchun jadval tuzamiz (`n = 4`):
+
+      | Qator `i` | Bo'sh joy | Yulduzcha |
+      |---|---|---|
+      | 1 | 3 | 1 |
+      | 2 | 2 | 3 |
+      | 3 | 1 | 5 |
+      | 4 | 0 | 7 |
+
+      Qonuniyat: bo'sh joy = `n - i`, yulduzcha = `2 * i - 1`.
+
+  - code: |
+      fun main() {
+          val n = 4
+          for (i in 1..n) {
+              repeat(n - i) { print(" ") }
+              repeat(2 * i - 1) { print("*") }
+              println()
+          }
+      }
+
+  - callout: tip
+    title: Har qanday naqsh uchun usul
+    text: |
+      1. Natijani qog'ozga chizing.
+      2. Har bir qator uchun belgilarni sanab, **jadval** tuzing.
+      3. Qator raqami `i` bilan sonlar orasidagi **qonuniyatni** toping (`n - i`, `2*i - 1`, ...).
+      4. Faqat shundan keyin kod yozing.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            for (i in 3 downTo 1) {
+                for (j in 1..i) print(j)
+                println()
+            }
+        }
+      options:
+        - "123\n12\n1"
+        - "1\n12\n123"
+        - "321\n21\n1"
+        - "333\n22\n1"
+      why: "`i` = 3: `j` 1..3 → `123`. `i` = 2 → `12`. `i` = 1 → `1`."
+
+  - md: |
+      ### Juftliklarni tekshirish
+
+      Ichma-ich sikllar barcha **juftliklarni** ko'rib chiqish uchun ham ishlatiladi. Masalan, yig'indisi `s` ga teng bo'lgan barcha `a + b` juftliklari (a ≤ b):
+
+  - code: |
+      fun main() {
+          val s = 10
+          for (a in 1..s) {
+              for (b in a..s) {
+                  if (a + b == s) println("$a + $b")
+              }
+          }
+      }
+
+  - md: |
+      `b` ni `a` dan boshlaganimizga e'tibor bering — shunda `3 + 7` va `7 + 3` kabi takrorlar chiqmaydi.
+
+  - md: |
+      ### break va continue ichma-ich sikllarda
+
+      `break` va `continue` faqat **eng yaqin** (o'zi turgan) siklga ta'sir qiladi. Tashqi siklni boshqarish kerak bo'lsa, Kotlin'da **yorliq** (label) ishlatiladi: sikl oldiga `nom@` yoziladi, keyin:
+
+      - `break@nom` — aynan o'sha siklni **to'xtatadi**;
+      - `continue@nom` — o'sha siklning **keyingi iteratsiyasiga** o'tadi (ichki siklning qolgani tashlanadi).
+
+  - code: |
+      fun main() {
+          tashqi@ for (a in 1..9) {
+              for (b in 1..9) {
+                  if (a * b == 42) {
+                      println("$a x $b = 42")
+                      break@tashqi
+                  }
+              }
+          }
+          println("Qidiruv tugadi")
+      }
+
+  - md: |
+      `break@tashqi` siz faqat ichki sikl to'xtardi, tashqi esa davom etib, `7 x 6 = 42` ni ham topardi. Endi `continue@` ga misol — har bir qatorda birinchi 3 tadan keyingi ustunlarni tashlab yuboramiz:
+
+  - code: |
+      fun main() {
+          qator@ for (i in 1..3) {
+              for (j in 1..5) {
+                  if (j > 3) continue@qator
+                  print("$i$j ")
+              }
+          }
+          println()
+      }
+
+  - md: |
+      ### Tezlik haqida bir og'iz so'z
+
+      Ichma-ich sikllar ish hajmini tez oshiradi:
+
+      | n | bitta sikl (n) | ikkita sikl (n²) | uchta sikl (n³) |
+      |---|---|---|---|
+      | 10 | 10 | 100 | 1 000 |
+      | 1 000 | 1 000 | 1 000 000 | 1 000 000 000 |
+      | 100 000 | 100 000 | 10 000 000 000 | — |
+
+      Kompyuter bir soniyada taxminan 100–500 million oddiy amal bajaradi. Demak `n = 100 000` da ikkita ichma-ich sikl — o'nlab soniya! Masala yechganda **cheklovlarga** qarang va kerak bo'lsa tezroq usul qidiring (masalan, o'tgan darsdagi Gauss formulasi yoki tub son uchun `√n`).
+
+  - callout: deep
+    text: |
+      Algoritm tezligini baholash *murakkablik* (complexity) deyiladi va **O-katta** belgisi bilan yoziladi: bitta sikl — O(n), ikkita ichma-ich — O(n²). Bu mavzu algoritmlarni o'rganishda juda muhim. LogiCode'ning "Masalalar" bo'limida uni amalda ko'p uchratasiz.
+
+  - md: |
+      ### Xulosa
+
+      - Tashqi siklning har bir iteratsiyasida ichki sikl to'liq aylanadi: jami `n × m` marta.
+      - Naqsh: tashqi sikl — qatorlar, ichki sikl — belgilar, keyin `println()`.
+      - Ichki siklning uzunligi tashqi sikl o'zgaruvchisiga bog'liq bo'lishi mumkin (`1..i`).
+      - Murakkab naqshlar uchun avval jadval va qonuniyat.
+      - `break`/`continue` eng yaqin siklga ta'sir qiladi; tashqisi uchun `nom@`, `break@nom`, `continue@nom`.
+      - Ichma-ich sikllar sekin bo'lishi mumkin — cheklovlarni hisobga oling.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var k = 0
+          for (i in 1..4) {
+              for (j in 1..5) {
+                  k++
+              }
+          }
+          println(k)
+      }
+    options: ["20", "9", "5", "4"]
+    why: "Ichki tana 4 × 5 = 20 marta bajariladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 1..3) {
+              for (j in 1..3) {
+                  print(if (i == j) "1" else "0")
+              }
+              println()
+          }
+      }
+    options:
+      - "100\n010\n001"
+      - "111\n111\n111"
+      - "001\n010\n100"
+      - "100\n100\n100"
+    why: "Faqat `i == j` bo'lganda (diagonalda) `1` chiqadi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var k = 0
+          for (i in 1..4) {
+              for (j in 1..i) {
+                  k++
+              }
+          }
+          println(k)
+      }
+    options: ["10", "16", "4", "8"]
+    why: "Ichki sikl 1, 2, 3, 4 marta aylanadi: 1 + 2 + 3 + 4 = 10."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 1..3) {
+              print("-".repeat(3 - i))
+              println("#".repeat(i))
+          }
+      }
+    options:
+      - "--#\n-##\n###"
+      - "#--\n##-\n###"
+      - "--#\n-#\n#"
+      - "###\n-##\n--#"
+    why: "Har qatorda `3 - i` ta chiziqcha va `i` ta panjara: `--#`, `-##`, `###`."
+
+  - choice: "`n = 100 000` bo'lganda ikkita ichma-ich `for (i in 1..n) for (j in 1..n)` sikl taxminan nechta iteratsiya qiladi?"
+    options: ["200 000", "10 000 000 000", "100 000", "1 000 000"]
+    answer: 1
+    why: "n² = 10¹⁰ — o'n milliard. Bu juda sekin bo'ladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (a in 1..3) {
+              for (b in a..3) {
+                  print("$a$b ")
+              }
+          }
+          println()
+      }
+    options: ["11 12 13 22 23 33 ", "11 12 13 21 22 23 31 32 33 ", "11 22 33 ", "12 13 23 "]
+    why: "`b` har safar `a` dan boshlanadi: a=1 → 11 12 13; a=2 → 22 23; a=3 → 33."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (a in 1..3) {
+              for (b in 1..3) {
+                  if (b == 2) break
+                  print("$a$b ")
+              }
+          }
+          println()
+      }
+    options: ["11 21 31 ", "11 ", "11 12 13 ", "11 21 31 12 "]
+    why: "`break` faqat **ichki** siklni to'xtatadi. Har bir `a` uchun faqat `b = 1` chiqadi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          outer@ for (a in 1..3) {
+              for (b in 1..3) {
+                  if (b == 2) break@outer
+                  print("$a$b ")
+              }
+          }
+          println()
+      }
+    options: ["11 ", "11 21 31 ", "11 12 ", "Hech narsa"]
+    why: "`break@outer` tashqi siklni ham to'xtatadi — faqat `11` chiqadi."
+
+  - fill: "Piramidaning `i`-qatoridagi yulduzchalar soni (1, 3, 5, 7, ...)."
+    code: |
+      fun main() {
+          val i = 4
+          println("*".repeat(___))
+      }
+    answer: ["2 * i - 1", "2*i-1", "i * 2 - 1", "i + i - 1"]
+    why: "1, 3, 5, 7 — toq sonlar: `2 * i - 1`."
+
+  - order: "`n × n` o'lchamli, `#` belgilaridan iborat kvadrat chizadigan dasturni tuzing."
+    lines:
+      - "fun main() {"
+      - "    val n = readln().toInt()"
+      - "    for (i in 1..n) {"
+      - "        for (j in 1..n) {"
+      - '            print("#")'
+      - "        }"
+      - "        println()"
+      - "    }"
+      - "}"
+    stdin: "2"
+    why: "`println()` ichki sikldan **keyin**, lekin tashqi siklning **ichida** — har bir qator oxirida."
+
+tasks:
+  - id: rect
+    title: To'rtburchak
+    level: 1
+    text: |
+      Ikki son `h` va `w` bitta qatorda berilgan (1 ≤ h, w ≤ 50). `h` qator va `w` ustundan iborat, `#` belgilaridan to'rtburchak chizing. Ichma-ich sikllardan foydalaning.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val h = p[0].toInt()
+          val w = p[1].toInt()
+          for (i in 1..h) {
+              for (j in 1..w) print("#")
+              println()
+          }
+      }
+    tests:
+      - in: "3 5"
+      - in: "1 1"
+      - in: "4 2"
+    hints:
+      - "Tashqi sikl — `h` ta qator, ichki — `w` ta belgi."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val h = p[0].toInt()
+            val w = p[1].toInt()
+            for (i in 1..w) {
+                for (j in 1..h) print("#")
+                println()
+            }
+        }
+
+  - id: triangle-num
+    title: Sonli uchburchak
+    level: 1
+    text: |
+      `n` berilgan (1 ≤ n ≤ 9). Quyidagi naqshni chiqaring (`n = 4`):
+
+      ```
+      1
+      12
+      123
+      1234
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              for (j in 1..i) print(j)
+              println()
+          }
+      }
+    tests:
+      - in: "4"
+      - in: "1"
+      - in: "9"
+    hints:
+      - "`i`-qatorda 1 dan `i` gacha sonlar."
+
+  - id: pyramid
+    title: Piramida
+    level: 2
+    text: |
+      `n` berilgan (1 ≤ n ≤ 30). Yulduzchalardan piramida chizing (`n = 3`):
+
+      ```
+        *
+       ***
+      *****
+      ```
+
+      Qator oxirida bo'sh joylar bo'lmasin (tekshiruvchi ularni baribir e'tiborga olmaydi).
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              print(" ".repeat(n - i))
+              println("*".repeat(2 * i - 1))
+          }
+      }
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "6"
+    hints:
+      - "Jadval tuzing: `i`-qatorda `n - i` ta bo'sh joy va `2 * i - 1` ta yulduzcha."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            for (i in 1..n) {
+                println("*".repeat(2 * i - 1))
+            }
+        }
+
+  - id: mult-table
+    title: Ko'paytirish jadvali
+    level: 2
+    text: |
+      `n` berilgan (1 ≤ n ≤ 9). `n × n` o'lchamli ko'paytirish jadvalini chiqaring: `i`-qatorning `j`-ustunida `i·j`. Sonlarni bitta bo'sh joy bilan ajrating.
+
+      **Misol:** `n = 3`:
+
+      ```
+      1 2 3
+      2 4 6
+      3 6 9
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              for (j in 1..n) {
+                  print("${i * j} ")
+              }
+              println()
+          }
+      }
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "9"
+    hints:
+      - "`print(\"${i * j} \")` va har qator oxirida `println()`."
+
+  - id: chess-board
+    title: Shaxmat taxtasi
+    level: 2
+    text: |
+      `n` berilgan (1 ≤ n ≤ 30). `n × n` shaxmat taxtasini chizing: chap yuqori katak `#`, keyin `.` va `#` navbatlashadi — ham qator bo'ylab, ham ustun bo'ylab.
+
+      **Misol:** `n = 4`:
+
+      ```
+      #.#.
+      .#.#
+      #.#.
+      .#.#
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 0..<n) {
+              for (j in 0..<n) {
+                  print(if ((i + j) % 2 == 0) "#" else ".")
+              }
+              println()
+          }
+      }
+    tests:
+      - in: "4"
+      - in: "1"
+      - in: "5"
+    hints:
+      - "Har bir katak uchun `i + j` ni yozib chiqing (0 dan sanab): 1-qator `0 1 2 3`, 2-qator `1 2 3 4`... Juft yig'indi — `#`, toq — `.`."
+      - "Ya'ni: `if ((i + j) % 2 == 0) \"#\" else \".\"`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            for (i in 0..<n) {
+                for (j in 0..<n) {
+                    print(if (j % 2 == 0) "#" else ".")
+                }
+                println()
+            }
+        }
+
+  - id: pairs
+    title: Yig'indi juftliklari
+    level: 2
+    text: |
+      `s` berilgan (2 ≤ s ≤ 200). `a + b = s` bo'ladigan barcha musbat butun `a ≤ b` juftliklarini `a` ning o'sish tartibida chiqaring, har birini alohida qatorda: `a b`.
+    solution: |
+      fun main() {
+          val s = readln().toInt()
+          for (a in 1..s) {
+              for (b in a..s) {
+                  if (a + b == s) println("$a $b")
+              }
+          }
+      }
+    tests:
+      - in: "10"
+      - in: "2"
+      - in: "3"
+      - in: "200"
+    hints:
+      - "`for (a in 1..s) for (b in a..s) if (a + b == s) ...`"
+      - "Bitta sikl bilan ham bo'ladi: `b = s - a`. Uni ham sinab ko'ring!"
+
+  - id: diamond
+    title: Olmos
+    level: 3
+    bonus: true
+    text: |
+      `n` berilgan (1 ≤ n ≤ 20). Balandligi `2n - 1` bo'lgan olmos chizing (`n = 3`):
+
+      ```
+        *
+       ***
+      *****
+       ***
+        *
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              println(" ".repeat(n - i) + "*".repeat(2 * i - 1))
+          }
+          for (i in n - 1 downTo 1) {
+              println(" ".repeat(n - i) + "*".repeat(2 * i - 1))
+          }
+      }
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "5"
+    hints:
+      - "Yuqori qism — piramida. Pastki qism — piramida, lekin teskari (`n - 1 downTo 1`)."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            for (i in 1..n) {
+                println(" ".repeat(n - i) + "*".repeat(2 * i - 1))
+            }
+            for (i in n downTo 1) {
+                println(" ".repeat(n - i) + "*".repeat(2 * i - 1))
+            }
+        }
+
+  - id: pythagoras
+    title: Pifagor uchligi
+    level: 3
+    bonus: true
+    text: |
+      `n` berilgan (1 ≤ n ≤ 500). `a² + b² = c²` va `a < b < c ≤ n` shartlarini qanoatlantiruvchi butun sonlarni qidiring. `a` eng kichik bo'lgan, so'ng `b` eng kichik bo'lgan **birinchi** uchlikni `a b c` ko'rinishida chiqaring. Topilmasa — `yo'q`.
+
+      **Misol:** `n = 10` → `3 4 5`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var javob = "yo'q"
+          tashqi@ for (a in 1..n) {
+              for (b in a + 1..n) {
+                  for (c in b + 1..n) {
+                      if (a * a + b * b == c * c) {
+                          javob = "$a $b $c"
+                          break@tashqi
+                      }
+                  }
+              }
+          }
+          println(javob)
+      }
+    tests:
+      - in: "10"
+      - in: "5"
+      - in: "4"
+      - in: "500"
+    hints:
+      - "Uchta ichma-ich sikl: `a`, `b` (a+1 dan), `c` (b+1 dan)."
+      - "Topilgach barcha sikllardan chiqish: `tashqi@ for ...` va `break@tashqi`."

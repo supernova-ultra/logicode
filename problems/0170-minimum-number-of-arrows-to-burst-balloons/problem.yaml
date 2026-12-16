@@ -1,0 +1,98 @@
+id: 170
+slug: minimum-number-of-arrows-to-burst-balloons
+difficulty: medium
+tags: [array, greedy, sorting, interval]
+title:
+  uz: Sharlarni yorish uchun eng kam o'q
+  en: Minimum Number of Arrows to Burst Balloons
+function:
+  name: findMinArrowShots
+  params:
+    - {name: points, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Devor oldidagi sharlar va tik yuqoriga otilgan o'q](img/balloons.webp)
+
+    Devorga bir nechta shar yopishtirilgan. Har bir shar `points[i] = [xstart, xend]` ko'rinishida berilgan: u gorizontal o'qda `xstart` dan `xend` gacha joyni egallaydi (ikki chekka ham kiradi).
+
+    Siz `x` nuqtadan **tik yuqoriga** o'q otasiz. O'q `xstart <= x <= xend` bo'lgan barcha sharlarni yoradi va to'xtamasdan uchib ketadi.
+
+    Barcha sharlarni yorish uchun kerak bo'ladigan **eng kam** o'qlar sonini qaytaring.
+
+    ![x = 6 va x = 12 dagi ikkita o'q to'rtala sharni yoradi](img/arrows.webp)
+  en: |
+    ![Balloons in front of a wall and an arrow shot straight up](img/balloons.webp)
+
+    Some balloons are stuck to a wall. Each balloon is given as `points[i] = [xstart, xend]`: it covers the horizontal axis from `xstart` to `xend` (both ends included).
+
+    You shoot arrows **straight up** from a point `x`. An arrow bursts every balloon with `xstart <= x <= xend` and keeps flying.
+
+    Return the **smallest** number of arrows needed to burst all the balloons.
+
+    ![Two arrows at x = 6 and x = 12 burst all four balloons](img/arrows.webp)
+constraints:
+  - "1 <= points.length <= 10^5"
+  - "points[i].length == 2"
+  - "-2^31 <= xstart <= xend <= 2^31 - 1"
+examples:
+  - input: {points: [[10, 16], [2, 8], [1, 6], [7, 12]]}
+    explanation:
+      uz: "x = 6 dagi o'q [2, 8] va [1, 6] ni, x = 11 dagisi [10, 16] va [7, 12] ni yoradi."
+      en: "An arrow at x = 6 bursts [2, 8] and [1, 6]; one at x = 11 bursts [10, 16] and [7, 12]."
+  - input: {points: [[1, 2], [3, 4], [5, 6], [7, 8]]}
+  - input: {points: [[1, 2], [2, 3], [3, 4], [4, 5]]}
+    explanation:
+      uz: "Chekkalar ham hisobga olinadi: x = 2 dagi o'q [1, 2] va [2, 3] ni, x = 4 dagisi qolgan ikkitasini yoradi."
+      en: "The ends count: an arrow at x = 2 bursts [1, 2] and [2, 3], one at x = 4 bursts the other two."
+hints:
+  - uz: Birinchi o'qni qayerga otish foydali? U eng avval tugaydigan sharni baribir yorishi kerak.
+    en: Where is it best to shoot the first arrow? It must burst the balloon that ends first anyway.
+  - uz: "Sharlarni `xend` bo'yicha saralang. O'qni eng erta tugaydigan sharning oxiriga oting — bu uni yoradigan nuqtalar ichida eng o'ngdagisi."
+    en: "Sort the balloons by `xend`. Shoot at the end of the balloon that ends first — the rightmost point that still bursts it."
+complexity: {time: "O(n log n)", space: "O(1) besides sorting"}
+editorial:
+  uz: |
+    ### Ochko'z g'oya
+    Eng **erta tugaydigan** sharni oling (uning oxiri `e`). Uni yorish uchun qaysidir o'q `x <= e` nuqtada otilishi kerak. O'qni aynan `x = e` ga otish — eng foydalisi: `e` dan chaproqdagi istalgan nuqtada yoriladigan har bir shar (hali yorilmagan) `e` da ham yoriladi, chunki barcha sharlar `e` dan keyin yoki `e` da tugaydi.
+
+    ### Algoritm
+    1. Sharlarni `xend` bo'yicha o'sish tartibida saralaymiz.
+    2. Birinchi o'qni `arrow = points[0].xend` ga otamiz, `count = 1`.
+    3. Har bir keyingi shar uchun: agar `xstart <= arrow` bo'lsa, u allaqachon yorilgan; aks holda yangi o'q kerak — `arrow = xend`, `count++`.
+
+    ### Misolda
+    `[[10, 16], [2, 8], [1, 6], [7, 12]]` → saralangan: `[1, 6], [2, 8], [7, 12], [10, 16]`.
+    - O'q 6: `[1, 6]`, `[2, 8]` (2 <= 6) yoriladi.
+    - `[7, 12]`: 7 > 6 — yangi o'q 12. `[10, 16]`: 10 <= 12 — yoriladi.
+
+    Javob **2**.
+
+    ### Ehtiyot bo'ling: toshib ketish
+    Koordinatalar `-2^31` dan `2^31 − 1` gacha. Java/C++/Kotlin da saralash taqqoslagichini `a[1] - b[1]` deb yozsangiz, ayirma 32 bitga sig'maydi va tartib buziladi. `Integer.compare(a[1], b[1])` yoki `a[1] < b[1]` dan foydalaning.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — saralash.
+    - Xotira: saralashdan tashqari **O(1)**.
+  en: |
+    ### The greedy idea
+    Take the balloon that **ends first** (its end is `e`). Some arrow must be shot at a point `x <= e` to burst it. Shooting exactly at `x = e` is the best choice: every balloon (not yet burst) hit at a point left of `e` is also hit at `e`, because all balloons end at or after `e`.
+
+    ### Algorithm
+    1. Sort the balloons by `xend` in increasing order.
+    2. Shoot the first arrow at `arrow = points[0].xend`, `count = 1`.
+    3. For each next balloon: if `xstart <= arrow`, it is already burst; otherwise a new arrow is needed — `arrow = xend`, `count++`.
+
+    ### Walkthrough
+    `[[10, 16], [2, 8], [1, 6], [7, 12]]` → sorted: `[1, 6], [2, 8], [7, 12], [10, 16]`.
+    - Arrow at 6: `[1, 6]` and `[2, 8]` (2 <= 6) burst.
+    - `[7, 12]`: 7 > 6 — a new arrow at 12. `[10, 16]`: 10 <= 12 — bursts.
+
+    The answer is **2**.
+
+    ### Careful: overflow
+    The coordinates go from `-2^31` to `2^31 − 1`. If a Java/C++/Kotlin comparator is written as `a[1] - b[1]`, the difference does not fit in 32 bits and the order breaks. Use `Integer.compare(a[1], b[1])` or `a[1] < b[1]`.
+
+    ### Complexity
+    - Time: **O(n log n)** — sorting.
+    - Space: **O(1)** besides sorting.

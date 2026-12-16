@@ -1,0 +1,80 @@
+id: 96
+slug: longest-palindromic-substring
+difficulty: medium
+tags: [string, two-pointers, dp]
+title:
+  uz: Eng uzun palindrom qism satr
+  en: Longest Palindromic Substring
+function:
+  name: longestPalindrome
+  params:
+    - {name: s, type: string}
+  returns: string
+statement:
+  uz: |
+    `s` satri berilgan. Uning eng uzun **palindrom** qism satrini qaytaring. Palindrom — chapdan ham, o'ngdan ham bir xil o'qiladigan satr.
+
+    Eng uzun palindrom bir nechta bo'lsa, **eng chapda** boshlanadiganini qaytaring.
+  en: |
+    Given a string `s`, return its longest **palindromic** substring. A palindrome reads the same from left to right and from right to left.
+
+    If there are several longest palindromes, return the one that starts **furthest to the left**.
+constraints:
+  - "1 <= s.length <= 1000"
+  - "s consists of English letters and digits."
+examples:
+  - input: {s: "babad"}
+    explanation:
+      uz: "\"bab\" va \"aba\" — ikkalasi ham uzunligi 3. \"bab\" chaproqda boshlanadi."
+      en: "\"bab\" and \"aba\" both have length 3. \"bab\" starts further left."
+  - input: {s: "cbbd"}
+  - input: {s: "a"}
+hints:
+  - uz: Har bir palindromning **markazi** bor — bitta harf (toq uzunlik) yoki ikki harf orasi (juft uzunlik). Hammasi bo'lib 2n − 1 ta markaz.
+    en: Every palindrome has a **centre** — one letter (odd length) or the gap between two letters (even length). There are 2n − 1 centres in total.
+  - uz: Har bir markazdan ikki tomonga harflar teng bo'lguncha kengayting. Faqat **qat'iy uzunroq** palindrom topilganda javobni yangilang — shunda tenglikda eng chapdagisi qoladi.
+    en: From every centre, expand both ways while the letters match. Update the answer only on a **strictly longer** palindrome — then on ties the leftmost one stays.
+complexity: {time: "O(n²)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: markazdan kengayish
+    Palindrom o'z markaziga nisbatan simmetrik. Markaz — yo bitta harf (`"aba"`), yo ikki harf orasi (`"abba"`). `n` uzunlikdagi satrda `n` ta toq va `n − 1` ta juft markaz bor.
+
+    Har bir markazdan `l` va `r` ko'rsatkichlarni tashqariga suramiz, toki `s[l] == s[r]`. To'xtagan joyda shu markazdagi eng uzun palindrom `s[l+1 .. r−1]`.
+
+    ### Tenglikda eng chapdagisi
+    Markazlarni chapdan o'ngga yuramiz. Bir xil uzunlikdagi palindromlar uchun markaz qancha chapda bo'lsa, boshlanishi ham shuncha chapda. Shuning uchun javobni faqat **qat'iy uzunroq** palindrom chiqqanda almashtiramiz — birinchi topilgan eng uzuni eng chapdagisi bo'ladi.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "babad"`:
+    - markaz `b` (0): `"b"`,
+    - markaz `a` (1): `"bab"` — uzunlik 3, javob,
+    - markaz `b` (2): `"aba"` — uzunlik 3, qat'iy uzunroq emas, javob o'zgarmaydi,
+    - qolganlari qisqaroq.
+
+    Javob **"bab"**.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — `2n − 1` markaz, har biri ko'pi bilan `n/2` qadam. `n ≤ 1000` uchun bu bemalol yetadi (Manacher algoritmi O(n) da ishlaydi, lakin bu yerda shart emas).
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea: expanding around the centre
+    A palindrome is symmetric around its centre. The centre is either one letter (`"aba"`) or the gap between two letters (`"abba"`). A string of length `n` has `n` odd and `n − 1` even centres.
+
+    From every centre push the pointers `l` and `r` outward while `s[l] == s[r]`. Where they stop, the longest palindrome at this centre is `s[l+1 .. r−1]`.
+
+    ### The leftmost on ties
+    Walk the centres from left to right. For palindromes of the same length, the further left the centre, the further left the start. So replace the answer only on a **strictly longer** palindrome — the first longest one found is the leftmost.
+
+    ### Walkthrough
+    `s = "babad"`:
+    - centre `b` (0): `"b"`,
+    - centre `a` (1): `"bab"` — length 3, the answer,
+    - centre `b` (2): `"aba"` — length 3, not strictly longer, the answer stays,
+    - the rest are shorter.
+
+    The answer is **"bab"**.
+
+    ### Complexity
+    - Time: **O(n²)** — `2n − 1` centres, each at most `n/2` steps. For `n ≤ 1000` this is plenty (Manacher's algorithm runs in O(n), but it is not needed here).
+    - Space: **O(1)**.

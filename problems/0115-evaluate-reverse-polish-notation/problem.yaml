@@ -1,0 +1,99 @@
+id: 115
+slug: evaluate-reverse-polish-notation
+difficulty: medium
+tags: [array, stack, math]
+title:
+  uz: Teskari Polsha yozuvini hisoblash
+  en: Evaluate Reverse Polish Notation
+function:
+  name: evalRPN
+  params:
+    - {name: tokens, type: "string[]"}
+  returns: int
+statement:
+  uz: |
+    `tokens` — **teskari Polsha yozuvi**dagi arifmetik ifoda. Bu yozuvda amal belgisi o'z operandlaridan **keyin** keladi: `3 + 4` o'rniga `3 4 +`, `(1 + 2) · 3` o'rniga `1 2 + 3 *`.
+
+    Amallar: `+`, `-`, `*`, `/`. Bo'lish butun qismgacha, **nolga qarab** kesiladi (masalan, `-7 / 2 = -3`). Ifodaning qiymatini qaytaring.
+  en: |
+    `tokens` is an arithmetic expression in **Reverse Polish Notation**. In this notation an operator comes **after** its operands: `3 4 +` instead of `3 + 4`, `1 2 + 3 *` instead of `(1 + 2) · 3`.
+
+    The operators are `+`, `-`, `*`, `/`. Division truncates **toward zero** (for example, `-7 / 2 = -3`). Return the value of the expression.
+constraints:
+  - "1 <= tokens.length <= 10^4"
+  - "tokens[i] is an operator or an integer in [-200, 200]."
+  - "The expression is valid, there is no division by zero."
+  - "The answer and every intermediate value fit in a signed 32-bit integer."
+examples:
+  - input: {tokens: ["2", "1", "+", "3", "*"]}
+    explanation:
+      uz: "(2 + 1) · 3 = 9."
+      en: "(2 + 1) · 3 = 9."
+  - input: {tokens: ["4", "13", "5", "/", "+"]}
+    explanation:
+      uz: "4 + 13 / 5 = 4 + 2 = 6."
+      en: "4 + 13 / 5 = 4 + 2 = 6."
+  - input: {tokens: ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]}
+hints:
+  - uz: Sonlarni stekka qo'ying. Amal kelganda stekdan ikkita sonni oling, natijani qaytarib qo'ying.
+    en: Push numbers onto a stack. When an operator comes, pop two numbers and push the result back.
+  - uz: Tartibga e'tibor bering — birinchi olingan son **o'ng** operand. Python da `//` nolga qarab emas, pastga yaxlitlaydi.
+    en: Mind the order — the first number popped is the **right** operand. In Python `//` rounds down, not toward zero.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Stek
+    Teskari Polsha yozuvining afzalligi — qavslar va ustuvorlik kerak emas. Chapdan o'ngga yuramiz:
+    - son — stekka qo'yamiz,
+    - amal — stekdan `b` ni, keyin `a` ni olamiz va `a op b` ni stekka qo'yamiz.
+
+    Oxirida stekda bitta son qoladi — javob.
+
+    ### Tartib muhim
+    `["5", "3", "-"]` uchun `5 − 3 = 2`: avval `3` olinadi (bu `b`), keyin `5` (`a`). Ayirish va bo'lishda adashmaslik kerak.
+
+    ### Nolga qarab bo'lish
+    Java, C++, Kotlin dagi `/` allaqachon nolga qarab kesadi. Python da `//` pastga yaxlitlaydi (`-7 // 2 = -4`), shuning uchun `int(a / b)` ishlatiladi. JavaScript da `Math.trunc(a / b)`.
+
+    ### Misolda ko'rib chiqamiz
+    `["4", "13", "5", "/", "+"]`:
+
+    | token | stek |
+    |---|---|
+    | 4 | 4 |
+    | 13 | 4 13 |
+    | 5 | 4 13 5 |
+    | / | 4 2 |
+    | + | **6** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — stek.
+  en: |
+    ### A stack
+    The point of Reverse Polish Notation is that no parentheses or precedence are needed. Walk from left to right:
+    - a number — push it,
+    - an operator — pop `b`, then `a`, and push `a op b`.
+
+    At the end one number is left on the stack — the answer.
+
+    ### The order matters
+    For `["5", "3", "-"]` the value is `5 − 3 = 2`: first `3` is popped (that is `b`), then `5` (`a`). Do not mix them up for subtraction and division.
+
+    ### Division toward zero
+    `/` in Java, C++ and Kotlin already truncates toward zero. In Python `//` rounds down (`-7 // 2 = -4`), so use `int(a / b)`. In JavaScript use `Math.trunc(a / b)`.
+
+    ### Walkthrough
+    `["4", "13", "5", "/", "+"]`:
+
+    | token | stack |
+    |---|---|
+    | 4 | 4 |
+    | 13 | 4 13 |
+    | 5 | 4 13 5 |
+    | / | 4 2 |
+    | + | **6** |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the stack.

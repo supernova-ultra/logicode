@@ -1,0 +1,83 @@
+id: 202
+slug: number-of-ways-to-arrive-at-destination
+difficulty: medium
+tags: [graph, shortest-path, heap, dp]
+title:
+  uz: Manzilga yetishning eng tez yo'llari soni
+  en: Number of Ways to Arrive at Destination
+function:
+  name: countPaths
+  params:
+    - {name: n, type: int}
+    - {name: roads, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Shahar ko'chalari: boshlang'ich nuqtadan bayroqqacha bir nechta yo'l](img/city.webp)
+
+    Shaharda `0` dan `n − 1` gacha raqamlangan `n` ta chorraha bor. `roads[i] = [u, v, time]` — `u` va `v` chorrahalarini bog'laydigan **ikki tomonlama** yo'l, uni o'tish `time` daqiqa vaqt oladi. Ikki chorraha orasida ko'pi bilan bitta yo'l bor. Istalgan chorrahadan istalganiga yetib borish mumkin.
+
+    `0` dan `n − 1` ga **eng qisqa vaqtda** yetib boradigan nechta har xil yo'nalish bor? Javobni `10^9 + 7` ga bo'lgandagi qoldiq bilan qaytaring.
+  en: |
+    ![City streets: several routes from the start to the flag](img/city.webp)
+
+    A city has `n` intersections numbered from `0` to `n − 1`. `roads[i] = [u, v, time]` is a **two-way** road between intersections `u` and `v` that takes `time` minutes. There is at most one road between two intersections. Every intersection can be reached from every other.
+
+    How many different routes go from `0` to `n − 1` in the **shortest possible time**? Return the answer modulo `10^9 + 7`.
+constraints:
+  - "1 <= n <= 200"
+  - "n - 1 <= roads.length <= n * (n - 1) / 2"
+  - "0 <= u, v <= n - 1, u != v"
+  - "1 <= time <= 10^9"
+examples:
+  - input: {n: 7, roads: [[0, 6, 7], [0, 1, 2], [1, 2, 3], [1, 3, 3], [6, 3, 3], [3, 5, 1], [6, 5, 1], [2, 5, 1], [0, 4, 5], [4, 6, 2]]}
+    explanation:
+      uz: "Eng qisqa vaqt 7. Yo'llar: 0→6; 0→4→6; 0→1→2→5→6; 0→1→3→5→6."
+      en: "The shortest time is 7. Routes: 0→6; 0→4→6; 0→1→2→5→6; 0→1→3→5→6."
+  - input: {n: 2, roads: [[1, 0, 10]]}
+  - input: {n: 1, roads: []}
+hints:
+  - uz: "Avval Deykstra bilan har bir chorrahagacha eng qisqa vaqt `dist` ni toping. Vaqtlar `10^9` gacha, yo'l esa 199 ta yo'ldan iborat bo'lishi mumkin — 64 bitli son kerak."
+    en: "First find the shortest time `dist` to every intersection with Dijkstra. Times are up to `10^9` and a route can use 199 roads — you need 64-bit numbers."
+  - uz: "Deykstra bilan bir vaqtda `ways[v]` ni sanang: `dist[u] + t < dist[v]` bo'lsa — `ways[v] = ways[u]`; `dist[u] + t == dist[v]` bo'lsa — `ways[v] += ways[u]`."
+    en: "Count `ways[v]` together with Dijkstra: if `dist[u] + t < dist[v]` — `ways[v] = ways[u]`; if `dist[u] + t == dist[v]` — `ways[v] += ways[u]`."
+complexity: {time: "O(m log n)", space: "O(n + m)"}
+editorial:
+  uz: |
+    ### Eng qisqa yo'llar DAG i
+    `dist[v]` — `0` dan `v` gacha eng qisqa vaqt. Qirra `u → v` (vaqti `t`) eng qisqa yo'lga kirishi mumkin, faqat agar `dist[u] + t == dist[v]`. Bunday qirralar aylanasiz graf hosil qiladi va `ways[v]` — unga kiruvchi qirralar bo'yicha `ways[u]` lar yig'indisi.
+
+    ### Deykstra ichida sanash
+    Deykstra uchlarni `dist` o'sish tartibida yakunlaydi — bu aynan shu DAG ning topologik tartibi. Shuning uchun sanashni bevosita qo'shamiz:
+    - `nd = dist[u] + t < dist[v]` — yangi, qisqaroq vaqt topildi: `dist[v] = nd`, `ways[v] = ways[u]`, uyumga qo'shamiz;
+    - `nd == dist[v]` — xuddi shunday tez boshqa yo'l: `ways[v] = (ways[v] + ways[u]) mod p`.
+
+    `u` uyumdan olinganda `ways[u]` allaqachon yakuniy: undan oldin kelishi mumkin bo'lgan hamma uchlar qayta ishlangan (vaqtlar musbat).
+
+    ### Ehtiyot bo'ling
+    - Vaqtlar yig'indisi `2·10^11` gacha — `int` ga sig'maydi.
+    - Uyumga faqat vaqt **qat'iy kamayganda** qo'shing. Tenglikda ham qo'shilsa, bir uch bir xil `dist` bilan ikki marta qayta ishlanadi va uning yo'llari keyingi uchlarga ikki marta qo'shiladi.
+    - Eskirgan yozuvlarni (`d > dist[u]`) o'tkazib yuborish vaqtni tejaydi (bunday yozuv hech narsani o'zgartirmaydi).
+
+    ### Murakkablik
+    - Vaqt: **O(m log n)**.
+    - Xotira: **O(n + m)**.
+  en: |
+    ### The DAG of shortest paths
+    `dist[v]` — the shortest time from `0` to `v`. An edge `u → v` (time `t`) can be on a shortest route only if `dist[u] + t == dist[v]`. Such edges form an acyclic graph, and `ways[v]` is the sum of `ways[u]` over the edges into `v`.
+
+    ### Counting inside Dijkstra
+    Dijkstra finishes nodes in increasing `dist` order — exactly a topological order of that DAG. So add the counting right into it:
+    - `nd = dist[u] + t < dist[v]` — a new, shorter time: `dist[v] = nd`, `ways[v] = ways[u]`, push to the heap;
+    - `nd == dist[v]` — another equally fast route: `ways[v] = (ways[v] + ways[u]) mod p`.
+
+    When `u` leaves the heap, `ways[u]` is final: every node that can come before it has been processed (times are positive).
+
+    ### Be careful
+    - Sums of times reach `2·10^11` — they do not fit in an `int`.
+    - Push to the heap only when the time **strictly drops**. If you also push on a tie, a node is processed twice with the same `dist` and its routes are added to later nodes twice.
+    - Skipping stale entries (`d > dist[u]`) saves time (such an entry changes nothing).
+
+    ### Complexity
+    - Time: **O(m log n)**.
+    - Space: **O(n + m)**.

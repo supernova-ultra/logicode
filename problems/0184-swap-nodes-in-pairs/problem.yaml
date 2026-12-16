@@ -1,0 +1,77 @@
+id: 184
+slug: swap-nodes-in-pairs
+difficulty: medium
+tags: [linked-list, recursion]
+title:
+  uz: Tugunlarni juftlab almashtirish
+  en: Swap Nodes in Pairs
+function:
+  name: swapPairs
+  params:
+    - {name: head, type: ListNode}
+  returns: ListNode
+statement:
+  uz: |
+    Bog'langan ro'yxatning boshi `head` berilgan. Har ikki qo'shni tugunni o'rnini almashtiring: 1- va 2-, 3- va 4- va hokazo. Juftsiz qolgan oxirgi tugun joyida qoladi.
+
+    Qiymatlarni almashtirish mumkin emas — tugunlarning o'zini (ularning `next` ko'rsatkichlarini) qayta ulang.
+
+    ![Har bir juftlik o'rnini almashtiradi](img/swap-pairs.webp)
+  en: |
+    Given the `head` of a linked list, swap every two adjacent nodes: the 1st and 2nd, the 3rd and 4th, and so on. A last node without a pair stays in place.
+
+    Do not swap the values — relink the nodes themselves (their `next` pointers).
+
+    ![Every pair swaps places](img/swap-pairs.webp)
+constraints:
+  - "0 <= number of nodes <= 5 · 10^4"
+  - "0 <= Node.val <= 100"
+examples:
+  - input: {head: [1, 2, 3, 4]}
+  - input: {head: []}
+  - input: {head: [1, 2, 3]}
+hints:
+  - uz: Soxta bosh tugun qo'ying. `prev` — juftdan oldingi tugun, `a` va `b` — almashtiriladigan juft.
+    en: Add a dummy head. `prev` is the node before a pair; `a` and `b` are the pair to swap.
+  - uz: "Uchta ko'rsatkich o'zgaradi: `prev.next = b`, `a.next = b.next`, `b.next = a`. Keyin `prev = a`."
+    en: "Three pointers change: `prev.next = b`, `a.next = b.next`, `b.next = a`. Then `prev = a`."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Bitta juftni almashtirish
+    `prev → a → b → rest` bo'lsin. Almashtirgandan keyin `prev → b → a → rest` bo'lishi kerak. Buning uchun uchta ko'rsatkich o'zgaradi:
+    ```
+    a.next = b.next    // a endi rest ga qaraydi
+    b.next = a         // b a dan oldin turadi
+    prev.next = b      // juftdan oldingi tugun b ga ulanadi
+    ```
+    Tartib muhim: `b.next` ni o'zgartirishdan oldin `rest` ni `a.next` ga saqlab qo'yamiz.
+
+    ### Butun ro'yxat bo'ylab
+    Soxta bosh `dummy → head` qo'shamiz — birinchi juft ham boshqa juftlar kabi ishlanadi va javob `dummy.next`. `prev = dummy` dan boshlab, `prev.next` va `prev.next.next` mavjud ekan, juftni almashtiramiz va `prev = a` qilamiz (almashtirishdan keyin `a` juftning ikkinchisi).
+
+    ### Rekursiv usul
+    `swapPairs(head)`: agar `head` yoki `head.next` yo'q bo'lsa — `head`. Aks holda `b = head.next`, `head.next = swapPairs(b.next)`, `b.next = head`, javob `b`. Bu chiroyli, lekin `n / 2` chuqurlikdagi rekursiya ishlatadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** (iterativ usulda).
+  en: |
+    ### Swapping one pair
+    Let it be `prev → a → b → rest`. After the swap it must be `prev → b → a → rest`. Three pointers change:
+    ```
+    a.next = b.next    // a now points to rest
+    b.next = a         // b stands before a
+    prev.next = b      // the node before the pair links to b
+    ```
+    The order matters: `rest` is saved into `a.next` before `b.next` changes.
+
+    ### Along the whole list
+    Add a dummy head `dummy → head` — the first pair is handled like any other and the answer is `dummy.next`. Starting with `prev = dummy`, while `prev.next` and `prev.next.next` exist, swap the pair and set `prev = a` (after the swap `a` is the second node of the pair).
+
+    ### Recursive version
+    `swapPairs(head)`: if `head` or `head.next` is missing — return `head`. Otherwise `b = head.next`, `head.next = swapPairs(b.next)`, `b.next = head`, return `b`. Neat, but it uses recursion `n / 2` deep.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** (iterative version).

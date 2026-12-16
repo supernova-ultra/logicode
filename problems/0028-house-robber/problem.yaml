@@ -1,0 +1,118 @@
+id: 28
+slug: house-robber
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Ko'chadagi uylar
+  en: House Robber
+function:
+  name: rob
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Bir qatorda turgan uylar joylashgan tungi ko'cha](img/street.webp)
+
+    Ko'chada bir qatorda `n` ta uy bor, `nums[i]` — `i`-uydagi pul miqdori. Siz kechasi uylarga kirib pul olmoqchisiz, lekin **qo'shni ikki uyga** bir kechada kirsangiz, signalizatsiya ishga tushadi.
+
+    Signalizatsiyani yoqmasdan olish mumkin bo'lgan **eng ko'p pul** miqdorini qaytaring.
+
+    ![nums = [2, 7, 9, 3, 1]: 1-, 3- va 5-uylar tanlangan, jami 2 + 9 + 1 = 12](img/houses.webp)
+  en: |
+    ![A night street with a row of houses](img/street.webp)
+
+    There are `n` houses in a row, `nums[i]` is the money in house `i`. You want to take money from the houses at night, but if you enter **two neighbouring houses** on the same night, the alarm goes off.
+
+    Return the **largest amount of money** you can take without triggering the alarm.
+
+    ![nums = [2, 7, 9, 3, 1]: houses 1, 3 and 5 are chosen, 2 + 9 + 1 = 12 in total](img/houses.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "0 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [1, 2, 3, 1]}
+    explanation:
+      uz: 1- va 3-uylar (1 + 3 = 4).
+      en: Houses 1 and 3 (1 + 3 = 4).
+  - input: {nums: [2, 7, 9, 3, 1]}
+    explanation:
+      uz: 1-, 3- va 5-uylar (2 + 9 + 1 = 12).
+      en: Houses 1, 3 and 5 (2 + 9 + 1 = 12).
+hints:
+  - uz: '"Faqat toq yoki faqat juft uylar" har doim eng yaxshi emas. `[2, 1, 1, 2]` ni sinab ko''ring.'
+    en: '"Only odd or only even houses" is not always best. Try `[2, 1, 1, 2]`.'
+  - uz: '`i`-uyga kelganda ikki tanlov bor: unga kirish yoki kirmaslik. Har birida qancha pul to''planadi?'
+    en: 'At house `i` there are two choices: enter it or skip it. How much money do you have in each case?'
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ochko'z yondashuvlar nega ishlamaydi?
+    - "Eng boy uyni olaver" — `[3, 4, 3]` da 4 ni olsak, javob 4, holbuki `3 + 3 = 6`.
+    - "Faqat toq yoki faqat juft indekslar" — `[2, 1, 1, 2]` da ikkalasi ham 3 beradi, lekin `2 + 2 = 4` (1- va 4-uylar).
+
+    Demak, har bir uy uchun tanlovni oldingi natijalarga qarab qilish kerak — bu dinamik dasturlash.
+
+    ### G'oya
+    `best[i]` — dastlabki `i + 1` ta uydan olish mumkin bo'lgan eng ko'p pul. `i`-uyga kelganda:
+    - **kirmaymiz** → pul `best[i − 1]` bo'lib qoladi;
+    - **kiramiz** → `i − 1`-uyga kirib bo'lmaydi, demak pul `best[i − 2] + nums[i]`.
+
+    > best[i] = max(best[i − 1], best[i − 2] + nums[i])
+
+    Bizga faqat oxirgi ikkita qiymat kerak, shuning uchun massivsiz ikki o'zgaruvchi yetadi.
+
+    ### Qadamlar
+    1. `prev2 = 0` (`best[i − 2]`), `prev1 = 0` (`best[i − 1]`).
+    2. Har bir `x` uchun: `cur = max(prev1, prev2 + x)`; `prev2 = prev1`; `prev1 = cur`.
+    3. `prev1` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [2, 7, 9, 3, 1]`
+
+    | uy | pul | kirmasak | kirsak | best |
+    |---|---|---|---|---|
+    | 1 | 2 | 0 | 0 + 2 = 2 | 2 |
+    | 2 | 7 | 2 | 0 + 7 = 7 | 7 |
+    | 3 | 9 | 7 | 2 + 9 = 11 | 11 |
+    | 4 | 3 | 11 | 7 + 3 = 10 | 11 |
+    | 5 | 1 | 11 | 11 + 1 = 12 | **12** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why do greedy ideas fail?
+    - "Take the richest house" — for `[3, 4, 3]` taking 4 gives 4, but `3 + 3 = 6`.
+    - "Only odd or only even indices" — for `[2, 1, 1, 2]` both give 3, but `2 + 2 = 4` (houses 1 and 4).
+
+    So the choice for each house must depend on earlier results — that is dynamic programming.
+
+    ### Idea
+    `best[i]` — the most money from the first `i + 1` houses. At house `i`:
+    - **skip it** → the money stays `best[i − 1]`;
+    - **enter it** → house `i − 1` is off limits, so the money is `best[i − 2] + nums[i]`.
+
+    > best[i] = max(best[i − 1], best[i − 2] + nums[i])
+
+    Only the last two values are needed, so two variables replace the array.
+
+    ### Steps
+    1. `prev2 = 0` (`best[i − 2]`), `prev1 = 0` (`best[i − 1]`).
+    2. For every `x`: `cur = max(prev1, prev2 + x)`; `prev2 = prev1`; `prev1 = cur`.
+    3. Return `prev1`.
+
+    ### Walkthrough
+    `nums = [2, 7, 9, 3, 1]`
+
+    | house | money | skip | enter | best |
+    |---|---|---|---|---|
+    | 1 | 2 | 0 | 0 + 2 = 2 | 2 |
+    | 2 | 7 | 2 | 0 + 7 = 7 | 7 |
+    | 3 | 9 | 7 | 2 + 9 = 11 | 11 |
+    | 4 | 3 | 11 | 7 + 3 = 10 | 11 |
+    | 5 | 1 | 11 | 11 + 1 = 12 | **12** |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

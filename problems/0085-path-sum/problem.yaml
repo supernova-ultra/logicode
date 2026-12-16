@@ -1,0 +1,78 @@
+id: 85
+slug: path-sum
+difficulty: easy
+tags: [tree, binary-tree, dfs, bfs]
+title:
+  uz: Yo'l yig'indisi
+  en: Path Sum
+function:
+  name: hasPathSum
+  params:
+    - {name: root, type: TreeNode}
+    - {name: targetSum, type: int}
+  returns: bool
+statement:
+  uz: |
+    Binar daraxtning ildizi `root` va `targetSum` soni berilgan. Ildizdan **bargacha** shunday yo'l bormiki, undagi qiymatlar yig'indisi `targetSum` ga teng bo'lsin?
+
+    Barg — farzandlari yo'q tugun. Daraxt bo'sh bo'lsa, javob `false`.
+
+    ![targetSum = 22: 5 → 4 → 11 → 2 yo'li](img/path-sum.webp)
+  en: |
+    Given the `root` of a binary tree and a number `targetSum`, is there a path from the root down to a **leaf** whose values sum to `targetSum`?
+
+    A leaf is a node with no children. If the tree is empty, the answer is `false`.
+
+    ![targetSum = 22: the path 5 → 4 → 11 → 2](img/path-sum.webp)
+constraints:
+  - "0 <= number of nodes <= 10^4"
+  - "-1000 <= Node.val <= 1000"
+  - "-10^7 <= targetSum <= 10^7"
+examples:
+  - input: {root: [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1], targetSum: 22}
+  - input: {root: [1, 2, 3], targetSum: 5}
+  - input: {root: [], targetSum: 0}
+    explanation:
+      uz: Bo'sh daraxtda ildizdan bargacha yo'l yo'q.
+      en: An empty tree has no root-to-leaf path.
+hints:
+  - uz: Pastga tushganda `targetSum` dan tugun qiymatini ayirib boring. Bargda nima qolishi kerak?
+    en: Subtract the node's value from `targetSum` as you go down. What must be left at a leaf?
+  - uz: Faqat **barg**da tekshiring — bitta farzandli tugun barg emas.
+    en: Check only at a **leaf** — a node with one child is not a leaf.
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### G'oya: qoldiqni pastga uzatish
+    `hasPathSum(node, rest)`:
+    1. `node` bo'sh — `false`.
+    2. `rest −= node.val`.
+    3. `node` barg bo'lsa — `rest == 0` ni qaytaring.
+    4. Aks holda — chap **yoki** o'ng farzand uchun shu savol.
+
+    ### Eng ko'p uchraydigan xato
+    "`node` bo'sh bo'lsa va `rest == 0` bo'lsa — `true`" deb yozish. Bunda bitta farzandli tugun ham "barg" bo'lib qoladi: `[1, 2]`, `targetSum = 1` uchun javob `true` chiqadi, lekin `1` barg emas — to'g'ri javob `false`.
+
+    ### Misolda ko'rib chiqamiz
+    `targetSum = 22`: `5 → 4 → 11 → 2` — qoldiq `22 → 17 → 13 → 2 → 0`, `2` barg → **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(h)**.
+  en: |
+    ### Idea: pass the remainder down
+    `hasPathSum(node, rest)`:
+    1. If `node` is empty, return `false`.
+    2. `rest −= node.val`.
+    3. If `node` is a leaf, return `rest == 0`.
+    4. Otherwise ask the same for the left **or** the right child.
+
+    ### The most common mistake
+    Writing "if `node` is empty and `rest == 0`, return `true`". Then a node with one child counts as a "leaf": for `[1, 2]` with `targetSum = 1` the answer comes out `true`, but `1` is not a leaf — the right answer is `false`.
+
+    ### Walkthrough
+    `targetSum = 22`: `5 → 4 → 11 → 2` — the remainder goes `22 → 17 → 13 → 2 → 0`, and `2` is a leaf → **true**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(h)**.

@@ -1,0 +1,103 @@
+id: 92
+slug: longest-valid-parentheses
+difficulty: hard
+tags: [string, stack, dp]
+title:
+  uz: Eng uzun to'g'ri qavslar
+  en: Longest Valid Parentheses
+function:
+  name: longestValidParentheses
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    Faqat `'('` va `')'` dan iborat `s` satri berilgan. Eng uzun **to'g'ri joylashgan** qavslar qism satrining uzunligini qaytaring.
+
+    To'g'ri qavslar — har bir ochiluvchi qavsning o'z yopiluvchisi bor va ular to'g'ri tartibda: masalan, `"()(())"`.
+  en: |
+    Given a string `s` of only `'('` and `')'`, return the length of the longest **well-formed** parentheses substring.
+
+    Well-formed means every opening bracket has its own closing one, in the right order: for example, `"()(())"`.
+constraints:
+  - "0 <= s.length <= 10^5"
+  - "s[i] is '(' or ')'"
+examples:
+  - input: {s: "(()"}
+    explanation:
+      uz: 'Eng uzuni — "()".'
+      en: 'The longest is "()".'
+  - input: {s: ")()())"}
+    explanation:
+      uz: 'Eng uzuni — "()()".'
+      en: 'The longest is "()()".'
+  - input: {s: ""}
+hints:
+  - uz: Stekda ochiluvchi qavslarning **indekslarini** saqlang. Yopiluvchi qavs kelganda to'g'ri qism satr qayerdan boshlanganini qanday bilasiz?
+    en: Keep the **indices** of opening brackets on a stack. When a closing bracket comes, how do you know where the valid substring starts?
+  - uz: Stek tubiga "oxirgi mos kelmagan joy" indeksini qo'ying (boshida `-1`).
+    en: Put the index of "the last unmatched position" at the bottom of the stack (`-1` at first).
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: indekslar steki
+    Stekda indekslar turadi. Stek tubida doim **oxirgi buzilish nuqtasi** — to'g'ri qism satr undan oldin boshlana olmaydigan joy. Boshida u `-1`.
+
+    Har bir `i` uchun:
+    - `s[i] == '('` — `i` ni stekka qo'ying.
+    - `s[i] == ')'` — stekdan bittasini oling:
+      - stek bo'shab qolsa, bu `)` ning jufti yo'q — `i` endi yangi buzilish nuqtasi: uni stekka qo'ying;
+      - aks holda `i − stack.top` — `i` da tugaydigan eng uzun to'g'ri qism satr; javobni yangilang.
+
+    ### Misolda ko'rib chiqamiz
+    `s = ")()())"`:
+
+    | i | belgi | stek | uzunlik |
+    |---|---|---|---|
+    | — | — | [−1] | |
+    | 0 | ) | [0] | (buzilish) |
+    | 1 | ( | [0, 1] | |
+    | 2 | ) | [0] | 2 − 0 = 2 |
+    | 3 | ( | [0, 3] | |
+    | 4 | ) | [0] | 4 − 0 = **4** |
+    | 5 | ) | [5] | (buzilish) |
+
+    Javob: **4**.
+
+    ### Xotirasiz yo'l
+    Chapdan o'ngga `open` va `close` ni sanab boring: teng bo'lsa — uzunlik `2 · close`; `close > open` bo'lsa — ikkalasini nollang. Keyin xuddi shuni o'ngdan chapga qiling (`"(()"` kabi holatlar uchun). Bu O(1) xotira.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** (stek bilan) yoki **O(1)** (ikki o'tish bilan).
+  en: |
+    ### Idea: a stack of indices
+    The stack holds indices. At its bottom there is always the **last break point** — a valid substring cannot start before it. At first it is `-1`.
+
+    For every `i`:
+    - `s[i] == '('` — push `i`.
+    - `s[i] == ')'` — pop one:
+      - if the stack becomes empty, this `)` has no partner — `i` is the new break point: push it;
+      - otherwise `i − stack.top` is the longest valid substring ending at `i`; update the answer.
+
+    ### Walkthrough
+    `s = ")()())"`:
+
+    | i | char | stack | length |
+    |---|---|---|---|
+    | — | — | [−1] | |
+    | 0 | ) | [0] | (break) |
+    | 1 | ( | [0, 1] | |
+    | 2 | ) | [0] | 2 − 0 = 2 |
+    | 3 | ( | [0, 3] | |
+    | 4 | ) | [0] | 4 − 0 = **4** |
+    | 5 | ) | [5] | (break) |
+
+    The answer is **4**.
+
+    ### A way without memory
+    Count `open` and `close` from left to right: when they are equal, the length is `2 · close`; when `close > open`, reset both. Then do the same from right to left (for cases like `"(()"`). That is O(1) memory.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** (with the stack) or **O(1)** (with two passes).

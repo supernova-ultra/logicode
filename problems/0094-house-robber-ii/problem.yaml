@@ -1,0 +1,101 @@
+id: 94
+slug: house-robber-ii
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Uy o'g'risi II
+  en: House Robber II
+function:
+  name: rob
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Aylana bo'ylab joylashgan uylar — birinchi va oxirgi uy qo'shni](img/circle.webp)
+
+    Ko'chadagi uylar **aylana** bo'ylab joylashgan: birinchi uy oxirgi uyning qo'shnisi. `nums[i]` — `i`-uydagi pul miqdori.
+
+    Ikki **qo'shni** uyni bir kechada o'g'irlab bo'lmaydi — signalizatsiya ishga tushadi. Signalizatsiyani yoqmasdan eng ko'pi bilan qancha pul yig'ish mumkin?
+  en: |
+    ![Houses in a circle — the first and the last are neighbours](img/circle.webp)
+
+    The houses on a street stand in a **circle**: the first house is a neighbour of the last one. `nums[i]` is the amount of money in house `i`.
+
+    Two **adjacent** houses cannot be robbed on the same night — the alarm goes off. What is the most money you can take without setting off the alarm?
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "0 <= nums[i] <= 1000"
+examples:
+  - input: {nums: [2, 3, 2]}
+    explanation:
+      uz: "1- va 3-uylar qo'shni (aylana), shuning uchun faqat bittasini olish mumkin. Eng yaxshisi — o'rtadagi 3."
+      en: "Houses 1 and 3 are neighbours (circle), so only one of them can be taken. The best is the middle 3."
+  - input: {nums: [1, 2, 3, 1]}
+    explanation:
+      uz: "1- va 3-uylar: 1 + 3 = 4."
+      en: "Houses 1 and 3: 1 + 3 = 4."
+  - input: {nums: [1, 2, 3]}
+hints:
+  - uz: Aylanani ikki oddiy qatorga bo'ling. Birinchi va oxirgi uy birga olinmaydi — demak, yo birinchisi, yo oxirgisi tashlab yuboriladi.
+    en: Split the circle into two ordinary rows. The first and the last houses are never taken together — so either the first or the last is dropped.
+  - uz: Har bir qator uchun oddiy "Uy o'g'risi" DP ni ishlating va kattasini oling. Bitta uy bo'lsa — alohida holat.
+    en: Run the plain "House Robber" DP on each row and take the larger result. A single house is a special case.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Aylanani qatorga aylantiramiz
+    Aylanada yagona yangi cheklov bor: **birinchi va oxirgi uy birga olinmaydi**. Demak, eng yaxshi tanlovda ulardan kamida bittasi yo'q:
+    - yo `nums[0 .. n−2]` (oxirgisiz),
+    - yo `nums[1 .. n−1]` (birinchisiz).
+
+    Ikkalasi ham oddiy qator — ularga "Uy o'g'risi" ning DP sini qo'llaymiz va kattasini olamiz.
+
+    ### Qator uchun DP
+    `take` — oxirgi uy olingan eng yaxshi summa, `skip` — olinmagan. Yangi uy `x` uchun:
+    - `take' = skip + x`
+    - `skip' = max(take, skip)`
+
+    Ikki o'zgaruvchi yetarli — xotira O(1).
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [2, 3, 2]`:
+    - `[2, 3]` → eng yaxshisi 3,
+    - `[3, 2]` → eng yaxshisi 3.
+
+    Javob **3**.
+
+    ### Bitta uy
+    `n = 1` bo'lsa, ikkala qator ham bo'sh bo'lib qoladi — bu holatda javob `nums[0]`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — ikki marta o'tish.
+    - Xotira: **O(1)**.
+  en: |
+    ### Turning the circle into a row
+    The circle adds only one new rule: **the first and the last house are not taken together**. So the best choice leaves out at least one of them:
+    - either `nums[0 .. n−2]` (without the last),
+    - or `nums[1 .. n−1]` (without the first).
+
+    Both are ordinary rows — apply the "House Robber" DP to each and take the larger result.
+
+    ### DP for a row
+    `take` — the best sum with the last house taken, `skip` — with it not taken. For a new house `x`:
+    - `take' = skip + x`
+    - `skip' = max(take, skip)`
+
+    Two variables are enough — O(1) memory.
+
+    ### Walkthrough
+    `nums = [2, 3, 2]`:
+    - `[2, 3]` → the best is 3,
+    - `[3, 2]` → the best is 3.
+
+    The answer is **3**.
+
+    ### A single house
+    With `n = 1` both rows would be empty — here the answer is `nums[0]`.
+
+    ### Complexity
+    - Time: **O(n)** — two passes.
+    - Space: **O(1)**.

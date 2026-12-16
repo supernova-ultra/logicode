@@ -1,0 +1,105 @@
+id: 141
+slug: task-scheduler
+difficulty: medium
+tags: [array, greedy, counting, heap]
+title:
+  uz: Vazifalar rejasi
+  en: Task Scheduler
+function:
+  name: leastInterval
+  params:
+    - {name: tasks, type: "char[]"}
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    ![Protsessor va navbatda turgan vazifalar](img/cpu.webp)
+
+    Protsessor bajarishi kerak bo'lgan vazifalar `tasks` massivida berilgan — har biri katta lotin harfi bilan belgilangan vazifa turi. Har bir vazifa bitta vaqt birligi oladi.
+
+    Bir xil turdagi ikki vazifa orasida kamida `n` vaqt birligi o'tishi kerak. Bu oraliqda protsessor boshqa vazifani bajarishi yoki **bo'sh turishi** mumkin. Vazifalarni istalgan tartibda bajarish mumkin.
+
+    Barcha vazifalarni bajarish uchun eng kam necha vaqt birligi kerak?
+  en: |
+    ![A processor and a queue of tasks](img/cpu.webp)
+
+    The tasks a CPU must run are given in `tasks` — each is a task type marked by an uppercase English letter. Every task takes one unit of time.
+
+    Between two tasks of the same type at least `n` units of time must pass. During that gap the CPU may run other tasks or **stay idle**. The tasks may be run in any order.
+
+    What is the least number of time units needed to run all tasks?
+constraints:
+  - "1 <= tasks.length <= 10^4"
+  - "tasks[i] is an uppercase English letter."
+  - "0 <= n <= 100"
+examples:
+  - input: {tasks: ["A", "A", "A", "B", "B", "B"], n: 2}
+    explanation:
+      uz: "A → B → bo'sh → A → B → bo'sh → A → B: 8 birlik."
+      en: "A → B → idle → A → B → idle → A → B: 8 units."
+  - input: {tasks: ["A", "C", "A", "B", "D", "B"], n: 1}
+    explanation:
+      uz: "A → B → C → D → A → B: bo'sh turish kerak emas."
+      en: "A → B → C → D → A → B: no idle time is needed."
+  - input: {tasks: ["A", "A", "A", "B", "B", "B"], n: 3}
+hints:
+  - uz: Eng ko'p uchraydigan vazifa jadvalni belgilaydi. U `f` marta uchrasa, ular orasida `f − 1` ta "oyna" bor, har biri `n + 1` uzunlikda.
+    en: The most frequent task shapes the schedule. If it appears `f` times, there are `f − 1` "frames" between its copies, each of length `n + 1`.
+  - uz: Javob — `max(tasks.length, (f − 1) · (n + 1) + m)`, bu yerda `m` — `f` marta uchraydigan turlar soni.
+    en: The answer is `max(tasks.length, (f − 1) · (n + 1) + m)`, where `m` is the number of types that appear `f` times.
+complexity: {time: "O(N)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Eng ko'p uchraydigan vazifa
+    Eng ko'p uchraydigan vazifa `A` bo'lsin, u `f` marta uchraydi. Ikki `A` orasida kamida `n` birlik bo'lishi kerak, shuning uchun jadval quyidagi ko'rinishda bo'ladi:
+
+    `A _ _ | A _ _ | A`  (n = 2, f = 3)
+
+    `f − 1` ta to'liq "oyna" (har biri `n + 1` uzunlikda) va oxirida yana bitta `A`. Jami kamida `(f − 1) · (n + 1) + 1`.
+
+    ### Bir xil chastotali bir nechta tur
+    `B` ham `f` marta uchrasa, u har bir oynada va oxirida `A` dan keyin turadi: `A B _ | A B _ | A B`. Oxirgi qism `m` ga uzayadi — `m` — `f` marta uchraydigan turlar soni:
+
+    `(f − 1) · (n + 1) + m`
+
+    ### Bo'sh joylar yetmasa
+    Qolgan vazifalar oynalardagi bo'sh joylarga joylashtiriladi. Agar ular bo'sh joydan ko'p bo'lsa, oynalarni kengaytiramiz — bo'sh turish umuman kerak bo'lmaydi va javob shunchaki `tasks.length`. Demak:
+
+    `javob = max(tasks.length, (f − 1) · (n + 1) + m)`
+
+    ### Misolda ko'rib chiqamiz
+    `AAABBB`, `n = 2`: `f = 3`, `m = 2` → `2 · 3 + 2 = 8`, `max(6, 8) = ` **8**.
+
+    ### Boshqa usul
+    Maksimum uyum bilan simulyatsiya: har bir `n + 1` uzunlikdagi oynada eng ko'p qolgan turlarni bajaramiz. Bu ham to'g'ri, lekin formula soddaroq.
+
+    ### Murakkablik
+    - Vaqt: **O(N)** — harflarni sanash.
+    - Xotira: **O(1)** — 26 ta hisoblagich.
+  en: |
+    ### The most frequent task
+    Let the most frequent task be `A`, appearing `f` times. Two `A`s need at least `n` units between them, so the schedule looks like this:
+
+    `A _ _ | A _ _ | A`  (n = 2, f = 3)
+
+    `f − 1` full "frames" (each of length `n + 1`) and one more `A` at the end. At least `(f − 1) · (n + 1) + 1` in total.
+
+    ### Several types with the same count
+    If `B` also appears `f` times, it goes right after `A` in every frame and at the end: `A B _ | A B _ | A B`. The tail grows to `m` — the number of types that appear `f` times:
+
+    `(f − 1) · (n + 1) + m`
+
+    ### When the gaps run out
+    The other tasks fill the empty spots in the frames. If there are more of them than spots, we widen the frames — no idle time is needed at all, and the answer is simply `tasks.length`. So:
+
+    `answer = max(tasks.length, (f − 1) · (n + 1) + m)`
+
+    ### Walkthrough
+    `AAABBB`, `n = 2`: `f = 3`, `m = 2` → `2 · 3 + 2 = 8`, `max(6, 8) = ` **8**.
+
+    ### Another way
+    Simulation with a max-heap: in every frame of length `n + 1` run the types with the most tasks left. This is also correct, but the formula is simpler.
+
+    ### Complexity
+    - Time: **O(N)** — counting the letters.
+    - Space: **O(1)** — 26 counters.

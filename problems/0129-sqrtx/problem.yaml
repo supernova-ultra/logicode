@@ -1,0 +1,72 @@
+id: 129
+slug: sqrtx
+difficulty: easy
+tags: [math, binary-search]
+title:
+  uz: Kvadrat ildiz
+  en: Sqrt(x)
+function:
+  name: mySqrt
+  params:
+    - {name: x, type: int}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan butun son `x` berilgan. Uning kvadrat ildizini **pastga yaxlitlab** qaytaring — ya'ni `k · k <= x` bo'lgan eng katta butun `k`.
+
+    Tilning tayyor ildiz yoki daraja funksiyalaridan (`sqrt`, `pow`, `**`) foydalanmang.
+  en: |
+    Given a non-negative integer `x`, return its square root **rounded down** — the largest integer `k` with `k · k <= x`.
+
+    Do not use the language's built-in root or power functions (`sqrt`, `pow`, `**`).
+constraints:
+  - "0 <= x <= 2^31 - 1"
+examples:
+  - input: {x: 4}
+  - input: {x: 8}
+    explanation:
+      uz: "√8 ≈ 2.828, pastga yaxlitlansa 2: 2 · 2 = 4 ≤ 8, 3 · 3 = 9 > 8."
+      en: "√8 ≈ 2.828, rounded down is 2: 2 · 2 = 4 ≤ 8, 3 · 3 = 9 > 8."
+hints:
+  - uz: "`k · k <= x` sharti `k` o'sishi bilan avval to'g'ri, keyin noto'g'ri bo'ladi. Bunday chegarani ikkilik qidiruv bilan topish mumkin."
+    en: "The condition `k · k <= x` is true for small `k` and false after some point. Such a border can be found with binary search."
+  - uz: "`k · k` 32 bitli songa sig'masligi mumkin — 64 bit ishlating yoki `k <= x / k` ko'rinishida solishtiring."
+    en: "`k · k` may not fit in 32 bits — use 64 bits, or compare as `k <= x / k`."
+complexity: {time: "O(log x)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ikkilik qidiruv
+    Javob `[0, x]` oralig'ida. `mid · mid <= x` bo'lsa, javob `mid` yoki undan katta — `lo = mid`. Aks holda javob `mid` dan kichik — `hi = mid − 1`.
+
+    Cheksiz tsikldan qochish uchun `mid` ni **yuqoriga** yaxlitlaymiz: `mid = (lo + hi + 1) / 2`.
+
+    ### To'lib ketish
+    `x = 2^31 − 1` da `mid` taxminan `10^9` bo'lishi mumkin va `mid · mid` 32 bitga sig'maydi. 64 bitli son ishlatamiz.
+
+    ### Misolda ko'rib chiqamiz
+    `x = 8`: `[0, 8]` → `mid = 4`, `16 > 8` → `[0, 3]` → `mid = 2`, `4 ≤ 8` → `[2, 3]` → `mid = 3`, `9 > 8` → `[2, 2]`. Javob **2**.
+
+    ### Boshqa usul: Nyuton usuli
+    `k = (k + x / k) / 2` ni `k · k <= x` bo'lguncha takrorlash juda tez yaqinlashadi.
+
+    ### Murakkablik
+    - Vaqt: **O(log x)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Binary search
+    The answer is in `[0, x]`. If `mid · mid <= x`, the answer is `mid` or larger — `lo = mid`. Otherwise it is below `mid` — `hi = mid − 1`.
+
+    To avoid an endless loop, round `mid` **up**: `mid = (lo + hi + 1) / 2`.
+
+    ### Overflow
+    For `x = 2^31 − 1`, `mid` may be about `10^9`, and `mid · mid` does not fit in 32 bits. Use a 64-bit number.
+
+    ### Walkthrough
+    `x = 8`: `[0, 8]` → `mid = 4`, `16 > 8` → `[0, 3]` → `mid = 2`, `4 ≤ 8` → `[2, 3]` → `mid = 3`, `9 > 8` → `[2, 2]`. The answer is **2**.
+
+    ### Another way: Newton's method
+    Repeating `k = (k + x / k) / 2` until `k · k <= x` converges very fast.
+
+    ### Complexity
+    - Time: **O(log x)**.
+    - Space: **O(1)**.

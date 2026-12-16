@@ -1,0 +1,88 @@
+id: 206
+slug: car-pooling
+difficulty: medium
+tags: [array, sorting, prefix-sum, heap, simulation, interval]
+title:
+  uz: Yo'lovchilarni tashish
+  en: Car Pooling
+function:
+  name: carPooling
+  params:
+    - {name: trips, type: "int[][]"}
+    - {name: capacity, type: int}
+  returns: bool
+statement:
+  uz: |
+    Mashinada haydovchidan tashqari `capacity` ta bo'sh o'rin bor. Mashina faqat **sharqqa** (koordinata o'sadigan tomonga) yuradi, orqaga qaytmaydi.
+
+    `trips[i] = [passengers, from, to]` — `passengers` ta yo'lovchini `from` nuqtada olib, `to` nuqtada tushirish kerak. `to` nuqtada tushadigan yo'lovchilar o'sha nuqtada chiqadiganlardan **oldin** tushadi.
+
+    Hamma safarlarni bajarish mumkin bo'lsa (hech qachon yo'lovchilar soni `capacity` dan oshmasa) `true`, aks holda `false` qaytaring.
+
+    ![1-misol: 3 dan 5 gacha mashinada 5 kishi — sig'imi 4 dan ko'p](img/car-pool.webp)
+  en: |
+    A car has `capacity` empty seats besides the driver. It only drives **east** (towards growing coordinates) and never turns back.
+
+    `trips[i] = [passengers, from, to]` — pick up `passengers` people at point `from` and drop them off at point `to`. People leaving at `to` get out **before** new people get in at the same point.
+
+    Return `true` if all trips can be done (the number of passengers never exceeds `capacity`), and `false` otherwise.
+
+    ![Example 1: from 3 to 5 the car holds 5 people — more than the capacity 4](img/car-pool.webp)
+constraints:
+  - "1 <= trips.length <= 10^5"
+  - "1 <= passengers <= 100"
+  - "0 <= from < to <= 10^9"
+  - "1 <= capacity <= 10^7"
+examples:
+  - input: {trips: [[2, 1, 5], [3, 3, 7]], capacity: 4}
+    explanation:
+      uz: "3 dan 5 gacha mashinada 2 + 3 = 5 kishi bo'ladi — 4 dan ko'p."
+      en: "From 3 to 5 there are 2 + 3 = 5 people in the car — more than 4."
+  - input: {trips: [[2, 1, 5], [3, 3, 7]], capacity: 5}
+  - input: {trips: [[2, 1, 5], [3, 5, 7]], capacity: 3}
+    explanation:
+      uz: "5 nuqtada avval 2 kishi tushadi, keyin 3 kishi chiqadi — hech qachon 3 dan oshmaydi."
+      en: "At point 5 two people get out first, then three get in — never more than 3."
+hints:
+  - uz: "Yo'lovchilar soni faqat `from` va `to` nuqtalarda o'zgaradi. Har bir safarni ikki hodisaga ajrating: `(from, +p)` va `(to, −p)`."
+    en: "The number of passengers changes only at `from` and `to` points. Split each trip into two events: `(from, +p)` and `(to, −p)`."
+  - uz: "Hodisalarni koordinata bo'yicha saralang; bir nuqtada tushish (`−p`) chiqishdan oldin kelsin. Joriy yig'indini kuzatib boring."
+    en: "Sort the events by coordinate; at one point a drop-off (`−p`) comes before a pick-up. Track the running total."
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Nega oddiy massiv yetmaydi
+    Koordinatalar `10^9` gacha bo'lgani uchun har bir nuqta uchun hisoblagich (farqlar massivi) yaratib bo'lmaydi — xotira yetmaydi. Lekin yo'lovchilar soni faqat `2n` ta nuqtada o'zgaradi.
+
+    ### Hodisalar
+    Har bir safar ikki hodisa beradi: `(from, +p)` va `(to, −p)`. Ularni koordinata bo'yicha saralaymiz, teng koordinatada **manfiy** hodisalar oldin — chunki yo'lovchilar avval tushadi. `(koordinata, o'zgarish)` juftliklarini oddiy saralash aynan shunday tartib beradi: `−p < +p`.
+
+    Hodisalarni ketma-ket qo'shib boramiz; yig'indi biror marta `capacity` dan oshsa — `false`.
+
+    ### Muqobil
+    Koordinatalarni siqib (faqat uchraydiganlarini raqamlab), siqilgan farqlar massivi bilan ham ishlash mumkin — g'oya bir xil.
+
+    ### Ko'p uchraydigan xato
+    Bir nuqtada avval chiqarib, keyin tushirish. 3-misolda bunday tartib 5 kishini ko'rsatadi va noto'g'ri `false` beradi.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — saralash.
+    - Xotira: **O(n)**.
+  en: |
+    ### Why a plain array is not enough
+    Coordinates go up to `10^9`, so a counter per point (a difference array) does not fit in memory. But the number of passengers changes at only `2n` points.
+
+    ### Events
+    Each trip gives two events: `(from, +p)` and `(to, −p)`. Sort them by coordinate, with **negative** events first at equal coordinates — people get out first. Plain sorting of `(coordinate, change)` pairs gives exactly that order: `−p < +p`.
+
+    Add the events up one by one; if the total ever exceeds `capacity` — `false`.
+
+    ### An alternative
+    Compress the coordinates (number only those that appear) and use a compressed difference array — the same idea.
+
+    ### A common mistake
+    Picking up before dropping off at the same point. In example 3 that order shows 5 people and wrongly gives `false`.
+
+    ### Complexity
+    - Time: **O(n log n)** — the sorting.
+    - Space: **O(n)**.

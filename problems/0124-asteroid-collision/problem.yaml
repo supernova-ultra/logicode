@@ -1,0 +1,97 @@
+id: 124
+slug: asteroid-collision
+difficulty: medium
+tags: [array, stack, simulation]
+title:
+  uz: Asteroidlar to'qnashuvi
+  en: Asteroid Collision
+function:
+  name: asteroidCollision
+  params:
+    - {name: asteroids, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    ![Bir qatorda harakatlanayotgan asteroidlar va to'qnashuv](img/space.webp)
+
+    Bir qatorda asteroidlar uchmoqda. `asteroids[i]` ning moduli — asteroid o'lchami, ishorasi — yo'nalishi: musbat — o'ngga, manfiy — chapga. Hammasi bir xil tezlikda.
+
+    Ikki asteroid to'qnashganda kichigi portlaydi; teng bo'lsa — ikkalasi ham. Bir yo'nalishda uchayotganlar hech qachon to'qnashmaydi.
+
+    Barcha to'qnashuvlardan keyin qolgan asteroidlarni chapdan o'ngga tartibda qaytaring.
+  en: |
+    ![Asteroids moving in a row and a collision](img/space.webp)
+
+    Asteroids fly in a row. The absolute value of `asteroids[i]` is its size and the sign is its direction: positive — right, negative — left. All move at the same speed.
+
+    When two asteroids collide, the smaller one explodes; if they are equal, both do. Asteroids moving in the same direction never meet.
+
+    Return the asteroids left after all collisions, from left to right.
+constraints:
+  - "2 <= asteroids.length <= 10^4"
+  - "-1000 <= asteroids[i] <= 1000, asteroids[i] != 0"
+examples:
+  - input: {asteroids: [5, 10, -5]}
+    explanation:
+      uz: "10 va −5 to'qnashadi, 10 qoladi. 5 va 10 bir tomonga uchadi."
+      en: "10 and −5 collide and 10 stays. 5 and 10 fly the same way."
+  - input: {asteroids: [8, -8]}
+  - input: {asteroids: [10, 2, -5]}
+    explanation:
+      uz: "2 va −5: −5 qoladi. Keyin 10 va −5: 10 qoladi."
+      en: "2 and −5: −5 stays. Then 10 and −5: 10 stays."
+  - input: {asteroids: [-2, -1, 1, 2]}
+    explanation:
+      uz: "Chapdagilar chapga, o'ngdagilar o'ngga uchadi — hech kim to'qnashmaydi."
+      en: "The left ones fly left and the right ones fly right — nobody meets."
+hints:
+  - uz: To'qnashuv faqat o'ngga uchayotgan asteroiddan **keyin** chapga uchayotgani kelganda bo'ladi.
+    en: A collision happens only when a left-moving asteroid comes **after** a right-moving one.
+  - uz: Omon qolganlarni stekda saqlang. Yangi manfiy asteroid stek tepasidagi musbatlar bilan, u portlaguncha yoki ular tugaguncha to'qnashadi.
+    en: Keep the survivors on a stack. A new negative asteroid fights the positive ones on top of the stack until it explodes or they run out.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Kim kim bilan to'qnashadi
+    Ikki asteroid faqat chapdagisi o'ngga (`> 0`), o'ngdagisi chapga (`< 0`) uchsa uchrashadi. Boshqa barcha juftliklar bir-biridan uzoqlashadi yoki bir yo'nalishda uchadi.
+
+    ### Stek
+    Chapdan o'ngga yuramiz va hozircha omon qolganlarni stekda saqlaymiz. Yangi asteroid `a`:
+    - `a > 0` — hozircha hech kim bilan to'qnashmaydi, stekka qo'yamiz,
+    - `a < 0` — stek tepasida musbat `top` bor ekan:
+      - `top < |a|` — `top` portlaydi, olib tashlab davom etamiz,
+      - `top == |a|` — ikkalasi portlaydi, to'xtaymiz,
+      - `top > |a|` — `a` portlaydi, to'xtaymiz.
+
+      Agar `a` omon qolsa (stekda musbat qolmagan bo'lsa), uni stekka qo'yamiz.
+
+    Har bir asteroid stekka bir marta tushadi va ko'pi bilan bir marta chiqadi — O(n).
+
+    ### Misolda ko'rib chiqamiz
+    `[10, 2, -5]`: stek `[10, 2]`, keyin `-5`: `2 < 5` — 2 portlaydi; `10 > 5` — −5 portlaydi. Javob `[10]`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Who meets whom
+    Two asteroids meet only if the left one flies right (`> 0`) and the right one flies left (`< 0`). Every other pair moves apart or flies the same way.
+
+    ### A stack
+    Walk from left to right and keep the survivors so far on a stack. For a new asteroid `a`:
+    - `a > 0` — it meets nobody for now, push it,
+    - `a < 0` — while the top of the stack is a positive `top`:
+      - `top < |a|` — `top` explodes, pop it and go on,
+      - `top == |a|` — both explode, stop,
+      - `top > |a|` — `a` explodes, stop.
+
+      If `a` survives (no positive one is left on the stack), push it.
+
+    Every asteroid is pushed once and popped at most once — O(n).
+
+    ### Walkthrough
+    `[10, 2, -5]`: the stack is `[10, 2]`, then `-5`: `2 < 5` — 2 explodes; `10 > 5` — −5 explodes. The answer is `[10]`.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

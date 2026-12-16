@@ -1,0 +1,108 @@
+id: 87
+slug: add-two-numbers
+difficulty: medium
+tags: [linked-list, math, recursion]
+title:
+  uz: Ikki sonni qo'shish
+  en: Add Two Numbers
+function:
+  name: addTwoNumbers
+  params:
+    - {name: l1, type: ListNode}
+    - {name: l2, type: ListNode}
+  returns: ListNode
+statement:
+  uz: |
+    Ikki manfiy bo'lmagan butun son bog'langan ro'yxatlar `l1` va `l2` ko'rinishida berilgan: raqamlar **teskari tartibda** saqlanadi, har bir tugunda bitta raqam. Masalan, `[2, 4, 3]` — bu `342`.
+
+    Ikki sonni qo'shing va yig'indini xuddi shunday ro'yxat ko'rinishida qaytaring. Sonlar (nolning o'zidan tashqari) `0` bilan boshlanmaydi.
+
+    ![342 + 465 = 807: raqamlar oxiridan qo'shiladi, o'nlik keyingi xonaga o'tadi](img/add-two.webp)
+  en: |
+    Two non-negative integers are given as linked lists `l1` and `l2`: the digits are stored in **reverse order**, one digit per node. For example, `[2, 4, 3]` is `342`.
+
+    Add the two numbers and return the sum as a list of the same kind. The numbers have no leading zeros, except the number zero itself.
+
+    ![342 + 465 = 807: the digits are added from the last one, the carry moves to the next place](img/add-two.webp)
+constraints:
+  - "1 <= list length <= 100"
+  - "0 <= Node.val <= 9"
+  - "The numbers have no leading zeros"
+examples:
+  - input: {l1: [2, 4, 3], l2: [5, 6, 4]}
+    explanation:
+      uz: 342 + 465 = 807.
+      en: 342 + 465 = 807.
+  - input: {l1: [0], l2: [0]}
+  - input: {l1: [9, 9, 9, 9, 9, 9, 9], l2: [9, 9, 9, 9]}
+hints:
+  - uz: Sonlar 100 xonali bo'lishi mumkin — `long` ga sig'maydi. Ustunda qo'shishdagidek raqamma-raqam qo'shing.
+    en: The numbers may have 100 digits — they do not fit in a `long`. Add digit by digit, like column addition.
+  - uz: Oxirida o'nlik (`carry`) qolsa, uni ham alohida tugun qilib qo'shishni unutmang.
+    en: If a carry is left at the end, do not forget to add it as one more node.
+complexity: {time: "O(max(m, n))", space: "O(max(m, n))"}
+editorial:
+  uz: |
+    ### G'oya: ustunda qo'shish
+    Raqamlar teskari saqlangani juda qulay: ro'yxat boshi — birlar xonasi, ya'ni qo'shish aynan shu yerdan boshlanadi.
+
+    `carry = 0`. Ikkala ro'yxat yoki `carry` tugamaguncha:
+    1. `sum = carry + (l1 ning raqami yoki 0) + (l2 ning raqami yoki 0)`.
+    2. Natijaga `sum % 10` raqamli tugun qo'shamiz.
+    3. `carry = sum / 10`.
+    4. Ro'yxatlarda oldinga suramiz.
+
+    ### Nega songa aylantirmaymiz?
+    100 xonali son hech qaysi butun turga sig'maydi. Raqamma-raqam qo'shish esa istalgan uzunlikda ishlaydi.
+
+    ### Misolda ko'rib chiqamiz
+    `[9, 9, 9, 9, 9, 9, 9] + [9, 9, 9, 9]` (9999999 + 9999):
+
+    | xona | raqamlar | sum | raqam | carry |
+    |---|---|---|---|---|
+    | 1 | 9 + 9 | 18 | 8 | 1 |
+    | 2 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 3 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 4 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 5 | 9 + 1 | 10 | 0 | 1 |
+    | 6 | 9 + 1 | 10 | 0 | 1 |
+    | 7 | 9 + 1 | 10 | 0 | 1 |
+    | 8 | 1 | 1 | 1 | 0 |
+
+    Javob: **[8, 9, 9, 9, 0, 0, 0, 1]** — 10009998.
+
+    ### Murakkablik
+    - Vaqt: **O(max(m, n))**.
+    - Xotira: **O(max(m, n))** — javob ro'yxati.
+  en: |
+    ### Idea: column addition
+    Storing the digits in reverse is very handy: the head of the list is the ones place, which is exactly where addition starts.
+
+    `carry = 0`. While either list or the `carry` remains:
+    1. `sum = carry + (digit of l1 or 0) + (digit of l2 or 0)`.
+    2. Append a node with digit `sum % 10` to the result.
+    3. `carry = sum / 10`.
+    4. Move forward in the lists.
+
+    ### Why not convert to numbers?
+    A 100-digit number does not fit in any integer type. Digit-by-digit addition works for any length.
+
+    ### Walkthrough
+    `[9, 9, 9, 9, 9, 9, 9] + [9, 9, 9, 9]` (9999999 + 9999):
+
+    | place | digits | sum | digit | carry |
+    |---|---|---|---|---|
+    | 1 | 9 + 9 | 18 | 8 | 1 |
+    | 2 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 3 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 4 | 9 + 9 + 1 | 19 | 9 | 1 |
+    | 5 | 9 + 1 | 10 | 0 | 1 |
+    | 6 | 9 + 1 | 10 | 0 | 1 |
+    | 7 | 9 + 1 | 10 | 0 | 1 |
+    | 8 | 1 | 1 | 1 | 0 |
+
+    The answer is **[8, 9, 9, 9, 0, 0, 0, 1]** — 10009998.
+
+    ### Complexity
+    - Time: **O(max(m, n))**.
+    - Space: **O(max(m, n))** — the result list.

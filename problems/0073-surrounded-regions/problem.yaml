@@ -1,0 +1,81 @@
+id: 73
+slug: surrounded-regions
+difficulty: medium
+tags: [array, matrix, bfs, dfs, union-find]
+title:
+  uz: O'ralgan hududlar
+  en: Surrounded Regions
+function:
+  name: solve
+  params:
+    - {name: board, type: "char[][]"}
+  returns: void
+  outputParam: 0
+statement:
+  uz: |
+    `'X'` va `'O'` harflaridan iborat `m × n` jadval `board` berilgan. Qo'shni (yuqori, pastki, chap, o'ng) `'O'` kataklar **hudud** hosil qiladi. Hudud **o'ralgan**, agar uning birorta katagi ham jadval chetida bo'lmasa.
+
+    Barcha o'ralgan hududlarni `'X'` ga aylantiring. Jadvalni **joyida** o'zgartiring, hech narsa qaytarmang.
+
+    ![Chap tomonda — boshlang'ich jadval, o'ngda — natija. Chetga tegib turgan O saqlanib qoladi](img/surrounded.webp)
+  en: |
+    Given an `m × n` grid `board` of the letters `'X'` and `'O'`. Neighbouring (up, down, left, right) `'O'` cells form a **region**. A region is **surrounded** if none of its cells is on the border of the grid.
+
+    Turn every surrounded region into `'X'`. Change the grid **in place** and return nothing.
+
+    ![On the left is the starting grid, on the right the result. The O touching the border stays](img/surrounded.webp)
+constraints:
+  - "1 <= m, n <= 200"
+  - "board[i][j] is 'X' or 'O'"
+examples:
+  - input:
+      board:
+        - ["X", "X", "X", "X"]
+        - ["X", "O", "O", "X"]
+        - ["X", "X", "O", "X"]
+        - ["X", "O", "X", "X"]
+    explanation:
+      uz: Pastki chapdagi O chetda turibdi — u qoladi. O'rtadagi uchta O o'ralgan — ular X ga aylanadi.
+      en: The O at the bottom left is on the border — it stays. The three O in the middle are surrounded — they turn into X.
+  - input: {board: [["X"]]}
+hints:
+  - uz: Qaysi `'O'` lar **o'ralmagan**? Ular chetdagi `'O'` bilan bog'langan.
+    en: Which `'O'` cells are **not** surrounded? They are connected to an `'O'` on the border.
+  - uz: Chetdagi har bir `'O'` dan qidiruv boshlab, unga bog'langan kataklarni vaqtincha boshqa belgi bilan belgilang.
+    en: Start a search from every border `'O'` and mark the cells connected to it with a temporary symbol.
+complexity: {time: "O(m · n)", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### G'oya: chetdan "qutqarish"
+    O'ralgan hududlarni to'g'ridan-to'g'ri qidirish o'rniga, **o'ralmagan** kataklarni topamiz: bular chetdagi biror `'O'` ga qo'shnilar orqali bog'langan `'O'` lar.
+
+    ### Qadamlar
+    1. Chetdagi (birinchi/oxirgi qator, birinchi/oxirgi ustun) har bir `'O'` ni navbatga qo'yib, `'#'` deb belgilang.
+    2. BFS: navbatdagi katakning `'O'` qo'shnilarini ham `'#'` qilib, navbatga qo'shing.
+    3. Butun jadvalni aylaning:
+       - `'O'` → `'X'` (bular o'ralgan — chetga yo'li yo'q);
+       - `'#'` → `'O'` (qutqarilganlar qaytadi).
+
+    ### Nega rekursiya emas, BFS?
+    `200 × 200` jadvalda bitta ilonsimon hudud 20 000 dan ortiq katakdan iborat bo'lishi mumkin. Rekursiv DFS shuncha chuqurlikka tushadi va ba'zi tillarda stek to'lib ketadi. Navbat bilan BFS bu muammodan xoli.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(m · n)** — eng yomon holatda navbat.
+  en: |
+    ### Idea: "rescue" from the border
+    Instead of looking for surrounded regions directly, find the cells that are **not** surrounded: the `'O'` cells connected through neighbours to some `'O'` on the border.
+
+    ### Steps
+    1. Put every `'O'` on the border (first/last row, first/last column) into a queue and mark it `'#'`.
+    2. BFS: mark the `'O'` neighbours of each queued cell as `'#'` too and queue them.
+    3. Walk the whole grid:
+       - `'O'` → `'X'` (these are surrounded — no way to the border);
+       - `'#'` → `'O'` (the rescued cells come back).
+
+    ### Why BFS and not recursion?
+    On a `200 × 200` grid one snake-shaped region can have more than 20 000 cells. A recursive DFS goes that deep, and in some languages the stack overflows. A BFS with a queue has no such problem.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(m · n)** — the queue in the worst case.

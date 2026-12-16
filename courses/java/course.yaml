@@ -1,0 +1,8 @@
+id: java
+order: 2
+title: Java
+language: java
+color: "#E76F00"
+available: false
+tagline: "Eng ko'p ishlatiladigan korporativ til. Kuchli tiplash, OOP va ulkan ekotizim."
+modules: []

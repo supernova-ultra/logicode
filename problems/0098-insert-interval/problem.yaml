@@ -1,0 +1,90 @@
+id: 98
+slug: insert-interval
+difficulty: medium
+tags: [array, interval]
+title:
+  uz: Oraliq qo'shish
+  en: Insert Interval
+function:
+  name: insert
+  params:
+    - {name: intervals, type: "int[][]"}
+    - {name: newInterval, type: "int[]"}
+  returns: "int[][]"
+statement:
+  uz: |
+    Kesishmaydigan oraliqlar massivi `intervals` boshlanishi bo'yicha **saralangan** holda berilgan. Unga yangi oraliq `newInterval = [start, end]` ni qo'shing.
+
+    Natija ham saralangan va kesishmaydigan bo'lsin — kerak bo'lsa, oraliqlarni birlashtiring. Bir nuqtada tegib turgan oraliqlar (masalan, `[1, 2]` va `[2, 3]`) ham birlashtiriladi.
+
+    ![[4, 8] qo'shilganda [3, 5], [6, 7] va [8, 10] bilan birlashib [3, 10] bo'ladi](img/insert.webp)
+  en: |
+    You are given an array of non-overlapping intervals `intervals`, **sorted** by start. Insert a new interval `newInterval = [start, end]` into it.
+
+    The result must still be sorted and non-overlapping — merge intervals where needed. Intervals that touch at a point (such as `[1, 2]` and `[2, 3]`) are merged too.
+
+    ![Adding [4, 8] merges it with [3, 5], [6, 7] and [8, 10] into [3, 10]](img/insert.webp)
+constraints:
+  - "0 <= intervals.length <= 10^5"
+  - "intervals[i].length == 2, newInterval.length == 2"
+  - "0 <= start <= end <= 10^5"
+  - "intervals is sorted by start, and its intervals do not overlap or touch."
+examples:
+  - input: {intervals: [[1, 3], [6, 9]], newInterval: [2, 5]}
+    explanation:
+      uz: "[2, 5] oraliq [1, 3] bilan kesishadi — ular [1, 5] ga birlashadi."
+      en: "[2, 5] overlaps [1, 3] — they merge into [1, 5]."
+  - input: {intervals: [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], newInterval: [4, 8]}
+    explanation:
+      uz: "[4, 8] oraliq [3, 5], [6, 7] va [8, 10] ni qoplaydi — hammasi [3, 10] bo'ladi."
+      en: "[4, 8] covers [3, 5], [6, 7] and [8, 10] — together they become [3, 10]."
+  - input: {intervals: [], newInterval: [5, 7]}
+hints:
+  - uz: Massivni uch qismga bo'ling — yangi oraliqdan butunlay **chapda** turganlar, u bilan **kesishadiganlar** va butunlay **o'ngda** turganlar.
+    en: Split the array into three parts — the intervals entirely to the **left** of the new one, those that **overlap** it, and those entirely to the **right**.
+  - uz: Kesishadiganlarni yangi oraliq bilan birlashtirish uchun boshlanishlarning minimumini va oxirlarning maksimumini oling.
+    en: To merge the overlapping ones with the new interval, take the minimum of the starts and the maximum of the ends.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Uch qism
+    Massiv saralangan, shuning uchun yangi oraliq `[s, e]` ga nisbatan oraliqlar uch guruhga bo'linadi va ular **ketma-ket** keladi:
+    1. **chapdagilar** — `end < s`: o'zgarishsiz natijaga o'tadi,
+    2. **kesishadiganlar** — `start <= e` va `end >= s`: yangi oraliq bilan birlashadi,
+    3. **o'ngdagilar** — `start > e`: o'zgarishsiz qo'shiladi.
+
+    ### Birlashtirish
+    Ikkinchi guruhdagi har bir oraliq uchun `s = min(s, start)`, `e = max(e, end)`. Guruh tugagach, `[s, e]` ni natijaga yozamiz.
+
+    ### Misolda ko'rib chiqamiz
+    `intervals = [[1,2], [3,5], [6,7], [8,10], [12,16]]`, `newInterval = [4, 8]`:
+    - `[1, 2]`: `2 < 4` — chapda,
+    - `[3, 5]`, `[6, 7]`, `[8, 10]`: kesishadi → `[min(4,3), max(8,10)] = [3, 10]`,
+    - `[12, 16]`: `12 > 10` — o'ngda.
+
+    Natija: `[[1,2], [3,10], [12,16]]`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — bitta o'tish.
+    - Xotira: **O(n)** — natija uchun.
+  en: |
+    ### Three parts
+    The array is sorted, so relative to the new interval `[s, e]` the intervals fall into three groups that come **one after another**:
+    1. **to the left** — `end < s`: copied to the result unchanged,
+    2. **overlapping** — `start <= e` and `end >= s`: merged with the new interval,
+    3. **to the right** — `start > e`: appended unchanged.
+
+    ### Merging
+    For every interval of the second group set `s = min(s, start)`, `e = max(e, end)`. When the group ends, write `[s, e]` to the result.
+
+    ### Walkthrough
+    `intervals = [[1,2], [3,5], [6,7], [8,10], [12,16]]`, `newInterval = [4, 8]`:
+    - `[1, 2]`: `2 < 4` — on the left,
+    - `[3, 5]`, `[6, 7]`, `[8, 10]`: overlap → `[min(4,3), max(8,10)] = [3, 10]`,
+    - `[12, 16]`: `12 > 10` — on the right.
+
+    The result: `[[1,2], [3,10], [12,16]]`.
+
+    ### Complexity
+    - Time: **O(n)** — one pass.
+    - Space: **O(n)** — for the result.

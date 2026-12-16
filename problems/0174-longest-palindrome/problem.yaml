@@ -1,0 +1,69 @@
+id: 174
+slug: longest-palindrome
+difficulty: easy
+tags: [string, hash-table, greedy, counting]
+title:
+  uz: Eng uzun palindrom
+  en: Longest Palindrome
+function:
+  name: longestPalindrome
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    Kichik va katta lotin harflaridan iborat `s` satri berilgan. Shu harflardan (har birini ko'pi bilan bir marta ishlatib, istalgan tartibda) tuzish mumkin bo'lgan **eng uzun palindrom** uzunligini qaytaring.
+
+    Harflar katta-kichikligi farqlanadi: `"Aa"` palindrom emas.
+  en: |
+    You are given a string `s` of lowercase and uppercase English letters. Return the length of the **longest palindrome** that can be built from these letters (each used at most once, in any order).
+
+    Letters are case sensitive: `"Aa"` is not a palindrome.
+constraints:
+  - "1 <= s.length <= 2 · 10^5"
+  - "s consists of lowercase and uppercase English letters"
+examples:
+  - input: {s: "abccccdd"}
+    explanation:
+      uz: "Masalan, \"dccaccd\" — uzunligi 7."
+      en: "For example \"dccaccd\" — its length is 7."
+  - input: {s: "a"}
+hints:
+  - uz: Palindromda har bir harf chap va o'ng yarmida juft-juft turadi. Qaysi harf juftsiz qolishi mumkin?
+    en: In a palindrome every letter stands in pairs, one in each half. Which letter can be left without a pair?
+  - uz: "Har bir harfdan `count / 2` ta juft olinadi. Kamida bitta harf toq marta uchrasa, o'rtaga yana bitta harf qo'yish mumkin."
+    en: "Each letter gives `count / 2` pairs. If at least one letter appears an odd number of times, one more letter fits in the middle."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Palindrom tuzilishi
+    Palindromning chap yarmi o'ng yarmining ko'zgudagi aksi. Demak har bir harf **juft-juft** ishlatiladi: biri chapda, biri o'ngda. Faqat bitta istisno bor — uzunlik toq bo'lsa, eng o'rtadagi harf juftsiz turadi.
+
+    ### Sanash
+    Har bir harfni sanaymiz. Harf `k` marta uchrasa, undan `k / 2` ta juft (ya'ni `2 · (k / 2)` ta harf) olamiz. Agar biror harf **toq** marta uchragan bo'lsa, uning ortib qolgan bittasini o'rtaga qo'yamiz — javobga yana `1` qo'shiladi (faqat bir marta!).
+
+    ### Misolda
+    `"abccccdd"`: a — 1, b — 1, c — 4, d — 2. Juftlar: `0 + 0 + 4 + 2 = 6`. Toq sanoqli harf bor (a yoki b) — o'rtaga bittasi: **7**.
+
+    ### Ko'p uchraydigan xato
+    Har bir toq sanoqli harf uchun `+1` qo'shib yuborish. O'rta joy bitta — toq sanoqli harflar nechta bo'lmasin, qo'shimcha faqat bitta harf.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 52 ta hisoblagich.
+  en: |
+    ### What a palindrome looks like
+    The left half of a palindrome mirrors the right half. So every letter is used **in pairs**: one on the left, one on the right. There is only one exception — if the length is odd, the very middle letter has no pair.
+
+    ### Counting
+    Count every letter. A letter that appears `k` times gives `k / 2` pairs (that is `2 · (k / 2)` letters). If some letter appears an **odd** number of times, its leftover one goes in the middle — the answer grows by `1` more (only once!).
+
+    ### Walkthrough
+    `"abccccdd"`: a — 1, b — 1, c — 4, d — 2. Pairs: `0 + 0 + 4 + 2 = 6`. There is a letter with an odd count (a or b) — one in the middle: **7**.
+
+    ### A common mistake
+    Adding `+1` for every letter with an odd count. There is only one middle place — however many letters have odd counts, only one extra letter fits.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 52 counters.

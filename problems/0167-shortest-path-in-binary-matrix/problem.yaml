@@ -1,0 +1,77 @@
+id: 167
+slug: shortest-path-in-binary-matrix
+difficulty: medium
+tags: [array, matrix, bfs]
+title:
+  uz: Ikkilik matritsada eng qisqa yo'l
+  en: Shortest Path in Binary Matrix
+function:
+  name: shortestPathBinaryMatrix
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `n × n` o'lchamli `grid` berilgan: `0` — bo'sh katak, `1` — to'siq. Chap yuqori `(0, 0)` dan o'ng pastki `(n − 1, n − 1)` katakkacha eng qisqa **ochiq yo'l** uzunligini qaytaring.
+
+    Ochiq yo'l faqat `0` kataklardan o'tadi va har qadamda **8 ta** qo'shnidan biriga — diagonal bo'ylab ham — o'tadi. Yo'l uzunligi — undagi kataklar soni. Bunday yo'l bo'lmasa — `-1`.
+
+    ![Eng qisqa yo'l to'rtta katakdan o'tadi, bir qadami diagonal](img/clear-path.webp)
+  en: |
+    Given an `n × n` `grid` where `0` is an empty cell and `1` is a wall, return the length of the shortest **clear path** from the top-left `(0, 0)` to the bottom-right `(n − 1, n − 1)`.
+
+    A clear path goes through `0` cells only, and each step moves to one of the **8** neighbours — diagonals included. The length of a path is the number of cells on it. If there is no such path, return `-1`.
+
+    ![The shortest path visits four cells, one step is diagonal](img/clear-path.webp)
+constraints:
+  - "1 <= n <= 300"
+  - "grid[i][j] is 0 or 1"
+examples:
+  - input: {grid: [[0, 1], [1, 0]]}
+    explanation:
+      uz: "Diagonal bo'ylab bitta qadam: 2 ta katak."
+      en: "One diagonal step: 2 cells."
+  - input: {grid: [[0, 0, 0], [1, 1, 0], [1, 1, 0]]}
+  - input: {grid: [[1, 0, 0], [1, 1, 0], [1, 1, 0]]}
+    explanation:
+      uz: "Boshlang'ich katakning o'zi to'siq."
+      en: "The start cell itself is a wall."
+hints:
+  - uz: Barcha qadamlar teng — eng qisqa yo'l BFS bilan topiladi. Qo'shnilar 8 ta.
+    en: All steps are equal — the shortest path is found with BFS. There are 8 neighbours.
+  - uz: Boshlang'ich yoki oxirgi katak `1` bo'lsa — darhol `-1`. `n = 1` va katak `0` bo'lsa — javob `1`.
+    en: If the start or the end cell is `1` — `-1` at once. If `n = 1` and the cell is `0` — the answer is `1`.
+complexity: {time: "O(n²)", space: "O(n²)"}
+editorial:
+  uz: |
+    ### BFS 8 yo'nalishda
+    Har bir qadam bir xil, shuning uchun eng qisqa yo'l — **BFS**. Navbatga `(0, 0)` ni masofa `1` bilan qo'yamiz (yo'l uzunligi kataklar bilan o'lchanadi). Har bir katakdan 8 qo'shniga qaraymiz: `dx, dy ∈ {−1, 0, 1}`, `(0, 0)` dan tashqari.
+
+    Katak navbatga qo'yilganda darhol "ko'rilgan" deb belgilanadi — aks holda u bir necha marta qo'shilib, navbat shishib ketadi.
+
+    ### Chekka holatlar
+    - `grid[0][0] == 1` yoki `grid[n−1][n−1] == 1` — `-1`.
+    - `n = 1` va `grid[0][0] == 0` — javob `1` (yo'l bitta katakdan iborat).
+
+    ### Nega DFS emas
+    DFS birinchi topgan yo'l eng qisqasi bo'lishi shart emas. BFS esa kataklarni masofa bo'yicha qavatma-qavat ochadi: oxirgi katakka birinchi yetganda — bu eng qisqa yo'l.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — har bir katak bir marta, 8 qo'shni.
+    - Xotira: **O(n²)**.
+  en: |
+    ### BFS in 8 directions
+    Every step costs the same, so the shortest path is **BFS**. Put `(0, 0)` in the queue with distance `1` (the length counts cells). From each cell look at 8 neighbours: `dx, dy ∈ {−1, 0, 1}`, except `(0, 0)`.
+
+    Mark a cell as "seen" as soon as it is queued — otherwise it gets added many times and the queue blows up.
+
+    ### Edge cases
+    - `grid[0][0] == 1` or `grid[n−1][n−1] == 1` — `-1`.
+    - `n = 1` and `grid[0][0] == 0` — the answer is `1` (the path is one cell).
+
+    ### Why not DFS
+    The first path a DFS finds need not be the shortest. BFS opens cells layer by layer by distance: the first time it reaches the last cell is the shortest path.
+
+    ### Complexity
+    - Time: **O(n²)** — each cell once, 8 neighbours.
+    - Space: **O(n²)**.

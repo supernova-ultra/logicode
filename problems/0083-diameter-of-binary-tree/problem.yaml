@@ -1,0 +1,83 @@
+id: 83
+slug: diameter-of-binary-tree
+difficulty: easy
+tags: [tree, binary-tree, dfs]
+title:
+  uz: Daraxt diametri
+  en: Diameter of Binary Tree
+function:
+  name: diameterOfBinaryTree
+  params:
+    - {name: root, type: TreeNode}
+  returns: int
+statement:
+  uz: |
+    Binar daraxtning ildizi `root` berilgan. Daraxt **diametri** — istalgan ikki tugun orasidagi eng uzun yo'l uzunligi. Uzunlik yo'ldagi **qirralar** soni bilan o'lchanadi. Yo'l ildizdan o'tishi shart emas.
+
+    ![Eng uzun yo'l 4 → 2 → 1 → 3: uchta qirra](img/diameter.webp)
+  en: |
+    Given the `root` of a binary tree, return its **diameter** — the length of the longest path between any two nodes. The length is the number of **edges** on the path. The path does not have to pass through the root.
+
+    ![The longest path 4 → 2 → 1 → 3: three edges](img/diameter.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "-100 <= Node.val <= 100"
+examples:
+  - input: {root: [1, 2, 3, 4, 5]}
+    explanation:
+      uz: "4 → 2 → 1 → 3 yoki 5 → 2 → 1 → 3: uchta qirra."
+      en: "4 → 2 → 1 → 3 or 5 → 2 → 1 → 3: three edges."
+  - input: {root: [1, 2]}
+hints:
+  - uz: Har bir yo'lning eng yuqori tuguni bor. Shu tugundan o'tuvchi eng uzun yo'l uzunligi — chap va o'ng qism daraxtlar balandliklari yig'indisi.
+    en: Every path has a highest node. The longest path through it is the sum of the heights of its left and right subtrees.
+  - uz: Balandlikni hisoblayotgan rekursiyaning o'zida diametrni ham yangilab boring.
+    en: Update the diameter inside the same recursion that computes the heights.
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### G'oya: balandlik bilan birga
+    `height(node)` — `node` dan eng chuqur bargacha bo'lgan **tugunlar** soni (bo'sh daraxt uchun `0`).
+
+    Eng yuqori tuguni `node` bo'lgan eng uzun yo'l chapga `height(left)` ta, o'ngga `height(right)` ta qirra tushadi. Demak, uning uzunligi `height(left) + height(right)`. Har bir tugunda shu qiymat bilan `best` ni yangilaymiz.
+
+    ### Qadamlar
+    1. `height(node)`:
+       - `node` bo'sh — `0`;
+       - `l = height(left)`, `r = height(right)`;
+       - `best = max(best, l + r)`;
+       - `1 + max(l, r)` ni qaytaring.
+    2. `height(root)` ni chaqirib, `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, 4, 5]`:
+    - `4`, `5`, `3` — barglar, balandligi 1;
+    - `2`: `1 + 1 = 2` qirra, balandligi 2;
+    - `1`: `2 + 1 = 3` qirra → javob **3**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(h)** — rekursiya chuqurligi.
+  en: |
+    ### Idea: together with the height
+    `height(node)` — the number of **nodes** from `node` down to its deepest leaf (`0` for an empty tree).
+
+    The longest path whose highest node is `node` goes `height(left)` edges down to the left and `height(right)` to the right. So its length is `height(left) + height(right)`. Update `best` with this value at every node.
+
+    ### Steps
+    1. `height(node)`:
+       - if `node` is empty, return `0`;
+       - `l = height(left)`, `r = height(right)`;
+       - `best = max(best, l + r)`;
+       - return `1 + max(l, r)`.
+    2. Call `height(root)` and return `best`.
+
+    ### Walkthrough
+    `[1, 2, 3, 4, 5]`:
+    - `4`, `5`, `3` are leaves with height 1;
+    - `2`: `1 + 1 = 2` edges, height 2;
+    - `1`: `2 + 1 = 3` edges → the answer is **3**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(h)** — the recursion depth.

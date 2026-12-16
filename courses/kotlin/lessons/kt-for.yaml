@@ -1,0 +1,532 @@
+id: kt-for
+title: for va repeat — aniq sonli takrorlash
+minutes: 25
+goals:
+  - "`for (i in diapazon)` siklini yozishni o'rganasiz"
+  - "Satr belgilari bo'ylab yurishni o'rganasiz"
+  - "`repeat(n)` va `for`/`while` dan qaysi birini qachon tanlashni bilib olasiz"
+
+blocks:
+  - md: |
+      `while` bilan 1 dan 5 gacha sanash uchun uchta narsani o'zimiz kuzatishimiz kerak edi: hisoblagichni yaratish (`var i = 1`), shartni tekshirish (`i <= 5`) va oshirish (`i++`). Bittasini unutsak — xato yoki cheksiz sikl.
+
+      `for` sikli bularning hammasini o'zi qiladi:
+
+  - compare:
+      - label: for
+        good: true
+        code: |
+          for (i in 1..5) {
+              println(i)
+          }
+      - label: while
+        good: true
+        code: |
+          var i = 1
+          while (i <= 5) {
+              println(i)
+              i++
+          }
+    note: "Ikkalasi ham bir xil natija beradi. `for` qisqaroq va `i++` ni unutib qo'yish imkoniyati yo'q."
+
+  - callout: life
+    title: Navbatdagi har bir mijoz
+    text: |
+      Bank xodimi navbatdagi **har bir** mijozga xizmat ko'rsatadi: 1-mijoz, 2-mijoz, ..., oxirgisigacha. U "keyingisi kim?" deb o'zi sanab o'tirmaydi — elektron tablo navbatdagi raqamni o'zi chiqaradi.
+
+      `for (i in 1..n)` — "1 dan n gacha **har bir** `i` uchun quyidagini bajar".
+
+  - md: |
+      `for (i in 1..5)` ni so'zma-so'z o'qiymiz: "`1..5` diapazonidagi **har bir** `i` uchun". Har iteratsiyada `i` diapazonning navbatdagi elementiga teng bo'ladi.
+
+      - `i` — sikl o'zgaruvchisi. Uni o'zingiz e'lon qilmaysiz (`val`/`var` yo'q), `for` uni o'zi yaratadi.
+      - `i` ni sikl ichida o'zgartirib bo'lmaydi — u faqat o'qish uchun.
+      - Sikl tugagach, `i` mavjud bo'lmaydi.
+
+  - trace:
+      code: |
+        fun main() {
+            var s = 0
+            for (k in 1..4) {
+                s += k
+                println("k=$k, s=$s")
+            }
+            println("Jami: $s")
+        }
+      kinds:
+        s: var
+        k: val
+      steps:
+        - line: 2
+          vars: {s: "0"}
+        - line: 3
+          vars: {s: "0", k: "1"}
+          note: "Birinchi iteratsiya: `k` diapazonning birinchi elementi — 1."
+        - line: 4
+          vars: {s: "1", k: "1"}
+        - line: 5
+          vars: {s: "1", k: "1"}
+          out: "k=1, s=1\n"
+        - line: 3
+          vars: {s: "1", k: "2"}
+          note: "`for` `k` ni o'zi keyingi elementga o'tkazdi — `k++` yozish shart emas."
+        - line: 4
+          vars: {s: "3", k: "2"}
+        - line: 5
+          vars: {s: "3", k: "2"}
+          out: "k=2, s=3\n"
+        - line: 3
+          vars: {s: "3", k: "3"}
+        - line: 4
+          vars: {s: "6", k: "3"}
+        - line: 5
+          vars: {s: "6", k: "3"}
+          out: "k=3, s=6\n"
+        - line: 3
+          vars: {s: "6", k: "4"}
+        - line: 4
+          vars: {s: "10", k: "4"}
+        - line: 5
+          vars: {s: "10", k: "4"}
+          out: "k=4, s=10\n"
+          note: "Bu — oxirgi element. Diapazon tugadi, sikl ham tugaydi."
+        - line: 7
+          vars: {s: "10"}
+          out: "Jami: 10\n"
+          note: "Sikldan tashqarida `k` endi yo'q."
+
+  - md: |
+      ### Barcha diapazonlar ishlaydi
+
+      O'tgan darsdagi barcha diapazonlar `for` bilan ishlaydi:
+
+  - code: |
+      fun main() {
+          for (i in 0..<5) print("$i ")
+          println()
+          for (i in 10 downTo 0 step 2) print("$i ")
+          println()
+          for (c in 'a'..'f') print(c)
+          println()
+      }
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            for (x in 1..9 step 3) {
+                print(x * x)
+                print(" ")
+            }
+            println()
+        }
+      options: ["1 16 49 ", "1 4 9 ", "1 9 81 ", "3 6 9 "]
+      why: "`1..9 step 3` — 1, 4, 7. Kvadratlari: 1, 16, 49."
+
+  - md: |
+      ### Satr bo'ylab yurish
+
+      `for` diapazonlardan tashqari **satr** bo'ylab ham yura oladi: har iteratsiyada navbatdagi **belgi** olinadi.
+
+  - scenarios:
+      code: |
+        fun main() {
+            val soz = readln()
+            var unlilar = 0
+            for (c in soz) {
+                if (c in "aeiouAEIOU") unlilar++
+            }
+            println("$soz: $unlilar ta unli")
+        }
+      cases:
+        - label: "Kotlin"
+          stdin: "Kotlin"
+          note: "`o` va `i` — ikkita unli."
+        - label: "Assalomu alaykum"
+          stdin: "Assalomu alaykum"
+        - label: "rhythm"
+          stdin: "rhythm"
+          note: "Bitta ham unli yo'q."
+
+  - md: |
+      `c in "aeiouAEIOU"` — belgi shu satrda bormi? `in` satrlar bilan ham ishlaydi.
+
+      Indeks ham kerak bo'lsa, `indices` dan foydalaning — u `0..<soz.length` diapazonini beradi:
+
+  - code: |
+      fun main() {
+          val s = "LOGI"
+          for (i in s.indices) {
+              println("$i: ${s[i]}")
+          }
+      }
+
+  - md: |
+      ### Siklda satr yig'ish
+
+      Yig'uvchi faqat son bo'lishi shart emas — **satr** ham bo'lishi mumkin. Bo'sh satrdan (`""`) boshlab, har qadamda unga belgi qo'shib boramiz. `Char` ni satrga `+=` bilan qo'shish mumkin:
+
+  - code: |
+      fun main() {
+          val s = "dasturlash"
+          var unlisiz = ""
+          for (c in s) {
+              if (c !in "aeiou") unlisiz += c
+          }
+          println(unlisiz)
+      }
+
+  - md: |
+      ### repeat — shunchaki n marta
+
+      Ba'zan sanoqning o'zi kerak emas — faqat "n marta bajar". Buning uchun `repeat`:
+
+  - code: |
+      fun main() {
+          repeat(3) {
+              println("Salom!")
+          }
+          repeat(4) { i ->
+              print("[$i]")
+          }
+          println()
+      }
+
+  - md: |
+      `repeat(3) { ... }` — figurali qavs ichidagini 3 marta bajaradi. Iteratsiya raqami kerak bo'lsa, `{ i -> ... }` deb yoziladi (u 0 dan boshlanadi). Bu yozuv aslida **lambda** — uni keyingi bo'limlarda batafsil o'rganamiz.
+
+  - callout: tip
+    title: Qaysi siklni tanlash kerak?
+    text: |
+      - Takrorlashlar soni yoki diapazon **oldindan ma'lum** — `for` (`for (i in 1..n)`).
+      - Satr bo'ylab yurish — `for (c in s)`.
+      - Shunchaki **n marta**, raqam kerak emas — `repeat(n)`.
+      - Qachon to'xtash **shartga bog'liq**, oldindan noma'lum — `while` (`while (n > 0)`).
+
+  - callout: java
+    text: |
+      Java va C++ dagi klassik `for (int i = 0; i < n; i++)` Kotlin'da **yo'q**. Uning o'rniga `for (i in 0..<n)`. Kotlin'ning `for` i Python'dagi `for i in range(n)` ga yaqinroq.
+
+  - callout: mistake
+    text: |
+      **Bittaga xato** (*off-by-one*): `for (i in 0..s.length)` — oxirgi iteratsiyada `s[s.length]` ni o'qishga urinadi va dastur xato bilan to'xtaydi. Indekslar uchun doim `0..<s.length` yoki `s.indices`.
+
+  - md: |
+      ### Xulosa
+
+      - `for (i in a..b) { ... }` — diapazonning har bir elementi uchun. `i` ni `for` o'zi yaratadi va oshiradi.
+      - Har qanday diapazon: `..<`, `downTo`, `step`, belgilar.
+      - `for (c in s)` — satrning har bir belgisi; `for (i in s.indices)` — har bir indeksi.
+      - `repeat(n) { ... }` — n marta.
+      - Soni ma'lum — `for`; shartga bog'liq — `while`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 1..3) print(i * 10)
+          println()
+      }
+    options: ["102030", "10 20 30", "123", "1030"]
+    why: "Har iteratsiyada `i * 10` bo'sh joysiz chiqariladi: 10, 20, 30 → `102030`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var p = 1
+          for (i in 1..5) p *= i
+          println(p)
+      }
+    options: ["120", "15", "24", "5"]
+    why: "1 × 2 × 3 × 4 × 5 = 120. Bu 5 ning faktoriali (5!)."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var n = 0
+          for (c in "dasturlash") {
+              if (c == 's') n++
+          }
+          println(n)
+      }
+    options: ["2", "1", "10", "0"]
+    why: "`dasturlash` so'zida `s` harfi ikki marta uchraydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var count = 0
+          repeat(4) { count += 2 }
+          println(count)
+      }
+    options: ["8", "4", "6", "2"]
+    why: "`repeat(4)` — to'rt marta 2 qo'shiladi: 8."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 5 downTo 1 step 2) print(i)
+          println()
+      }
+    options: ["531", "54321", "135", "53"]
+    why: "5 dan boshlab 2 tadan kamayadi: 5, 3, 1."
+
+  - choice: "Satr `s` ning barcha indekslari bo'ylab yurish uchun qaysi biri **xato**?"
+    options:
+      - "`for (i in s.indices)`"
+      - "`for (i in 0..<s.length)`"
+      - "`for (i in 0..s.length)`"
+      - "`for (i in 0 until s.length)`"
+    answer: 2
+    why: "`0..s.length` oxirgi indeks sifatida `s.length` ni ham oladi — bunday indeks yo'q. Bu klassik \"bittaga xato\"."
+
+  - fill: "1 dan 10 gacha sonlarni chiqaring."
+    code: |
+      fun main() {
+          for (i ___ 1..10) {
+              println(i)
+          }
+      }
+    answer: [in]
+    why: "`for (i in 1..10)` — \"1..10 diapazonidagi har bir i uchun\"."
+
+  - choice: "Foydalanuvchi `0` kiritguncha sonlarni o'qish kerak. Qaysi sikl mos keladi?"
+    options: ["`for (i in 1..n)`", "`repeat(n)`", "`while`", "Sikl kerak emas"]
+    answer: 2
+    why: "Nechta son kiritilishi oldindan noma'lum — to'xtash shartga bog'liq. Bu `while` uchun klassik holat."
+
+tasks:
+  - id: table
+    title: Ko'paytirish jadvali
+    level: 1
+    text: |
+      Son `n` berilgan (1 ≤ n ≤ 100). Uning 1 dan 10 gacha ko'paytirish jadvalini chiqaring:
+
+      ```
+      n x 1 = ...
+      n x 2 = ...
+      ...
+      n x 10 = ...
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..10) {
+              println("$n x $i = ${n * i}")
+          }
+      }
+    tests:
+      - in: "7"
+      - in: "1"
+      - in: "100"
+    rules:
+      - re: '\bfor\b'
+        must: true
+        msg: "`for` siklidan foydalaning."
+    hints:
+      - "`for (i in 1..10) println(\"$n x $i = ${n * i}\")`"
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            for (i in 1..<10) {
+                println("$n x $i = ${n * i}")
+            }
+        }
+
+  - id: factorial
+    title: Faktorial
+    level: 1
+    text: |
+      `n!` (en faktorial) — 1 dan `n` gacha sonlar ko'paytmasi: `5! = 1·2·3·4·5 = 120`. Ta'rifga ko'ra `0! = 1`.
+
+      `n` berilgan (0 ≤ n ≤ 20). `n!` ni chiqaring.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var f = 1L
+          for (i in 1..n) f *= i
+          println(f)
+      }
+    tests:
+      - in: "5"
+      - in: "0"
+      - in: "1"
+      - in: "10"
+      - in: "20"
+    hints:
+      - "Ko'paytmani 1 dan boshlang: `var f = 1L`."
+      - "`n = 0` bo'lsa `1..0` bo'sh — sikl bajarilmaydi, `f` 1 bo'lib qoladi. Aynan kerakli javob!"
+      - "20! ≈ 2.4·10¹⁸ — `Long` kerak."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            var f = 1
+            for (i in 1..n) f *= i
+            println(f)
+        }
+
+  - id: even-sum
+    title: Juft sonlar yig'indisi
+    level: 1
+    text: |
+      `n` berilgan (1 ≤ n ≤ 10⁵). 1 dan `n` gacha barcha **juft** sonlar yig'indisini chiqaring.
+
+      Diqqat: katta `n` da yig'indi 2.5 milliarddan oshadi — `Int` ga sig'maydi, yig'uvchini `Long` qiling (`0L`).
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var s = 0L
+          for (i in 2..n step 2) s += i
+          println(s)
+      }
+    tests:
+      - in: "10"
+      - in: "1"
+      - in: "2"
+      - in: "100000"
+      - in: "7"
+    hints:
+      - "`for (i in 2..n step 2)` — faqat juftlar. Yoki har bir sonni `i % 2 == 0` bilan tekshiring."
+
+  - id: stars
+    title: Yulduzchalar
+    level: 1
+    text: |
+      `n` berilgan (1 ≤ n ≤ 50). `n` ta qator chiqaring: `i`-qatorda `i` ta yulduzcha.
+
+      **Misol:** `n = 3`:
+
+      ```
+      *
+      **
+      ***
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              println("*".repeat(i))
+          }
+      }
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "10"
+    hints:
+      - "`\"*\".repeat(i)` — `i` ta yulduzcha."
+
+  - id: count-char
+    title: Harfni sanash
+    level: 2
+    text: |
+      Birinchi qatorda matn, ikkinchi qatorda bitta harf berilgan. Shu harf matnda necha marta uchrashini chiqaring (katta-kichik harf farqi **yo'q**: `A` va `a` bir xil).
+    solution: |
+      fun main() {
+          val s = readln().lowercase()
+          val c = readln().lowercase()[0]
+          var n = 0
+          for (x in s) {
+              if (x == c) n++
+          }
+          println(n)
+      }
+    tests:
+      - in: "Assalomu alaykum\na"
+      - in: "Kotlin\nK"
+      - in: "Kotlin\nz"
+      - in: "AAAaaa\nA"
+    hints:
+      - "Ikkalasini ham kichik harfga o'tkazing: `lowercase()`."
+      - "`for (x in s) if (x == c) n++`"
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val c = readln()[0]
+            var n = 0
+            for (x in s) {
+                if (x == c) n++
+            }
+            println(n)
+        }
+
+  - id: reverse-str
+    title: Teskari satr
+    level: 2
+    text: |
+      Satr berilgan. Uni teskari tartibda chiqaring. `reversed()` ishlatmang — siklda yeching.
+    solution: |
+      fun main() {
+          val s = readln()
+          for (i in s.length - 1 downTo 0) print(s[i])
+          println()
+      }
+    tests:
+      - in: "Kotlin"
+      - in: "a"
+      - in: "Salom dunyo"
+      - in: "12345"
+    rules:
+      - re: '\breversed\b|\breverse\b'
+        must: false
+        msg: "`reversed()` ishlatmang — sikl bilan yeching."
+    hints:
+      - "Oxirgi indeksdan birinchisigacha: `for (i in s.length - 1 downTo 0)`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            for (i in s.length - 1 downTo 1) print(s[i])
+            println()
+        }
+
+  - id: max-digit
+    title: Eng katta raqam
+    level: 2
+    text: |
+      Juda uzun son satr sifatida berilgan (1000 tagacha raqam — bunday son hech qanday son turiga sig'maydi!). Uning eng katta raqamini va u necha marta uchrashini chiqaring (bitta qatorda, bo'sh joy bilan).
+    solution: |
+      fun main() {
+          val s = readln()
+          var mx = '0'
+          for (c in s) if (c > mx) mx = c
+          var k = 0
+          for (c in s) if (c == mx) k++
+          println("$mx $k")
+      }
+    tests:
+      - in: "3141592653"
+      - in: "0"
+      - in: "999"
+      - in: "1234567890123456789012345678901234567890"
+      - in: "100"
+    hints:
+      - "Belgilarni ham taqqoslash mumkin: `'7' > '3'` — `true`."
+      - "Avval eng kattasini toping, keyin ikkinchi siklda uni sanang."
+
+  - id: fizzbuzz-n
+    title: FizzBuzz to'liq
+    level: 3
+    bonus: true
+    text: |
+      `n` berilgan (1 ≤ n ≤ 1000). 1 dan `n` gacha har bir son uchun alohida qatorda chiqaring: 15 ga bo'linsa `FizzBuzz`, 3 ga — `Fizz`, 5 ga — `Buzz`, aks holda sonning o'zi.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          for (i in 1..n) {
+              println(when {
+                  i % 15 == 0 -> "FizzBuzz"
+                  i % 3 == 0 -> "Fizz"
+                  i % 5 == 0 -> "Buzz"
+                  else -> "$i"
+              })
+          }
+      }
+    tests:
+      - in: "15"
+      - in: "1"
+      - in: "100"
+    hints:
+      - "Siklning ichida 2-bo'lim imtihonidagi `when` ni ishlating."

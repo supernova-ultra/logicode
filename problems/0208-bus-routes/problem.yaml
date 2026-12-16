@@ -1,0 +1,85 @@
+id: 208
+slug: bus-routes
+difficulty: hard
+tags: [array, hash-table, bfs, graph, shortest-path]
+title:
+  uz: Avtobus yo'nalishlari
+  en: Bus Routes
+function:
+  name: numBusesToDestination
+  params:
+    - {name: routes, type: "int[][]"}
+    - {name: source, type: int}
+    - {name: target, type: int}
+  returns: int
+statement:
+  uz: |
+    Shaharda `routes.length` ta avtobus bor. `routes[i]` — `i`-avtobus to'xtaydigan bekatlar ro'yxati; avtobus ular bo'ylab cheksiz aylanadi. Masalan, `routes[0] = [1, 5, 7]` bo'lsa, 0-avtobus `1 → 5 → 7 → 1 → 5 → ...` yo'nalishda yuradi.
+
+    Siz `source` bekatida turibsiz va `target` bekatiga bormoqchisiz. Bekatlar orasida faqat avtobusda yurish mumkin.
+
+    Eng kam nechta avtobusga chiqish kerakligini qaytaring. Yetib borishning iloji bo'lmasa, `-1` qaytaring.
+
+    ![Ikki avtobus 7-bekatda kesishadi: 1 dan 6 ga ikki avtobusda boriladi](img/buses.webp)
+  en: |
+    A city has `routes.length` buses. `routes[i]` is the list of stops where bus `i` stops; the bus goes around them forever. For example, if `routes[0] = [1, 5, 7]`, bus 0 travels `1 → 5 → 7 → 1 → 5 → ...`.
+
+    You stand at stop `source` and want to get to stop `target`. You can travel between stops only by bus.
+
+    Return the smallest number of buses you must take. If it is impossible, return `-1`.
+
+    ![The two buses meet at stop 7: going from 1 to 6 takes two buses](img/buses.webp)
+constraints:
+  - "1 <= routes.length <= 500"
+  - "1 <= routes[i].length <= 10^5, the total length of all routes is at most 10^5"
+  - "all values in one routes[i] are distinct"
+  - "0 <= routes[i][j], source, target < 10^6"
+examples:
+  - input: {routes: [[1, 2, 7], [3, 6, 7]], source: 1, target: 6}
+    explanation:
+      uz: "1-bekatda 0-avtobusga chiqib 7 gacha boramiz, u yerda 1-avtobusga o'tib 6 ga yetamiz — ikkita avtobus."
+      en: "Take bus 0 from stop 1 to stop 7, change to bus 1 there and reach 6 — two buses."
+  - input: {routes: [[7, 12], [4, 5, 15], [6], [15, 19], [9, 12, 13]], source: 15, target: 12}
+  - input: {routes: [[1, 2, 3]], source: 4, target: 4}
+    explanation:
+      uz: "Allaqachon manzildamiz — avtobus kerak emas."
+      en: "We are already there — no bus is needed."
+hints:
+  - uz: "Bekatlar bo'yicha graf qurish (bir avtobusdagi har ikki bekat orasida qirra) juda ko'p qirra beradi: bitta 10^5 bekatli yo'nalishda 10^10. Uchlar sifatida **avtobuslarni** oling."
+    en: "Building a graph of stops (an edge between any two stops of one bus) gives far too many edges: 10^10 for one route of 10^5 stops. Use the **buses** as the nodes."
+  - uz: "`bekat → shu yerdan o'tadigan avtobuslar` lug'atini tuzing. `source` dagi avtobuslardan BFS boshlang. Har bir avtobusni va har bir bekatni faqat bir marta ko'ring."
+    en: "Build a map `stop → buses that stop there`. Start a BFS from the buses at `source`. Visit every bus and every stop only once."
+complexity: {time: "O(S)", space: "O(S)"}
+editorial:
+  uz: |
+    ### Avtobuslar — graf uchlari
+    Bitta avtobusga chiqqach, uning hamma bekatlariga "bir avtobus" narxida yetiladi. Demak, muhimi — **qaysi avtobuslarga** chiqilgani. Ikki avtobus umumiy bekatga ega bo'lsa, biridan ikkinchisiga o'tish mumkin.
+
+    ### BFS
+    1. `source == target` bo'lsa — javob `0`.
+    2. `stop → [avtobuslar]` lug'atini tuzamiz.
+    3. Navbatga `source` dan o'tadigan barcha avtobuslarni `1` masofa bilan qo'yamiz.
+    4. Navbatdan avtobus `b` olamiz. Uning har bir bekati uchun: bekat `target` bo'lsa — javob `dist[b]`. Aks holda, bekat hali ko'rilmagan bo'lsa, undan o'tadigan ko'rilmagan avtobuslarni `dist[b] + 1` bilan navbatga qo'shamiz.
+
+    ### Nega bekatlarni ham belgilash kerak
+    Bekat ko'p avtobuslarga tegishli bo'lishi mumkin. Ko'rilgan bekatning avtobuslar ro'yxatini har safar qayta o'qisak, ish `O(S · avtobuslar)` gacha o'sadi (bu cheklovlarda ~5·10^7 — o'tadi, lekin sekinroq). Har bir bekatni bir marta ko'rish bilan jami ish `O(S)` — barcha yo'nalishlar uzunligi yig'indisi.
+
+    ### Murakkablik
+    - Vaqt: **O(S)**, `S` — barcha yo'nalishlar uzunligi yig'indisi.
+    - Xotira: **O(S)**.
+  en: |
+    ### Buses are the graph nodes
+    Once on a bus, every one of its stops is reachable for the price of "one bus". So what matters is **which buses** you take. Two buses with a common stop let you change from one to the other.
+
+    ### BFS
+    1. If `source == target` — the answer is `0`.
+    2. Build a map `stop → [buses]`.
+    3. Put every bus through `source` into the queue with distance `1`.
+    4. Take bus `b` from the queue. For each of its stops: if the stop is `target` — the answer is `dist[b]`. Otherwise, if the stop was not seen yet, queue its unseen buses with `dist[b] + 1`.
+
+    ### Why stops must be marked too
+    A stop can belong to many buses. Re-reading the bus list of a seen stop every time lets the work grow to `O(S · buses)` (about 5·10^7 here — it passes, but slower). Seeing each stop once keeps the total work `O(S)` — the total length of all routes.
+
+    ### Complexity
+    - Time: **O(S)**, `S` — the total length of all routes.
+    - Space: **O(S)**.

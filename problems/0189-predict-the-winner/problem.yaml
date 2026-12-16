@@ -1,0 +1,94 @@
+id: 189
+slug: predict-the-winner
+difficulty: medium
+tags: [array, dp, recursion, game-theory]
+title:
+  uz: G'olibni oldindan aytish
+  en: Predict the Winner
+function:
+  name: predictTheWinner
+  params:
+    - {name: nums, type: "int[]"}
+  returns: bool
+statement:
+  uz: |
+    ![Ikki o'yinchi va stol ustidagi bir qator kartalar](img/cards.webp)
+
+    Ikki o'yinchi `nums` massivi bilan o'ynaydi. Navbat bilan har bir o'yinchi massivning **chap yoki o'ng chetidagi** sonni olib, o'z hisobiga qo'shadi. Birinchi bo'lib 1-o'yinchi yuradi. Sonlar tugaganda o'yin tugaydi.
+
+    Ikkala o'yinchi ham **eng yaxshi** o'ynaydi. Agar 1-o'yinchi g'olib bo'la olsa, `true` qaytaring. Ochkolar teng bo'lsa ham 1-o'yinchi g'olib hisoblanadi.
+  en: |
+    ![Two players and a row of cards on a table](img/cards.webp)
+
+    Two players play with an array `nums`. Taking turns, each player takes the number at the **left or right end** of the array and adds it to their score. Player 1 moves first. The game ends when no numbers are left.
+
+    Both players play **optimally**. Return `true` if player 1 can win. If the scores are equal, player 1 still counts as the winner.
+constraints:
+  - "1 <= nums.length <= 1000"
+  - "0 <= nums[i] <= 10^7"
+examples:
+  - input: {nums: [1, 5, 2]}
+    explanation:
+      uz: "1-o'yinchi 1 ni olsa, 2-o'yinchi 5 ni oladi; 2 ni olsa, 2-o'yinchi yana 5 ni oladi. Har ikki holatda 1-o'yinchi 3 ga, 2-o'yinchi 5 ga ega — yutqazadi."
+      en: "If player 1 takes 1, player 2 takes 5; if player 1 takes 2, player 2 takes 5 again. Either way player 1 has 3 against 5 and loses."
+  - input: {nums: [1, 5, 233, 7]}
+    explanation:
+      uz: "1-o'yinchi 1 ni oladi. 2-o'yinchi 5 yoki 7 ni olsa ham, 1-o'yinchi 233 ni oladi."
+      en: "Player 1 takes 1. Whether player 2 takes 5 or 7, player 1 then takes 233."
+hints:
+  - uz: "Ochkolarni alohida emas, **farqni** kuzating: `diff(l, r)` — `nums[l..r]` qolganda navbatdagi o'yinchi raqibidan qancha ko'p ochko to'play oladi."
+    en: "Track the **difference** instead of two scores: `diff(l, r)` — how many more points the player to move can collect than the opponent when `nums[l..r]` is left."
+  - uz: "`diff(l, r) = max(nums[l] − diff(l + 1, r), nums[r] − diff(l, r − 1))`. Javob — `diff(0, n − 1) >= 0`."
+    en: "`diff(l, r) = max(nums[l] − diff(l + 1, r), nums[r] − diff(l, r − 1))`. The answer is `diff(0, n − 1) >= 0`."
+complexity: {time: "O(n²)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Nega ochko'z usul ishlamaydi
+    Har gal kattaroq chetni olish yaxshi emas: `[1, 5, 233, 7]` da 7 ni olsangiz, raqib 233 ga yo'l topadi. Eng yaxshi yurish keyingi butun o'yinga bog'liq.
+
+    ### Farq bo'yicha DP
+    O'yin holati — qolgan oraliq `[l, r]`. Kim yurayotgani muhim emas, agar biz "navbatdagi o'yinchi raqibidan **qanchaga ko'p** to'play oladi" degan sonni hisoblasak. `diff(l, r)` deb belgilaylik.
+
+    Navbatdagi o'yinchi `nums[l]` ni olsa, keyin raqib `[l + 1, r]` da navbatdagi o'yinchi bo'ladi va undan `diff(l + 1, r)` ga oldinda bo'ladi. Demak bizning farqimiz `nums[l] − diff(l + 1, r)`. O'ng chet uchun ham xuddi shunday:
+
+    `diff(l, r) = max(nums[l] − diff(l + 1, r), nums[r] − diff(l, r − 1))`, `diff(i, i) = nums[i]`.
+
+    1-o'yinchi g'olib ⇔ `diff(0, n − 1) >= 0`.
+
+    ### Jadval tartibi
+    `diff(l, r)` faqat qisqaroq oraliqlarga bog'liq. `l` ni `n − 1` dan `0` gacha kamaytirib, `r` ni `l` dan oshirib hisoblaymiz — bitta `n` uzunlikdagi massiv yetarli: `dp[r]` ichida `diff(l + 1, r)` turadi, `dp[r − 1]` esa allaqachon `diff(l, r − 1)`.
+
+    ### Misolda
+    `[1, 5, 2]`: `diff(1, 2) = max(5 − 2, 2 − 5) = 3`, `diff(0, 1) = max(1 − 5, 5 − 1) = 4`, `diff(0, 2) = max(1 − 3, 2 − 4) = −2 < 0` — **false**.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — `n²/2` ta oraliq.
+    - Xotira: **O(n)**.
+
+    ### Qiziqarli fakt
+    Agar `n` juft bo'lsa, 1-o'yinchi doim yutqazmaydi: u hamma juft o'rinlardagi yoki hamma toq o'rinlardagi sonlarni olishni ta'minlay oladi va kattaroq yig'indini tanlaydi.
+  en: |
+    ### Why greedy fails
+    Taking the bigger end each time is not safe: in `[1, 5, 233, 7]`, taking 7 opens the way to 233 for the opponent. The best move depends on the whole rest of the game.
+
+    ### DP on the difference
+    A game state is the remaining range `[l, r]`. It does not matter who is to move if we compute "how **many more** points the player to move can collect than the opponent". Call it `diff(l, r)`.
+
+    If the player to move takes `nums[l]`, the opponent becomes the player to move on `[l + 1, r]` and gets ahead by `diff(l + 1, r)`. So our difference is `nums[l] − diff(l + 1, r)`. The same for the right end:
+
+    `diff(l, r) = max(nums[l] − diff(l + 1, r), nums[r] − diff(l, r − 1))`, `diff(i, i) = nums[i]`.
+
+    Player 1 wins ⇔ `diff(0, n − 1) >= 0`.
+
+    ### Table order
+    `diff(l, r)` depends only on shorter ranges. Go with `l` from `n − 1` down to `0` and `r` upwards from `l` — one array of length `n` is enough: `dp[r]` holds `diff(l + 1, r)` and `dp[r − 1]` already holds `diff(l, r − 1)`.
+
+    ### Walkthrough
+    `[1, 5, 2]`: `diff(1, 2) = max(5 − 2, 2 − 5) = 3`, `diff(0, 1) = max(1 − 5, 5 − 1) = 4`, `diff(0, 2) = max(1 − 3, 2 − 4) = −2 < 0` — **false**.
+
+    ### Complexity
+    - Time: **O(n²)** — `n²/2` ranges.
+    - Space: **O(n)**.
+
+    ### A fun fact
+    If `n` is even, player 1 never loses: they can make sure to take all numbers at even positions or all at odd positions, and pick the bigger sum.

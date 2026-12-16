@@ -1,0 +1,367 @@
+id: kt-m2-exam
+kind: exam
+title: "2-bo'lim imtihoni: Qaror qabul qilish"
+minutes: 30
+goals:
+  - "Taqqoslash, mantiqiy amallar, `if`/`else`, `if` ifodasi va `when` bo'yicha bilimingizni tekshirasiz"
+  - Shartlar ko'p bo'lgan amaliy masalalarni yechasiz
+
+blocks:
+  - md: |
+      Bu imtihonda shartlar bilan bog'liq hamma narsa bor. Ko'p savollarda **chegaraviy holatlar** sinaladi — xuddi haqiqiy dasturlashdagidek. Kodni o'qiyotganda har bir shartni xayolan tekshirib chiqing: rostmi yoki yolg'on?
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = 5
+          val b = 5
+          println(a >= b && a != b)
+          println(a >= b || a != b)
+      }
+    options:
+      - "false\ntrue"
+      - "true\ntrue"
+      - "false\nfalse"
+      - "true\nfalse"
+    why: "`5 >= 5` — rost, `5 != 5` — yolg'on. `&&` → `false`, `||` → `true`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 0
+          if (x > 0) println("A")
+          else if (x == 0) println("B")
+          if (x >= 0) println("C")
+          else println("D")
+      }
+    options:
+      - "B\nC"
+      - "B"
+      - "C"
+      - "A\nC"
+    why: "Ikki **alohida** zanjir bor. Birinchisida `x == 0` → `B`. Ikkinchisida `x >= 0` → `C`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 15
+          val s = when {
+              n % 15 == 0 -> "FizzBuzz"
+              n % 3 == 0 -> "Fizz"
+              n % 5 == 0 -> "Buzz"
+              else -> "$n"
+          }
+          println(s)
+      }
+    options: ["FizzBuzz", "Fizz", "Buzz", "15"]
+    why: "15 — 15 ga bo'linadi, birinchi shart rost. Agar `n % 3` birinchi bo'lganda, `Fizz` chiqardi — tartib muhim!"
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val t = 30
+          val k = if (t > 25) "issiq" else if (t > 25) "juda issiq" else "salqin"
+          println(k)
+      }
+    options: ["issiq", "juda issiq", "salqin", "issiq juda issiq"]
+    why: "Birinchi rost shart yutadi. Ikkinchi shart hech qachon tekshirilmaydi — bunday kod xato bilan yozilgan."
+
+  - choice: "`!(a < 10 || b < 10)` qaysi ifodaga teng?"
+    options:
+      - "`a >= 10 || b >= 10`"
+      - "`a >= 10 && b >= 10`"
+      - "`a < 10 && b < 10`"
+      - "`a > 10 && b > 10`"
+    answer: 1
+    why: "\"Ikkalasidan biri 10 dan kichik\" emas — demak **ikkalasi ham** 10 dan kichik emas: `a >= 10 && b >= 10`. Bu De Morgan qonuni."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val oy = 2
+          val kun = when (oy) {
+              2 -> 28
+              4, 6, 9, 11 -> 30
+              else -> 31
+          }
+          println(kun)
+      }
+    options: ["28", "30", "31", "2"]
+    why: "`oy` = 2 — birinchi shox: 28."
+
+  - choice: "Kotlin'da `a > b ? a : b` kabi yozuv bormi?"
+    options:
+      - "Ha, xuddi Java'dagidek"
+      - "Yo'q, uning o'rniga `if (a > b) a else b` ishlatiladi"
+      - "Faqat `when` ichida"
+      - "Ha, lekin faqat sonlar uchun"
+    answer: 1
+    why: "Kotlin'da ternar operator yo'q, chunki `if` ning o'zi qiymat qaytaradi."
+
+  - output: "Kirish: `-3`. Natija qanday?"
+    code: |
+      fun main() {
+          val x = readln().toInt()
+          val r = if (x < 0) {
+              println("manfiy son")
+              x * x
+          } else {
+              x
+          }
+          println(r)
+      }
+    stdin: "-3"
+    options:
+      - "manfiy son\n9"
+      - "9"
+      - "manfiy son\n-3"
+      - "manfiy son"
+    why: "Shart rost: blokdagi `println` bajariladi, oxirgi qator `x * x` = 9 esa `r` ga beriladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val y = 1900
+          println(y % 4 == 0 && y % 100 != 0 || y % 400 == 0)
+      }
+    options: ["true", "false"]
+    why: "1900 — 4 ga bo'linadi, lekin 100 ga ham bo'linadi: birinchi qism yolg'on. 400 ga bo'linmaydi — `false`. 1900 kabisa yili emas."
+
+  - fill: "`when` da 10 dan 19 gacha (ikkalasi ham kiradi) oraliqni yozing."
+    code: |
+      fun main() {
+          val x = 15
+          when (x) {
+              in 10___19 -> println("o'n bilan boshlanadi")
+              else -> println("boshqa")
+          }
+      }
+    answer: [".."]
+    why: "`10..19` — 10 dan 19 gacha, ikkalasi ham kiradi."
+
+tasks:
+  - id: fizzbuzz
+    title: FizzBuzz
+    level: 1
+    text: |
+      Butun son `n` berilgan. Agar u 3 ga ham, 5 ga ham bo'linsa — `FizzBuzz`, faqat 3 ga — `Fizz`, faqat 5 ga — `Buzz`, aks holda sonning o'zini chiqaring.
+
+      Bu — dasturchilar suhbatlarida eng ko'p beriladigan masalalardan biri!
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println(when {
+              n % 15 == 0 -> "FizzBuzz"
+              n % 3 == 0 -> "Fizz"
+              n % 5 == 0 -> "Buzz"
+              else -> "$n"
+          })
+      }
+    tests:
+      - in: "15"
+      - in: "9"
+      - in: "10"
+      - in: "7"
+      - in: "30"
+      - in: "1"
+    hints:
+      - "3 ga ham, 5 ga ham bo'linadigan son — 15 ga bo'linadi. Bu shartni birinchi tekshiring."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println(when {
+                n % 3 == 0 -> "Fizz"
+                n % 5 == 0 -> "Buzz"
+                n % 15 == 0 -> "FizzBuzz"
+                else -> "$n"
+            })
+        }
+
+  - id: triangle-type
+    title: Uchburchak turi
+    level: 2
+    text: |
+      Uchta musbat butun son — kesmalar uzunligi bitta qatorda berilgan. Ulardan uchburchak yasash mumkin bo'lmasa — `yasab bo'lmaydi`. Aks holda uchburchak turini chiqaring:
+
+      - uchala tomon teng — `teng tomonli`
+      - aynan ikki tomon teng — `teng yonli`
+      - hammasi har xil — `turli tomonli`
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val c = p[2].toInt()
+          val javob = when {
+              a + b <= c || a + c <= b || b + c <= a -> "yasab bo'lmaydi"
+              a == b && b == c -> "teng tomonli"
+              a == b || b == c || a == c -> "teng yonli"
+              else -> "turli tomonli"
+          }
+          println(javob)
+      }
+    tests:
+      - in: "3 3 3"
+      - in: "5 5 8"
+      - in: "8 5 5"
+      - in: "5 8 5"
+      - in: "3 4 5"
+      - in: "1 2 3"
+      - in: "1 1 5"
+    hints:
+      - "Avval uchburchak yasash mumkinligini tekshiring — u eng muhim shart."
+      - "`teng tomonli` ni `teng yonli` dan oldin tekshiring."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            val c = p[2].toInt()
+            val javob = when {
+                a == b && b == c -> "teng tomonli"
+                a == b || b == c || a == c -> "teng yonli"
+                a + b <= c || a + c <= b || b + c <= a -> "yasab bo'lmaydi"
+                else -> "turli tomonli"
+            }
+            println(javob)
+        }
+
+  - id: taxi
+    title: Taksi narxi
+    level: 2
+    text: |
+      Taksi narxi masofa (km, butun son) va vaqtga bog'liq. Masofa va soat (0–23) bitta qatorda berilgan.
+
+      - Boshlang'ich to'lov: 5000 so'm (birinchi 2 km shunga kiradi).
+      - 2 km dan keyingi har bir km uchun: 2000 so'm.
+      - Tungi vaqtda (22:00 dan 05:59 gacha, ya'ni soat 22, 23, 0, 1, ..., 5) umumiy narx 1.5 baravar: natijani `* 3 / 2` qilib hisoblang.
+
+      Narxni chiqaring.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val km = p[0].toInt()
+          val soat = p[1].toInt()
+          val narx = 5000 + if (km > 2) (km - 2) * 2000 else 0
+          val tun = soat >= 22 || soat <= 5
+          println(if (tun) narx * 3 / 2 else narx)
+      }
+    tests:
+      - in: "1 12"
+      - in: "2 12"
+      - in: "3 12"
+      - in: "10 23"
+      - in: "10 5"
+      - in: "10 6"
+      - in: "10 21"
+      - in: "0 0"
+    hints:
+      - "Tun sharti: `soat >= 22 || soat <= 5` (`&&` emas — nega?)."
+      - "Masofa narxi: `if (km > 2) (km - 2) * 2000 else 0`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val km = p[0].toInt()
+            val soat = p[1].toInt()
+            val narx = 5000 + if (km > 2) (km - 2) * 2000 else 0
+            val tun = soat >= 22 && soat <= 5
+            println(if (tun) narx * 3 / 2 else narx)
+        }
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val km = p[0].toInt()
+            val soat = p[1].toInt()
+            val narx = 5000 + km * 2000
+            val tun = soat >= 22 || soat <= 5
+            println(if (tun) narx * 3 / 2 else narx)
+        }
+
+  - id: rps
+    title: Tosh, qaychi, qog'oz
+    level: 2
+    text: |
+      Ikki o'yinchining tanlovi bitta qatorda berilgan: `tosh`, `qaychi` yoki `qogoz`. G'olibni aniqlang:
+
+      - tosh qaychini sindiradi, qaychi qog'ozni kesadi, qog'oz toshni o'raydi.
+
+      Birinchi o'yinchi yutsa — `1`, ikkinchisi — `2`, durang bo'lsa — `durang`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0]
+          val b = p[1]
+          val yutadi = (a == "tosh" && b == "qaychi") ||
+              (a == "qaychi" && b == "qogoz") ||
+              (a == "qogoz" && b == "tosh")
+          println(when {
+              a == b -> "durang"
+              yutadi -> "1"
+              else -> "2"
+          })
+      }
+    tests:
+      - in: "tosh qaychi"
+      - in: "qaychi tosh"
+      - in: "qaychi qogoz"
+      - in: "qogoz qaychi"
+      - in: "qogoz tosh"
+      - in: "tosh qogoz"
+      - in: "tosh tosh"
+    hints:
+      - "Birinchi o'yinchi yutadigan uchta holatni `||` bilan birlashtiring. Uzun shartni bir necha qatorga bo'lsangiz, `||` ni qator **oxirida** qoldiring — aks holda Kotlin qatorni tugagan deb hisoblaydi."
+      - "Durangni birinchi tekshiring."
+
+  - id: next-day
+    title: Ertangi sana
+    level: 3
+    text: |
+      Sana `kun oy` ko'rinishida berilgan (kabisa bo'lmagan yil). Ertangi sanani xuddi shu ko'rinishda chiqaring.
+
+      Oylardagi kunlar: fevral — 28, aprel, iyun, sentabr, noyabr — 30, qolganlari — 31. 31-dekabrdan keyin 1-yanvar keladi.
+
+      **Misol:** `28 2` → `1 3`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val d = p[0].toInt()
+          val m = p[1].toInt()
+          val oyda = when (m) {
+              2 -> 28
+              4, 6, 9, 11 -> 30
+              else -> 31
+          }
+          if (d < oyda) {
+              println("${d + 1} $m")
+          } else if (m < 12) {
+              println("1 ${m + 1}")
+          } else {
+              println("1 1")
+          }
+      }
+    tests:
+      - in: "28 2"
+      - in: "31 12"
+      - in: "30 4"
+      - in: "30 1"
+      - in: "31 1"
+      - in: "15 6"
+      - in: "30 11"
+      - in: "27 2"
+    hints:
+      - "Avval shu oyda nechta kun borligini `when` bilan aniqlang."
+      - "Uch holat: oy tugamagan; oy tugadi, lekin yil tugamagan; yil tugadi."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val d = p[0].toInt()
+            val m = p[1].toInt()
+            if (d < 30) println("${d + 1} $m")
+            else if (m < 12) println("1 ${m + 1}")
+            else println("1 1")
+        }

@@ -1,0 +1,68 @@
+id: 50
+slug: longest-common-prefix
+difficulty: easy
+tags: [string]
+title:
+  uz: Eng uzun umumiy prefiks
+  en: Longest Common Prefix
+function:
+  name: longestCommonPrefix
+  params:
+    - {name: strs, type: "string[]"}
+  returns: string
+statement:
+  uz: |
+    Satrlar massivi `strs` berilgan. Ularning hammasi uchun **eng uzun umumiy prefiksni** (boshlang'ich qismni) qaytaring. Umumiy prefiks bo'lmasa, bo'sh satr `""` qaytaring.
+  en: |
+    Given an array of strings `strs`, return the **longest common prefix** (starting part) shared by all of them. If there is none, return the empty string `""`.
+constraints:
+  - "1 <= strs.length <= 200"
+  - "0 <= strs[i].length <= 200"
+  - "strs[i] consists of lowercase English letters"
+examples:
+  - input: {strs: ["flower", "flow", "flight"]}
+  - input: {strs: ["dog", "racecar", "car"]}
+  - input: {strs: ["interview", "internet", "interval"]}
+hints:
+  - uz: Barcha satrlarning birinchi harfini solishtiring, keyin ikkinchisini… Qachon to'xtash kerak?
+    en: Compare the first letter of every string, then the second… When do you stop?
+complexity: {time: "O(S)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: ustun bo'yicha solishtirish
+    Satrlarni bir-birining ostiga yozib, **ustunma-ustun** o'qiymiz:
+    ```
+    f l o w e r
+    f l o w
+    f l i g h t
+    ```
+    0-ustunda hamma joyda `f`, 1-ustunda `l`, 2-ustunda esa `o`, `o`, `i` — farq bor. Demak umumiy prefiks — dastlabki 2 ta harf: `"fl"`.
+
+    ### Qadamlar
+    1. `first = strs[0]`.
+    2. `i = 0, 1, 2, …` uchun:
+       - har bir satr `s` uchun: agar `i == s.length` yoki `s[i] != first[i]` bo'lsa — `first` ning dastlabki `i` ta harfini qaytaring.
+    3. Sikl `first` oxirigacha yetsa — `first` ni qaytaring.
+
+    ### Murakkablik
+    - Vaqt: **O(S)** — `S` barcha satrlardagi harflar soni.
+    - Xotira: **O(1)** (javobdan tashqari).
+  en: |
+    ### Idea: compare column by column
+    Write the strings under each other and read them **column by column**:
+    ```
+    f l o w e r
+    f l o w
+    f l i g h t
+    ```
+    Column 0 is `f` everywhere, column 1 is `l`, but column 2 has `o`, `o`, `i` — a difference. So the common prefix is the first 2 letters: `"fl"`.
+
+    ### Steps
+    1. `first = strs[0]`.
+    2. For `i = 0, 1, 2, …`:
+       - for every string `s`: if `i == s.length` or `s[i] != first[i]`, return the first `i` letters of `first`.
+    3. If the loop reaches the end of `first`, return `first`.
+
+    ### Complexity
+    - Time: **O(S)** — `S` is the total number of letters.
+    - Space: **O(1)** (besides the answer).

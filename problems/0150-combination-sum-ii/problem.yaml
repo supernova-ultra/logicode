@@ -1,0 +1,74 @@
+id: 150
+slug: combination-sum-ii
+difficulty: medium
+tags: [array, backtracking, sorting]
+title:
+  uz: Kombinatsiyalar yig'indisi II
+  en: Combination Sum II
+function:
+  name: combinationSum2
+  params:
+    - {name: candidates, type: "int[]"}
+    - {name: target, type: int}
+  returns: "list<list<int>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    Musbat butun sonlar massivi `candidates` (takrorlanishi mumkin) va `target` berilgan. Yig'indisi `target` ga teng bo'lgan barcha **har xil** kombinatsiyalarni toping.
+
+    Har bir element kombinatsiyada **ko'pi bilan bir marta** ishlatiladi. Bir xil kombinatsiya javobda ikki marta bo'lmasligi kerak. Kombinatsiyalarni ham, ulardagi sonlarni ham istalgan tartibda qaytarish mumkin.
+  en: |
+    Given an array of positive integers `candidates` (which may repeat) and a `target`, find all **distinct** combinations that sum to `target`.
+
+    Each element may be used **at most once** in a combination. The same combination must not appear twice in the answer. The combinations, and the numbers inside them, may be in any order.
+constraints:
+  - "1 <= candidates.length <= 100"
+  - "1 <= candidates[i] <= 50"
+  - "1 <= target <= 30"
+examples:
+  - input: {candidates: [10, 1, 2, 7, 6, 1, 5], target: 8}
+    explanation:
+      uz: "Ikkita 1 bor, shuning uchun [1, 1, 6] mumkin, lekin [1, 7] faqat bir marta yoziladi."
+      en: "There are two 1s, so [1, 1, 6] is possible, but [1, 7] is written only once."
+  - input: {candidates: [2, 5, 2, 1, 2], target: 5}
+hints:
+  - uz: Saralang. Orqaga qaytishda shu darajada bir xil qiymatdan faqat birinchisi bilan boshlang.
+    en: Sort. In backtracking, at one level start only from the first of equal values.
+  - uz: Saralangan massivda joriy son qolgan yig'indidan katta bo'lsa — keyingilari ham katta, tsiklni to'xtating.
+    en: In a sorted array, if the current number is larger than what is left, the rest are larger too — stop the loop.
+complexity: {time: "O(2^n · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Orqaga qaytish
+    `dfs(start, left)` — `start` dan boshlab elementlar tanlaymiz, yig'indidan `left` qoldi:
+    - `left == 0` — kombinatsiya tayyor, javobga qo'shamiz,
+    - `i = start .. n − 1` uchun `candidates[i]` ni olib, `dfs(i + 1, left − candidates[i])`. `i + 1` — har bir element bir marta.
+
+    ### Takrorlanishni yo'qotish
+    Massiv saralangan. Bir darajada (`start` bir xil) bir xil qiymatdan **faqat birinchisini** sinaymiz: `i > start` va `candidates[i] == candidates[i − 1]` — o'tkazib yuboramiz. Ikkinchi 1 bilan boshlangan har bir kombinatsiyani birinchi 1 bilan boshlangani allaqachon topgan.
+
+    Diqqat: `i > start`, `i > 0` emas. Chuqurroq darajada ikkinchi 1 ni olish mumkin — `[1, 1, 6]` shu tarzda topiladi.
+
+    ### Kesish
+    Saralangan bo'lgani uchun `candidates[i] > left` bo'lsa, undan keyingilar ham katta — `break`. Bu katta testlarda juda muhim: 100 ta elementda ham qidiruv tez tugaydi.
+
+    ### Murakkablik
+    - Vaqt: eng yomonida **O(2^n · n)**, amalda kesish tufayli ancha kam (`target <= 30`).
+    - Xotira: **O(n)** — rekursiya, javobdan tashqari.
+  en: |
+    ### Backtracking
+    `dfs(start, left)` — choose elements from `start` on, with `left` still to reach:
+    - `left == 0` — the combination is ready, add it to the answer,
+    - for `i = start .. n − 1` take `candidates[i]` and call `dfs(i + 1, left − candidates[i])`. `i + 1` — each element once.
+
+    ### Removing repeats
+    The array is sorted. At one level (the same `start`) try **only the first** of equal values: if `i > start` and `candidates[i] == candidates[i − 1]` — skip. Every combination starting with the second 1 was already found starting with the first 1.
+
+    Note: `i > start`, not `i > 0`. At a deeper level the second 1 may be taken — that is how `[1, 1, 6]` is found.
+
+    ### Pruning
+    Since the array is sorted, if `candidates[i] > left`, all later ones are larger too — `break`. This matters a lot on big tests: even with 100 elements the search ends fast.
+
+    ### Complexity
+    - Time: **O(2^n · n)** at worst, far less in practice thanks to pruning (`target <= 30`).
+    - Space: **O(n)** — the recursion, apart from the answer.

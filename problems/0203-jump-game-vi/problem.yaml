@@ -1,0 +1,91 @@
+id: 203
+slug: jump-game-vi
+difficulty: medium
+tags: [array, dp, monotonic-queue, sliding-window, heap]
+title:
+  uz: Sakrash o'yini VI
+  en: Jump Game VI
+function:
+  name: maxResult
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    ![Daryodagi toshlar ustidan sakrayotgan qurbaqa](img/frog.webp)
+
+    Butun sonlar massivi `nums` va son `k` berilgan. Siz `0`-indeksda turibsiz. Bir qadamda `i` indeksdan `i + 1, i + 2, ..., i + k` indekslardan biriga (massiv ichida) sakrash mumkin.
+
+    Maqsad — oxirgi `n − 1` indeksga yetish. **Ochko** — siz to'xtagan barcha indekslardagi sonlar yig'indisi (birinchi va oxirgisi ham kiradi).
+
+    Mumkin bo'lgan eng katta ochkoni qaytaring.
+
+    ![0 → 1 → 3 → 5 sakrashlari: 1 − 1 + 4 + 3 = 7](img/jump6.webp)
+  en: |
+    ![A frog leaping across stepping stones in a river](img/frog.webp)
+
+    You are given an integer array `nums` and a number `k`. You stand at index `0`. In one move you can jump from index `i` to any of `i + 1, i + 2, ..., i + k` (inside the array).
+
+    The goal is to reach the last index `n − 1`. Your **score** is the sum of the numbers at all indices you land on (the first and the last included).
+
+    Return the largest possible score.
+
+    ![Jumps 0 → 1 → 3 → 5: 1 − 1 + 4 + 3 = 7](img/jump6.webp)
+constraints:
+  - "1 <= nums.length, k <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [1, -1, -2, 4, -7, 3], k: 2}
+    explanation:
+      uz: "1 → -1 → 4 → 3 yo'li: 1 − 1 + 4 + 3 = 7."
+      en: "The route 1 → -1 → 4 → 3: 1 − 1 + 4 + 3 = 7."
+  - input: {nums: [10, -5, -2, 4, 0, 3], k: 3}
+  - input: {nums: [1, -5, -20, 4, -1, 3, -6, -3], k: 2}
+hints:
+  - uz: "`best[i]` — `i` ga yetgandagi eng katta ochko. `best[i] = nums[i] + max(best[i − k .. i − 1])`. Lekin har safar `k` ta qiymatni ko'rib chiqish `O(n·k)`."
+    en: "`best[i]` — the largest score on reaching `i`. `best[i] = nums[i] + max(best[i − k .. i − 1])`. But scanning `k` values every time is `O(n·k)`."
+  - uz: "Bu — sirpanuvchi oynadagi maksimum. Indekslarni deque da `best` kamayib boradigan tartibda saqlang: oldida — oynaning maksimumi."
+    en: "This is a sliding window maximum. Keep indices in a deque with decreasing `best`: the front is the window's maximum."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### DP
+    `best[0] = nums[0]`, `best[i] = nums[i] + max(best[j] | i − k <= j <= i − 1)`. Javob — `best[n − 1]`.
+
+    ### Nega ochko'z yondashuv xato
+    "Eng yaqin manfiy bo'lmagan songa sakra" kabi qoidalar ishlamaydi: ba'zan kichik manfiy sonni olib, keyingi katta songa yetish kerak, ba'zan esa uzoqroq sakrash foydali.
+
+    ### Monoton deque
+    `max(best[i − k .. i − 1])` — uzunligi `k` bo'lgan sirpanuvchi oynadagi maksimum. Deque da indekslar saqlanadi, ularning `best` qiymatlari kamayib boradi:
+    1. Oldidagi indeks `i − k` dan kichik bo'lsa — oynadan chiqqan, olib tashlaymiz.
+    2. `best[i] = nums[i] + best[front]`.
+    3. Orqadagi indekslarning `best` qiymati `best[i]` dan katta bo'lmasa — olib tashlaymiz: ular endi hech qachon maksimum bo'lmaydi (`i` yangiroq va kamida shunchalik yaxshi).
+    4. `i` ni orqaga qo'shamiz.
+
+    ### Misolda
+    `[1, -1, -2, 4, -7, 3]`, `k = 2`: `best = [1, 0, -1, 4, -3, 7]`. Javob **7**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir indeks deque ga bir marta kiradi va chiqadi.
+    - Xotira: **O(n)**.
+  en: |
+    ### DP
+    `best[0] = nums[0]`, `best[i] = nums[i] + max(best[j] | i − k <= j <= i − 1)`. The answer is `best[n − 1]`.
+
+    ### Why greedy fails
+    Rules like "jump to the nearest non-negative number" do not work: sometimes you must take a small negative to reach a big number after it, and sometimes a longer jump pays off.
+
+    ### A monotonic deque
+    `max(best[i − k .. i − 1])` is the maximum of a sliding window of length `k`. The deque holds indices whose `best` values decrease:
+    1. If the front index is below `i − k`, it left the window — pop it.
+    2. `best[i] = nums[i] + best[front]`.
+    3. Pop back indices whose `best` is not bigger than `best[i]`: they will never be the maximum again (`i` is newer and at least as good).
+    4. Push `i` to the back.
+
+    ### Walkthrough
+    `[1, -1, -2, 4, -7, 3]`, `k = 2`: `best = [1, 0, -1, 4, -3, 7]`. The answer is **7**.
+
+    ### Complexity
+    - Time: **O(n)** — every index enters and leaves the deque once.
+    - Space: **O(n)**.

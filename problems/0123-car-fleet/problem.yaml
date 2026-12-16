@@ -1,0 +1,121 @@
+id: 123
+slug: car-fleet
+difficulty: medium
+tags: [array, stack, sorting]
+title:
+  uz: Mashinalar karvoni
+  en: Car Fleet
+function:
+  name: carFleet
+  params:
+    - {name: target, type: int}
+    - {name: position, type: "int[]"}
+    - {name: speed, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Bir yo'lakli yo'lda mashinalar: tez mashinalar sekiniga yetib oladi](img/road.webp)
+
+    Bir yo'nalishli yo'lda `n` ta mashina `target` nuqtaga qarab ketmoqda. `i`-mashina `position[i]` nuqtada turibdi va soatiga `speed[i]` tezlikda yuradi.
+
+    Mashina oldidagisini quvib o'ta olmaydi: unga yetib olsa, uning orqasidan **o'sha tezlikda** yuradi va ular bitta **karvon** bo'ladi. Bitta yolg'iz mashina ham karvon hisoblanadi. Agar mashina boshqasiga aynan `target` nuqtada yetib olsa, ular bitta karvon bo'lib keladi.
+
+    `target` ga nechta karvon yetib keladi?
+  en: |
+    ![Cars on a one-lane road: fast cars catch up with a slow one](img/road.webp)
+
+    `n` cars drive along a one-way road toward the point `target`. Car `i` starts at `position[i]` and drives at `speed[i]` per hour.
+
+    A car cannot pass the one in front: when it catches up, it follows it at **the same speed** and they form one **fleet**. A single car is a fleet too. If a car catches another exactly at `target`, they arrive as one fleet.
+
+    How many fleets arrive at `target`?
+constraints:
+  - "1 <= n <= 10^5"
+  - "0 < target <= 10^6"
+  - "0 <= position[i] < target, all positions are distinct"
+  - "0 < speed[i] <= 10^6"
+examples:
+  - input: {target: 12, position: [10, 8, 0, 5, 3], speed: [2, 4, 1, 1, 3]}
+    explanation:
+      uz: "10 va 8 dagi mashinalar 12 da uchrashadi (ikkalasi 1 soatda). 0 dagisi yolg'iz keladi. 5 va 3 dagilar 6 da birlashadi. Jami 3 karvon."
+      en: "The cars at 10 and 8 meet at 12 (both take 1 hour). The car at 0 arrives alone. The cars at 5 and 3 join at 6. 3 fleets in total."
+  - input: {target: 10, position: [3], speed: [3]}
+  - input: {target: 100, position: [0, 2, 4], speed: [4, 2, 1]}
+    explanation:
+      uz: "Hammasi 4 dagi sekin mashinaga yetib oladi — bitta karvon."
+      en: "All of them catch up with the slow car at 4 — one fleet."
+hints:
+  - uz: Mashinalarni `target` ga yaqinidan boshlab ko'ring. Har biri yolg'iz qancha vaqtda yetib borardi?
+    en: Look at the cars starting from the one closest to `target`. How long would each take on its own?
+  - uz: Agar mashinaning vaqti oldidagi karvon vaqtidan oshmasa, u shu karvonga qo'shiladi. Oshsa — yangi karvon boshlanadi. Kasrlarni ko'paytirish orqali aniq solishtiring.
+    en: If a car's time is not more than the time of the fleet ahead, it joins that fleet. If it is more — a new fleet starts. Compare the fractions exactly by cross-multiplying.
+complexity: {time: "O(n log n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Har bir mashinaning vaqti
+    Yolg'iz yursa, `i`-mashina `time = (target − position[i]) / speed[i]` soatda yetib borardi.
+
+    ### Oldindan orqaga
+    Mashinalarni pozitsiya bo'yicha **kamayish** tartibida saralaymiz — eng oldingisidan boshlaymiz. Oldingi karvonning yetib kelish vaqti `lead` bo'lsin:
+    - `time <= lead` — mashina `target` gacha karvonga yetib oladi va unga qo'shiladi (karvon tezlashmaydi, `lead` o'zgarmaydi),
+    - `time > lead` — yetib ololmaydi, u **yangi karvon** boshlaydi va `lead = time`.
+
+    Javob — yangi karvonlar soni.
+
+    ### Kasrlarni aniq solishtirish
+    `time` ni haqiqiy son qilib hisoblash yaxlitlash xatosiga olib kelishi mumkin. Ikki kasrni ko'paytirib solishtiramiz:
+
+    `(t − p₁) / s₁ > (t − p₂) / s₂  ⇔  (t − p₁) · s₂ > (t − p₂) · s₁`
+
+    Ko'paytmalar `10^12` gacha — 64 bitli songa sig'adi.
+
+    ### Misolda ko'rib chiqamiz
+    `target = 12`: pozitsiya bo'yicha `10 (1 soat), 8 (1), 5 (7), 3 (3), 0 (12)`.
+
+    | mashina | vaqt | lead | natija |
+    |---|---|---|---|
+    | 10 | 1 | — | yangi karvon |
+    | 8 | 1 | 1 | qo'shiladi |
+    | 5 | 7 | 1 | yangi karvon |
+    | 3 | 3 | 7 | qo'shiladi |
+    | 0 | 12 | 7 | yangi karvon |
+
+    Javob **3**.
+
+    ### Murakkablik
+    - Vaqt: **O(n log n)** — saralash.
+    - Xotira: **O(n)**.
+  en: |
+    ### Each car's time
+    On its own, car `i` would arrive in `time = (target − position[i]) / speed[i]` hours.
+
+    ### From front to back
+    Sort the cars by position in **decreasing** order — start with the one in front. Let `lead` be the arrival time of the fleet ahead:
+    - `time <= lead` — the car catches that fleet before `target` and joins it (the fleet does not speed up, `lead` stays),
+    - `time > lead` — it cannot catch up, it starts a **new fleet** and `lead = time`.
+
+    The answer is the number of new fleets.
+
+    ### Comparing fractions exactly
+    Computing `time` as a floating-point number may cause rounding errors. Compare the two fractions by cross-multiplying:
+
+    `(t − p₁) / s₁ > (t − p₂) / s₂  ⇔  (t − p₁) · s₂ > (t − p₂) · s₁`
+
+    The products reach `10^12` — they fit in a 64-bit number.
+
+    ### Walkthrough
+    `target = 12`: by position `10 (1 hour), 8 (1), 5 (7), 3 (3), 0 (12)`.
+
+    | car | time | lead | result |
+    |---|---|---|---|
+    | 10 | 1 | — | new fleet |
+    | 8 | 1 | 1 | joins |
+    | 5 | 7 | 1 | new fleet |
+    | 3 | 3 | 7 | joins |
+    | 0 | 12 | 7 | new fleet |
+
+    The answer is **3**.
+
+    ### Complexity
+    - Time: **O(n log n)** — the sort.
+    - Space: **O(n)**.

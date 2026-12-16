@@ -1,0 +1,88 @@
+id: 179
+slug: kth-smallest-element-in-a-sorted-matrix
+difficulty: medium
+tags: [array, binary-search, heap, matrix, sorting]
+title:
+  uz: Saralangan matritsadagi k-eng kichik element
+  en: Kth Smallest Element in a Sorted Matrix
+function:
+  name: kthSmallest
+  params:
+    - {name: matrix, type: "int[][]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    `n × n` o'lchamli `matrix` berilgan: har bir qatori va har bir ustuni **o'sish** tartibida saralangan (teng qiymatlar bo'lishi mumkin). Matritsadagi **`k`-eng kichik** elementni qaytaring.
+
+    Bu barcha elementlarni saralaganda `k`-o'rinda turadigan son (takrorlanuvchi qiymatlar ham alohida sanaladi).
+
+    ![Kichik raqamlar — saralangan tartibdagi o'rin; 8-o'rinda 13](img/kth-matrix.webp)
+  en: |
+    You are given an `n × n` `matrix` where every row and every column is sorted in **non-decreasing** order. Return the **`k`-th smallest** element of the matrix.
+
+    It is the number at position `k` when all elements are sorted (repeated values count separately).
+
+    ![Small numbers show the sorted position; position 8 holds 13](img/kth-matrix.webp)
+constraints:
+  - "1 <= n <= 300"
+  - "-10^9 <= matrix[i][j] <= 10^9"
+  - "rows and columns are sorted in non-decreasing order"
+  - "1 <= k <= n²"
+examples:
+  - input: {matrix: [[1, 5, 9], [10, 11, 13], [12, 13, 15]], k: 8}
+    explanation:
+      uz: "Saralangan elementlar: 1, 5, 9, 10, 11, 12, 13, 13, 15. 8-o'rinda 13 turibdi."
+      en: "The sorted elements are 1, 5, 9, 10, 11, 12, 13, 13, 15. Position 8 holds 13."
+  - input: {matrix: [[-5]], k: 1}
+hints:
+  - uz: "Javobni qiymat bo'yicha ikkilik qidiruv bilan izlang: `x` berilganda, matritsada `x` dan katta bo'lmagan elementlar nechta?"
+    en: "Binary search the answer by value: given `x`, how many elements of the matrix are at most `x`?"
+  - uz: "Bu sonni O(n) da sanash mumkin: chap pastki burchakdan boshlab, yuqoriga yoki o'ngga yuring."
+    en: "That count takes O(n): start in the bottom-left corner and move up or right."
+complexity: {time: "O(n log(max − min))", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oddiy usul
+    Hamma `n²` elementni bitta massivga yig'ib saralash — O(n² log n). `n = 300` da bu ishlaydi, lekin matritsaning saralanganidan foydalanmaydi. Quyida yaxshiroq usul.
+
+    ### Qiymat bo'yicha ikkilik qidiruv
+    `count(x)` — matritsada `x` dan **katta bo'lmagan** elementlar soni. U `x` o'sishi bilan kamaymaydi. Javob — `count(x) >= k` bo'ladigan **eng kichik** `x`. Uni `[min, max]` oralig'ida ikkilik qidiruv bilan topamiz.
+
+    Bunday eng kichik `x` doim matritsada bor qiymat bo'ladi: agar `x` matritsada bo'lmasa, `x − 1` uchun ham sanoq o'zgarmas edi.
+
+    ### `count(x)` — O(n) da
+    Chap pastki burchakdan `(n − 1, 0)` boshlaymiz:
+    - `matrix[r][c] <= x` bo'lsa, `c`-ustunning `0 .. r` qatorlari hammasi `<= x` — sanoqqa `r + 1` qo'shamiz va o'ngga o'tamiz;
+    - aks holda yuqoriga o'tamiz.
+
+    Har qadamda yo qator, yo ustun kamayadi — ko'pi bilan `2n` qadam.
+
+    ### Ehtiyot bo'ling
+    Qiymatlar `-10^9 .. 10^9`. O'rtani `(lo + hi) / 2` ko'rinishida hisoblashda yig'indi 32 bitga sig'maydi; `lo + (hi − lo) / 2` dan foydalaning va manfiy sonlarda bo'lish yo'nalishiga e'tibor bering (64 bitli hisob eng xavfsizi).
+
+    ### Murakkablik
+    - Vaqt: **O(n · log(max − min))** — 31 ga yaqin qadam, har birida O(n).
+    - Xotira: **O(1)**.
+  en: |
+    ### The simple way
+    Put all `n²` elements into one array and sort it — O(n² log n). For `n = 300` this works, but it ignores that the matrix is sorted. Here is a better way.
+
+    ### Binary search on the value
+    `count(x)` is the number of elements that are **at most** `x`. It never decreases as `x` grows. The answer is the **smallest** `x` with `count(x) >= k`. Find it with binary search over `[min, max]`.
+
+    That smallest `x` is always a value of the matrix: if `x` were not in the matrix, the count for `x − 1` would be the same.
+
+    ### `count(x)` in O(n)
+    Start in the bottom-left corner `(n − 1, 0)`:
+    - if `matrix[r][c] <= x`, rows `0 .. r` of column `c` are all `<= x` — add `r + 1` and move right;
+    - otherwise move up.
+
+    Each step decreases either the row or the column — at most `2n` steps.
+
+    ### Careful
+    The values go from `-10^9` to `10^9`. Computing the middle as `(lo + hi) / 2` overflows 32 bits; use `lo + (hi − lo) / 2` and watch the rounding direction for negative numbers (64-bit math is the safest).
+
+    ### Complexity
+    - Time: **O(n · log(max − min))** — about 31 steps of O(n) each.
+    - Space: **O(1)**.

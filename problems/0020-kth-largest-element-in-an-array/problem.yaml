@@ -1,0 +1,114 @@
+id: 20
+slug: kth-largest-element-in-an-array
+difficulty: medium
+tags: [array, heap, sorting, divide-and-conquer]
+title:
+  uz: Massivdagi k-eng katta element
+  en: Kth Largest Element in an Array
+function:
+  name: findKthLargest
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va son `k` berilgan. Massivdagi **k-eng katta** elementni qaytaring.
+
+    Gap saralangan tartibdagi k-o'rindagi element haqida, **k-turli** element haqida emas: `[3, 3, 2]` da 2-eng katta element — `3`.
+
+    To'liq saralashsiz yechim topishga harakat qiling.
+  en: |
+    Given an integer array `nums` and an integer `k`, return the **kth largest** element in the array.
+
+    This is the kth element in sorted order, not the kth **distinct** element: in `[3, 3, 2]` the 2nd largest element is `3`.
+
+    Try to solve it without sorting the whole array.
+constraints:
+  - "1 <= k <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [3, 2, 1, 5, 6, 4], k: 2}
+    explanation:
+      uz: Kamayish tartibida — 6, 5, 4, 3, 2, 1. Ikkinchisi — 5.
+      en: In descending order — 6, 5, 4, 3, 2, 1. The second one is 5.
+  - input: {nums: [3, 2, 3, 1, 2, 4, 5, 5, 6], k: 4}
+hints:
+  - uz: Saralash O(n log n) da ishlaydi. Bizga faqat eng katta `k` ta element kerak — ularni qanday saqlash mumkin?
+    en: Sorting takes O(n log n). We only need the `k` largest elements — how can we keep just them?
+  - uz: Hajmi `k` dan oshmaydigan **min-heap** (ustuvor navbat) tuting. Uning tepasida nima turadi?
+    en: Keep a **min-heap** (priority queue) of size at most `k`. What sits on its top?
+complexity: {time: "O(n log k)", space: "O(k)"}
+editorial:
+  uz: |
+    ### Oddiy yechim
+    Massivni saralab, `nums[n - k]` ni olish — **O(n log n)**. Bu ishlaydi, lekin biz butun massivni tartiblayapmiz, holbuki bizga faqat eng katta `k` ta son kerak.
+
+    ### G'oya: "eng yaxshi k talik" klub
+    Klubni tasavvur qiling: unda **ko'pi bilan `k` ta** a'zo bo'ladi — hozircha ko'rilgan eng katta sonlar. Klubga kirish uchun yangi son klubdagi **eng kichik** a'zodan katta bo'lishi kerak; shunda o'sha eng kichigi chiqariladi.
+
+    Eng kichik a'zoni tez topish va chiqarish uchun **min-heap** (ustuvor navbat) ishlatamiz: tepasida doim eng kichik element turadi, qo'shish va olib tashlash `O(log k)`.
+
+    Barcha sonlar ko'rib chiqilgach, klubda eng katta `k` ta son qoladi, ularning eng kichigi (heap tepasi) esa aynan **k-eng katta** son.
+
+    ### Qadamlar
+    1. Bo'sh min-heap.
+    2. Har bir `x` uchun: `x` ni heapga qo'shing; agar heap hajmi `k` dan oshsa — eng kichigini olib tashlang.
+    3. Heap tepasini qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 2, 1, 5, 6, 4]`, `k = 2`
+
+    | x | heap (qo'shgandan keyin) | olib tashlandi | heap |
+    |---|---|---|---|
+    | 3 | {3} | — | {3} |
+    | 2 | {2, 3} | — | {2, 3} |
+    | 1 | {1, 2, 3} | 1 | {2, 3} |
+    | 5 | {2, 3, 5} | 2 | {3, 5} |
+    | 6 | {3, 5, 6} | 3 | {5, 6} |
+    | 4 | {4, 5, 6} | 4 | {5, 6} |
+
+    Heap tepasi: **5**.
+
+    ### Yanada tezroq: Quickselect
+    Quicksort'dagi kabi massivni tayanch element atrofida ikkiga bo'lib, faqat kerakli qismda davom etish o'rtacha **O(n)** beradi. Ammo eng yomon holatda O(n²) va kodi murakkabroq — heap yechimi ishonchli va yetarli darajada tez.
+
+    ### Murakkablik
+    - Vaqt: **O(n log k)**.
+    - Xotira: **O(k)**.
+  en: |
+    ### Simple solution
+    Sort the array and take `nums[n - k]` — **O(n log n)**. It works, but we order the whole array while we only need the `k` largest numbers.
+
+    ### Idea: a "top k" club
+    Picture a club with **at most `k`** members — the largest numbers seen so far. To get in, a new number must be larger than the club's **smallest** member; that smallest member then leaves.
+
+    To find and remove the smallest member quickly we use a **min-heap** (priority queue): its top is always the smallest element, and adding or removing costs `O(log k)`.
+
+    After all numbers are processed the club holds the `k` largest numbers, and the smallest of them (the heap top) is exactly the **kth largest**.
+
+    ### Steps
+    1. An empty min-heap.
+    2. For every `x`: push `x`; if the heap has more than `k` elements, pop the smallest.
+    3. Return the heap top.
+
+    ### Walkthrough
+    `nums = [3, 2, 1, 5, 6, 4]`, `k = 2`
+
+    | x | heap (after push) | popped | heap |
+    |---|---|---|---|
+    | 3 | {3} | — | {3} |
+    | 2 | {2, 3} | — | {2, 3} |
+    | 1 | {1, 2, 3} | 1 | {2, 3} |
+    | 5 | {2, 3, 5} | 2 | {3, 5} |
+    | 6 | {3, 5, 6} | 3 | {5, 6} |
+    | 4 | {4, 5, 6} | 4 | {5, 6} |
+
+    Heap top: **5**.
+
+    ### Even faster: Quickselect
+    Partitioning around a pivot as in quicksort and recursing only into the needed part gives **O(n)** on average. But the worst case is O(n²) and the code is trickier — the heap solution is reliable and fast enough.
+
+    ### Complexity
+    - Time: **O(n log k)**.
+    - Space: **O(k)**.

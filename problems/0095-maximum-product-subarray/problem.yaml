@@ -1,0 +1,101 @@
+id: 95
+slug: maximum-product-subarray
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Eng katta ko'paytmali qism massiv
+  en: Maximum Product Subarray
+function:
+  name: maxProduct
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Ko'paytmasi **eng katta** bo'lgan bo'sh bo'lmagan uzluksiz qism massivni toping va shu ko'paytmani qaytaring.
+
+    Har qanday qism massiv ko'paytmasi 32 bitli butun songa sig'ishi kafolatlanadi.
+  en: |
+    Given an integer array `nums`, find a non-empty contiguous subarray with the **largest** product and return that product.
+
+    The product of every subarray is guaranteed to fit in a 32-bit integer.
+constraints:
+  - "1 <= nums.length <= 2 * 10^4"
+  - "-10 <= nums[i] <= 10"
+  - "The product of any subarray fits in a 32-bit signed integer."
+examples:
+  - input: {nums: [2, 3, -2, 4]}
+    explanation:
+      uz: "[2, 3] qism massivining ko'paytmasi 6."
+      en: "The subarray [2, 3] has product 6."
+  - input: {nums: [-2, 0, -1]}
+    explanation:
+      uz: "Javob 0. [-2, -1] qism massiv emas — ular orasida 0 bor."
+      en: "The answer is 0. [-2, -1] is not a subarray — there is a 0 between them."
+  - input: {nums: [-2, 3, -4]}
+    explanation:
+      uz: "Butun massiv: (−2) · 3 · (−4) = 24. Ikki manfiy son bir-birini musbatga aylantiradi."
+      en: "The whole array: (−2) · 3 · (−4) = 24. Two negatives make a positive."
+hints:
+  - uz: Yig'indidagi Kadane algoritmi bu yerda to'g'ridan-to'g'ri ishlamaydi — manfiy songa ko'paytirilganda eng kichik ko'paytma birdan eng kattasiga aylanadi.
+    en: Kadane's algorithm for sums does not work directly — multiplying by a negative number turns the smallest product into the largest.
+  - uz: Har bir pozitsiyada shu yerda tugaydigan **eng katta va eng kichik** ko'paytmani birga saqlang.
+    en: At every position keep both the **largest and the smallest** product of a subarray ending there.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Nima uchun faqat maksimum yetmaydi
+    Yig'indida "eng yaxshi davom" — har doim eng katta qiymat. Ko'paytmada esa manfiy son hammasini ag'darib yuboradi: hozir eng kichik (eng manfiy) ko'paytma keyingi manfiy songa ko'paytirilsa, **eng katta** bo'lib qoladi.
+
+    ### G'oya
+    Har bir `i` da ikki qiymat saqlaymiz:
+    - `hi` — `i` da tugaydigan qism massivlarning eng katta ko'paytmasi,
+    - `lo` — eng kichik ko'paytmasi.
+
+    Yangi son `x` uchun uchta nomzod bor: `x` ning o'zi (yangi qism massiv), `hi · x` va `lo · x`. Ulardan kattasi — yangi `hi`, kichigi — yangi `lo`. Javob — barcha `hi` lar ichida eng kattasi.
+
+    `0` kelganda ikkalasi ham `0` ga tushadi — bu "qayta boshlash" ni o'zi bajaradi.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [2, 3, -2, 4]`:
+
+    | x | hi | lo | javob |
+    |---|---|---|---|
+    | 2 | 2 | 2 | 2 |
+    | 3 | 6 | 3 | 6 |
+    | −2 | −2 | −12 | 6 |
+    | 4 | 4 | −48 | 6 |
+
+    Javob **6**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why the maximum alone is not enough
+    For sums, the "best continuation" is always the largest value. For products, a negative number flips everything: the smallest (most negative) product so far, multiplied by the next negative number, becomes the **largest**.
+
+    ### Idea
+    At every `i` keep two values:
+    - `hi` — the largest product of a subarray ending at `i`,
+    - `lo` — the smallest such product.
+
+    A new number `x` has three candidates: `x` itself (a new subarray), `hi · x` and `lo · x`. The largest is the new `hi`, the smallest the new `lo`. The answer is the largest `hi` ever seen.
+
+    When a `0` comes, both drop to `0` — that does the "start over" by itself.
+
+    ### Walkthrough
+    `nums = [2, 3, -2, 4]`:
+
+    | x | hi | lo | answer |
+    |---|---|---|---|
+    | 2 | 2 | 2 | 2 |
+    | 3 | 6 | 3 | 6 |
+    | −2 | −2 | −12 | 6 |
+    | 4 | 4 | −48 | 6 |
+
+    The answer is **6**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

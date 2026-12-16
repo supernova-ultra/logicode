@@ -1,0 +1,84 @@
+id: 155
+slug: unique-paths-ii
+difficulty: medium
+tags: [array, dp, matrix]
+title:
+  uz: Noyob yo'llar II
+  en: Unique Paths II
+function:
+  name: uniquePathsWithObstacles
+  params:
+    - {name: obstacleGrid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `m × n` o'lchamli to'r berilgan: `1` — to'siq, `0` — bo'sh katak. Robot chap yuqori burchakda `(0, 0)` turibdi va faqat **o'ngga** yoki **pastga** yura oladi. U to'siqli katakka kira olmaydi.
+
+    O'ng pastki burchak `(m − 1, n − 1)` ga nechta har xil yo'l bor?
+
+    Testlarda javob `2 · 10^9` dan oshmaydi.
+
+    ![To'siq o'rtada turibdi: burchakka ikki xil yo'l qoladi](img/obstacles.webp)
+  en: |
+    You are given an `m × n` grid: `1` is an obstacle, `0` is an empty cell. A robot stands at the top-left corner `(0, 0)` and can move only **right** or **down**. It cannot enter a cell with an obstacle.
+
+    How many different paths lead to the bottom-right corner `(m − 1, n − 1)`?
+
+    In the tests the answer is at most `2 · 10^9`.
+
+    ![The obstacle stands in the middle: two paths to the corner remain](img/obstacles.webp)
+constraints:
+  - "1 <= m, n <= 100"
+  - "obstacleGrid[i][j] is 0 or 1"
+  - "The answer is at most 2 · 10^9."
+examples:
+  - input: {obstacleGrid: [[0, 0, 0], [0, 1, 0], [0, 0, 0]]}
+    explanation:
+      uz: "O'rtadagi to'siqni chetlab ikki yo'l bor: tepadan yoki chapdan."
+      en: "There are two ways around the obstacle in the middle: over the top or along the left."
+  - input: {obstacleGrid: [[0, 1], [0, 0]]}
+  - input: {obstacleGrid: [[1, 0]]}
+    explanation:
+      uz: "Boshlang'ich katakning o'zi to'siq — yo'l yo'q."
+      en: "The start cell itself is an obstacle — there is no path."
+hints:
+  - uz: "`(i, j)` ga faqat yuqoridan yoki chapdan kelinadi: `dp[i][j] = dp[i − 1][j] + dp[i][j − 1]`."
+    en: "`(i, j)` is reached only from above or from the left: `dp[i][j] = dp[i − 1][j] + dp[i][j − 1]`."
+  - uz: To'siqli katak uchun `dp = 0`. Boshlang'ich yoki oxirgi katakdagi to'siqni unutmang.
+    en: For an obstacle cell `dp = 0`. Do not forget an obstacle on the start or the end cell.
+complexity: {time: "O(m · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Holat va o'tish
+    `dp[i][j]` — `(0, 0)` dan `(i, j)` ga yo'llar soni. Robot faqat o'ngga va pastga yuradi, shuning uchun `(i, j)` ga faqat ikki qo'shnidan kelinadi:
+    - to'siq bo'lsa — `dp[i][j] = 0`,
+    - aks holda — `dp[i][j] = dp[i − 1][j] + dp[i][j − 1]` (chegaradan tashqaridagilar 0).
+
+    Boshlang'ich: `dp[0][0] = 1`, agar u to'siq bo'lmasa.
+
+    ### Chegaradagi to'siqlar
+    Birinchi qatorda to'siq bo'lsa, undan o'ngdagi barcha kataklarga yo'l yo'q — formula buni o'zi beradi: ularga faqat chapdan kelinadi, chapda esa 0.
+
+    ### Bitta qator yetarli
+    `dp[i][j]` faqat yuqoridagi va chapdagi qiymatga bog'liq. Bitta `dp[j]` massivini qator-qator yangilaymiz: `dp[j] += dp[j − 1]` (eski `dp[j]` — yuqoridagi, `dp[j − 1]` — allaqachon yangilangan chapdagi).
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### State and transition
+    `dp[i][j]` — the number of paths from `(0, 0)` to `(i, j)`. The robot moves only right and down, so `(i, j)` is reached from just two neighbours:
+    - an obstacle — `dp[i][j] = 0`,
+    - otherwise — `dp[i][j] = dp[i − 1][j] + dp[i][j − 1]` (cells outside the grid count as 0).
+
+    The start: `dp[0][0] = 1`, unless it is an obstacle.
+
+    ### Obstacles on the border
+    An obstacle in the first row cuts off every cell to its right — the formula handles it by itself: those cells are reached only from the left, and the left is 0.
+
+    ### One row is enough
+    `dp[i][j]` depends only on the value above and the value on the left. Update a single array `dp[j]` row by row: `dp[j] += dp[j − 1]` (the old `dp[j]` is the one above, `dp[j − 1]` the already updated one on the left).
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(n)**.

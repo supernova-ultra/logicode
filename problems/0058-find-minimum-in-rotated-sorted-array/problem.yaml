@@ -1,0 +1,106 @@
+id: 58
+slug: find-minimum-in-rotated-sorted-array
+difficulty: medium
+tags: [array, binary-search]
+title:
+  uz: Aylantirilgan massivning minimumi
+  en: Find Minimum in Rotated Sorted Array
+function:
+  name: findMin
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    O'sish tartibida saralangan, **har xil** sonlardan iborat massiv noma'lum joyidan aylantirilgan (masalan, `[3, 4, 5, 1, 2]`). Massivning **eng kichik** elementini qaytaring.
+
+    Yechim O(log n) vaqtda ishlashi kerak.
+
+    ![Minimum — o'ng qismning boshi. Agar nums[mid] > nums[hi] bo'lsa, minimum mid dan o'ngda](img/rotated-min.webp)
+  en: |
+    An increasing array of **distinct** numbers was rotated at an unknown point (for example, `[3, 4, 5, 1, 2]`). Return its **smallest** element.
+
+    The solution must run in O(log n) time.
+
+    ![The minimum starts the right run. If nums[mid] > nums[hi], the minimum is to the right of mid](img/rotated-min.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+  - "The values of nums are distinct"
+  - "nums is an increasing array, possibly rotated"
+examples:
+  - input: {nums: [3, 4, 5, 1, 2]}
+  - input: {nums: [4, 5, 6, 7, 0, 1, 2]}
+  - input: {nums: [11, 13, 15, 17]}
+    explanation:
+      uz: Massiv aylantirilmagan (yoki to'liq aylana aylantirilgan) — minimum birinchi element.
+      en: The array is not rotated (or rotated a full turn) — the minimum is the first element.
+hints:
+  - uz: '`nums[mid]` ni `nums[hi]` bilan solishtiring. Minimum qaysi tomonda bo''lishi mumkin?'
+    en: 'Compare `nums[mid]` with `nums[hi]`. On which side can the minimum be?'
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Massiv ikki o'suvchi qismdan iborat: chap qism (katta sonlar) va o'ng qism (kichik sonlar). **Minimum — o'ng qismning birinchi elementi.** O'ng qismning hamma sonlari chap qismnikidan kichik.
+
+    ### G'oya: `nums[mid]` ni `nums[hi]` bilan solishtirish
+    - `nums[mid] > nums[hi]` — `mid` **chap** qismda (o'ng qismdagi hamma son `nums[hi]` dan kichik yoki teng). Minimum `mid` dan **o'ngda**: `lo = mid + 1`.
+    - aks holda — `mid` **o'ng** qismda. Minimum `mid` ning o'zi yoki undan chapda: `hi = mid`.
+
+    `lo == hi` bo'lganda — bu minimum.
+
+    ### Qadamlar
+    1. `lo = 0`, `hi = n − 1`.
+    2. `lo < hi` ekan: `mid = (lo + hi) / 2`, yuqoridagi qoida bo'yicha `lo` yoki `hi` ni yangilang.
+    3. `nums[lo]` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [4, 5, 6, 7, 0, 1, 2]`:
+
+    | lo | hi | mid | nums[mid] | nums[hi] | qaror |
+    |---|---|---|---|---|---|
+    | 0 | 6 | 3 | 7 | 2 | 7 > 2 → lo = 4 |
+    | 4 | 6 | 5 | 1 | 2 | 1 < 2 → hi = 5 |
+    | 4 | 5 | 4 | 0 | 1 | 0 < 1 → hi = 4 |
+
+    Javob: `nums[4]` = **0**.
+
+    ### Nega `nums[lo]` bilan emas?
+    `nums[mid] > nums[lo]` holatida minimum chapda ham (massiv aylantirilmagan bo'lsa), o'ngda ham bo'lishi mumkin — bu solishtirish yo'nalishni aniq bermaydi. `nums[hi]` bilan solishtirish esa har doim aniq javob beradi.
+
+    ### Murakkablik
+    - Vaqt: **O(log n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Observation
+    The array is two increasing runs: the left run (large numbers) and the right run (small numbers). **The minimum is the first element of the right run.** Every number of the right run is smaller than every number of the left one.
+
+    ### Idea: compare `nums[mid]` with `nums[hi]`
+    - `nums[mid] > nums[hi]` — `mid` is in the **left** run (every number of the right run is at most `nums[hi]`). The minimum is to the **right** of `mid`: `lo = mid + 1`.
+    - otherwise `mid` is in the **right** run. The minimum is `mid` itself or to its left: `hi = mid`.
+
+    When `lo == hi`, that is the minimum.
+
+    ### Steps
+    1. `lo = 0`, `hi = n − 1`.
+    2. While `lo < hi`: `mid = (lo + hi) / 2`; update `lo` or `hi` by the rule above.
+    3. Return `nums[lo]`.
+
+    ### Walkthrough
+    `nums = [4, 5, 6, 7, 0, 1, 2]`:
+
+    | lo | hi | mid | nums[mid] | nums[hi] | decision |
+    |---|---|---|---|---|---|
+    | 0 | 6 | 3 | 7 | 2 | 7 > 2 → lo = 4 |
+    | 4 | 6 | 5 | 1 | 2 | 1 < 2 → hi = 5 |
+    | 4 | 5 | 4 | 0 | 1 | 0 < 1 → hi = 4 |
+
+    The answer is `nums[4]` = **0**.
+
+    ### Why not compare with `nums[lo]`?
+    When `nums[mid] > nums[lo]`, the minimum may be on the left (if the array is not rotated) or on the right — this comparison does not decide the direction. Comparing with `nums[hi]` always does.
+
+    ### Complexity
+    - Time: **O(log n)**.
+    - Space: **O(1)**.

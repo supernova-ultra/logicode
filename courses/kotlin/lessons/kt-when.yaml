@@ -1,0 +1,571 @@
+id: kt-when
+title: when — ko'p tanlovli qaror
+minutes: 20
+goals:
+  - "`when` bilan uzun `if`–`else if` zanjirlarini ixcham yozishni o'rganasiz"
+  - "Bir nechta qiymat, oraliq (`in`) va shartlar bilan ishlaysiz"
+  - "`when` ni ifoda sifatida ishlatishni o'rganasiz"
+
+blocks:
+  - md: |
+      Hafta kuni raqamini nomga aylantiruvchi dasturni `if` bilan yozaylik:
+
+      ```kotlin
+      if (kun == 1) println("Dushanba")
+      else if (kun == 2) println("Seshanba")
+      else if (kun == 3) println("Chorshanba")
+      ...
+      ```
+
+      Yetti marta `else if (kun == ...)`. Zerikarli va xato qilish oson. Kotlin'da bunday holatlar uchun maxsus qurol bor — **`when`**.
+
+  - callout: life
+    title: Lift tugmalari
+    text: |
+      Liftga kirib, tugmani bosasiz: 1 — birinchi qavat, 2 — ikkinchi, 9 — to'qqizinchi. Lift bosilgan tugmaga qarab **bittasini** tanlaydi.
+
+      `when` ham shunday: qiymatga qarab ko'p variantdan birini tanlaydi.
+
+  - code: |
+      fun main() {
+          val kun = 3
+          when (kun) {
+              1 -> println("Dushanba")
+              2 -> println("Seshanba")
+              3 -> println("Chorshanba")
+              4 -> println("Payshanba")
+              5 -> println("Juma")
+              6 -> println("Shanba")
+              7 -> println("Yakshanba")
+              else -> println("Bunday kun yo'q")
+          }
+      }
+
+  - md: |
+      Tuzilishi:
+
+      - `when (qiymat)` — nimani tekshiramiz;
+      - `1 -> ...` — "agar 1 bo'lsa, shuni bajar". `->` — strelka;
+      - `else -> ...` — hech biri mos kelmasa.
+
+      `when` ham variantlarni **yuqoridan pastga** tekshiradi va **birinchi mos** kelganini bajaradi. `if` zanjiriga o'xshab, faqat bitta shox bajariladi.
+
+  - md: |
+      ### Bir nechta qiymat va oraliqlar
+
+      Bitta shoxga bir nechta qiymatni **vergul** bilan yozish mumkin. `in` bilan esa **oraliq**ni tekshirish mumkin: `in 1..5` — "1 dan 5 gacha (ikkalasi ham kiradi)".
+
+  - scenarios:
+      code: |
+        fun main() {
+            val oy = readln().toInt()
+            when (oy) {
+                12, 1, 2 -> println("Qish")
+                in 3..5 -> println("Bahor")
+                in 6..8 -> println("Yoz")
+                in 9..11 -> println("Kuz")
+                else -> println("Noto'g'ri oy")
+            }
+        }
+      cases:
+        - label: "1-oy"
+          stdin: "1"
+          lines: [4]
+          note: "`12, 1, 2` — uchta qiymatdan biri mos keldi."
+        - label: "4-oy"
+          stdin: "4"
+          lines: [5]
+          note: "`4 in 3..5` — 4 shu oraliqda."
+        - label: "8-oy"
+          stdin: "8"
+          lines: [6]
+        - label: "13-oy"
+          stdin: "13"
+          lines: [8]
+          note: Hech biri mos kelmadi — `else`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val x = 7
+            when (x) {
+                1, 3, 5, 7, 9 -> println("toq raqam")
+                0, 2, 4, 6, 8 -> println("juft raqam")
+                else -> println("raqam emas")
+            }
+        }
+      options: ["toq raqam", "juft raqam", "raqam emas", "toq raqam\nraqam emas"]
+      why: "7 birinchi ro'yxatda bor. Faqat bitta shox bajariladi."
+
+  - md: |
+      ### when — ifoda sifatida
+
+      `if` kabi, `when` ham **qiymat qaytaradi**. Bu uni yanada qulay qiladi:
+
+  - code: |
+      fun main() {
+          val belgi = '+'
+          val a = 12
+          val b = 4
+          val natija = when (belgi) {
+              '+' -> a + b
+              '-' -> a - b
+              '*' -> a * b
+              '/' -> a / b
+              else -> 0
+          }
+          println("$a $belgi $b = $natija")
+      }
+
+  - callout: remember
+    text: |
+      `when` ifoda sifatida ishlatilganda (qiymati biror joyga berilganda), barcha holatlar qamrab olinishi kerak. Shuning uchun odatda `else` **majburiy** bo'ladi.
+
+      Shoxlar **bir xil turdagi** qiymat qaytargani ma'qul. Bir shox matn (`"Nolga bo'lib bo'lmaydi"`), boshqasi son qaytarishi kerak bo'lsa, sonni ham matnga aylantiring: `"${a + b}"` yoki `(a + b).toString()`.
+
+  - md: |
+      ### Argumentsiz when
+
+      `when` dan keyin qavs yozilmasa, har bir shox **istalgan shart** bo'lishi mumkin. Bu uzun `if`–`else if` zanjirining chiroyli o'rinbosari:
+
+  - trace:
+      code: |
+        fun main() {
+            val t = 18
+            val holat = when {
+                t < 0 -> "sovuq"
+                t < 15 -> "salqin"
+                t < 25 -> "iliq"
+                else -> "issiq"
+            }
+            println(holat)
+        }
+      steps:
+        - line: 2
+          vars: {t: "18"}
+        - line: 4
+          vars: {t: "18"}
+          note: "`18 < 0`? Yo'q."
+        - line: 5
+          vars: {t: "18"}
+          note: "`18 < 15`? Yo'q."
+        - line: 6
+          vars: {t: "18", holat: '"iliq"'}
+          note: "`18 < 25`? Ha! `holat` ga \"iliq\" joylandi, qolgan shoxlar tekshirilmaydi."
+        - line: 9
+          vars: {t: "18", holat: '"iliq"'}
+          out: "iliq\n"
+
+  - compare:
+      - label: when bilan
+        good: true
+        code: |
+          val baho = when {
+              ball >= 86 -> 5
+              ball >= 71 -> 4
+              ball >= 56 -> 3
+              else -> 2
+          }
+      - label: if zanjiri bilan
+        good: true
+        code: |
+          val baho = if (ball >= 86) 5
+              else if (ball >= 71) 4
+              else if (ball >= 56) 3
+              else 2
+    note: Ikkalasi ham to'g'ri va bir xil ishlaydi. Variantlar ko'p bo'lsa, `when` odatda o'qishga osonroq.
+
+  - md: |
+      ### Shox ichida bir nechta qator
+
+      Shoxda bir nechta amal kerak bo'lsa — figurali qavs. Ifoda sifatida ishlatilganda, xuddi `if` dagidek, **oxirgi qator** qiymat bo'ladi.
+
+  - code: |
+      fun main() {
+          val kod = 404
+          when (kod) {
+              200 -> println("OK")
+              404 -> {
+                  println("Xato 404")
+                  println("Sahifa topilmadi")
+              }
+              in 500..599 -> println("Server xatosi")
+              else -> println("Noma'lum kod")
+          }
+      }
+
+  - callout: tip
+    title: Belgining katta-kichikligi
+    text: |
+      Belgini kichik harfga o'tkazish: `c.lowercaseChar()`, kattaga — `c.uppercaseChar()`. Shunda `'A'` va `'a'` ni alohida tekshirish shart emas: `when (c.lowercaseChar()) { 'a', 'e' -> ... }`.
+
+  - callout: java
+    text: |
+      Java va C++ dagi `switch` ga o'xshaydi, lekin ancha kuchliroq: oraliqlar (`in`), istalgan shartlar, qiymat qaytarish mumkin. `break` ham kerak emas — Kotlin'da bir shox bajarilgach, keyingisiga "oqib o'tib ketish" yo'q.
+
+  - callout: mistake
+    text: |
+      Argumentli `when (x)` da shoxlarga **qiymat** yoziladi, shart emas. `when (x) { x > 5 -> ... }` — xato: bu yerda `x` ni `x > 5` ning natijasi (`true`/`false`) bilan solishtirishga urinish bo'ladi. Shart kerak bo'lsa — argumentsiz `when { x > 5 -> ... }` yoki `in` dan foydalaning.
+
+  - md: |
+      ### Xulosa
+
+      - `when (x) { qiymat -> ...; else -> ... }` — ko'p variantdan birini tanlash.
+      - Bir shoxda bir nechta qiymat: `1, 2, 3 ->`. Oraliq: `in 1..10 ->`.
+      - Argumentsiz `when { shart -> ... }` — `if`–`else if` zanjirining o'rinbosari.
+      - `when` qiymat qaytaradi; ifoda sifatida `else` odatda majburiy.
+      - Birinchi mos kelgan shox bajariladi, `break` kerak emas.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 2
+          when (n) {
+              1 -> println("bir")
+              2 -> println("ikki")
+              3 -> println("uch")
+              else -> println("ko'p")
+          }
+      }
+    options: ["ikki", "bir\nikki", "ikki\nuch\nko'p", "ko'p"]
+    why: "Faqat mos kelgan bitta shox bajariladi — `ikki`. Kotlin'da keyingi shoxlarga \"oqib o'tish\" yo'q."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val yosh = 15
+          val guruh = when (yosh) {
+              in 0..6 -> "bog'cha"
+              in 7..17 -> "maktab"
+              else -> "kattalar"
+          }
+          println(guruh)
+      }
+    options: ["bog'cha", "maktab", "kattalar", "15"]
+    why: "15 — 7..17 oraliqda."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 10
+          val s = when {
+              x > 5 -> "A"
+              x > 8 -> "B"
+              else -> "C"
+          }
+          println(s)
+      }
+    options: ["A", "B", "A\nB", "C"]
+    why: "Birinchi mos kelgan shart yutadi: `10 > 5` rost — `A`. `x > 8` ham rost bo'lsa-da, u tekshirilmaydi."
+
+  - choice: "`when (x) { ... }` da bir shoxga 2, 4 va 6 qiymatlarini qanday yozish kerak?"
+    options: ["`2 || 4 || 6 ->`", "`2, 4, 6 ->`", "`2 && 4 && 6 ->`", "`[2, 4, 6] ->`"]
+    answer: 1
+    why: "Qiymatlar vergul bilan yoziladi: `2, 4, 6 -> ...`."
+
+  - choice: "`val r = when (x) { 1 -> \"a\"; 2 -> \"b\" }` nima uchun kompilyatsiya bo'lmaydi?"
+    options:
+      - "Shoxlar satr qaytara olmaydi"
+      - "`else` yo'q — `x` boshqa qiymat bo'lsa, `r` ga nima beriladi?"
+      - "`when` qiymat qaytarmaydi"
+      - "`val` o'rniga `var` kerak"
+    answer: 1
+    why: "Ifoda sifatidagi `when` barcha holatlarni qamrab olishi kerak — `Int` uchun bu `else` ni talab qiladi."
+
+  - fill: "Bo'sh joyni to'ldiring: `x` 1 dan 9 gacha bo'lsa `raqam` chiqsin."
+    code: |
+      fun main() {
+          val x = 4
+          when (x) {
+              ___ 1..9 -> println("raqam")
+              else -> println("raqam emas")
+          }
+      }
+    answer: [in]
+    why: "`in 1..9` — x shu oraliqqa tegishlimi?"
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val c = 'b'
+          val tur = when (c) {
+              'a', 'e', 'i', 'o', 'u' -> "unli"
+              else -> "undosh"
+          }
+          println("$c — $tur")
+      }
+    options: ["b — undosh", "b — unli", "c — undosh", "undosh"]
+    why: "`'b'` unlilar ro'yxatida yo'q — `else`. Shablonda `$c` o'rniga `b` qo'yiladi."
+
+  - order: "Son 0 bo'lsa `nol`, musbat bo'lsa `musbat`, aks holda `manfiy` chiqaradigan argumentsiz `when` ni tuzing."
+    lines:
+      - "fun main() {"
+      - "    val n = readln().toInt()"
+      - "    when {"
+      - '        n == 0 -> println("nol")'
+      - '        n > 0 -> println("musbat")'
+      - '        else -> println("manfiy")'
+      - "    }"
+      - "}"
+    stdin: "-2"
+    why: "`else` har doim oxirida bo'ladi. Qolgan ikki shart o'zaro kesishmaydi."
+
+tasks:
+  - id: weekday
+    title: Hafta kuni
+    level: 1
+    text: |
+      1 dan 7 gacha son berilgan. Hafta kunining nomini chiqaring: `Dushanba`, `Seshanba`, `Chorshanba`, `Payshanba`, `Juma`, `Shanba`, `Yakshanba`. Boshqa son bo'lsa — `Xato`.
+    solution: |
+      fun main() {
+          val k = readln().toInt()
+          val nom = when (k) {
+              1 -> "Dushanba"
+              2 -> "Seshanba"
+              3 -> "Chorshanba"
+              4 -> "Payshanba"
+              5 -> "Juma"
+              6 -> "Shanba"
+              7 -> "Yakshanba"
+              else -> "Xato"
+          }
+          println(nom)
+      }
+    tests:
+      - in: "1"
+      - in: "3"
+      - in: "5"
+      - in: "7"
+      - in: "0"
+      - in: "8"
+    rules:
+      - re: '\bwhen\b'
+        must: true
+        msg: "`when` dan foydalaning."
+    hints:
+      - "`when (k) { 1 -> ...; ...; else -> \"Xato\" }`"
+
+  - id: season
+    title: Fasl
+    level: 1
+    text: |
+      Oy raqami (1–12) berilgan. Faslni chiqaring: `qish` (12, 1, 2), `bahor` (3–5), `yoz` (6–8), `kuz` (9–11). Boshqa son bo'lsa — `xato`.
+    solution: |
+      fun main() {
+          val m = readln().toInt()
+          println(when (m) {
+              12, 1, 2 -> "qish"
+              in 3..5 -> "bahor"
+              in 6..8 -> "yoz"
+              in 9..11 -> "kuz"
+              else -> "xato"
+          })
+      }
+    tests:
+      - in: "12"
+      - in: "1"
+      - in: "3"
+      - in: "5"
+      - in: "6"
+      - in: "11"
+      - in: "0"
+      - in: "13"
+    hints:
+      - "Bir nechta qiymat — vergul bilan; oraliq — `in 3..5`."
+    wrong:
+      - |
+        fun main() {
+            val m = readln().toInt()
+            println(when (m) {
+                in 1..2 -> "qish"
+                in 3..5 -> "bahor"
+                in 6..8 -> "yoz"
+                in 9..11 -> "kuz"
+                else -> "xato"
+            })
+        }
+
+  - id: calc
+    title: Kalkulyator
+    level: 2
+    text: |
+      Bitta qatorda ifoda berilgan: `a amal b`, masalan `12 * 4`. Amal: `+`, `-`, `*`, `/` yoki `%`. Natijani chiqaring. Bo'lish butun sonli. Agar `/` yoki `%` da `b` nol bo'lsa — `Nolga bo'lib bo'lmaydi`. Noma'lum amal bo'lsa — `Noma'lum amal`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val op = p[1]
+          val b = p[2].toInt()
+          val javob = when {
+              (op == "/" || op == "%") && b == 0 -> "Nolga bo'lib bo'lmaydi"
+              op == "+" -> "${a + b}"
+              op == "-" -> "${a - b}"
+              op == "*" -> "${a * b}"
+              op == "/" -> "${a / b}"
+              op == "%" -> "${a % b}"
+              else -> "Noma'lum amal"
+          }
+          println(javob)
+      }
+    tests:
+      - in: "12 * 4"
+      - in: "7 + 8"
+      - in: "3 - 10"
+      - in: "17 / 5"
+      - in: "17 % 5"
+      - in: "5 / 0"
+      - in: "5 % 0"
+      - in: "2 ^ 3"
+      - in: "0 * 0"
+    hints:
+      - "Amal — `p[1]`, u `String`: `\"+\"`, `\"-\"` va hokazo."
+      - "Nolga bo'lishni **birinchi** tekshiring, aks holda dastur xato bilan to'xtaydi."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val op = p[1]
+            val b = p[2].toInt()
+            when (op) {
+                "+" -> println(a + b)
+                "-" -> println(a - b)
+                "*" -> println(a * b)
+                "/" -> println(a / b)
+                "%" -> println(a % b)
+                else -> println("Noma'lum amal")
+            }
+        }
+
+  - id: bmi
+    title: Tana vazni indeksi
+    level: 2
+    text: |
+      Vazn (kg, butun son) va bo'y (sm, butun son) bitta qatorda berilgan. Tana vazni indeksi: `BMI = vazn / (bo'y_metrda)²`.
+
+      Natijani toifa bo'yicha chiqaring:
+
+      - BMI < 18.5 → `kam vazn`
+      - 18.5 ≤ BMI < 25 → `normal`
+      - 25 ≤ BMI < 30 → `ortiqcha vazn`
+      - BMI ≥ 30 → `semizlik`
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val vazn = p[0].toDouble()
+          val boy = p[1].toDouble() / 100
+          val bmi = vazn / (boy * boy)
+          println(when {
+              bmi < 18.5 -> "kam vazn"
+              bmi < 25 -> "normal"
+              bmi < 30 -> "ortiqcha vazn"
+              else -> "semizlik"
+          })
+      }
+    tests:
+      - in: "50 180"
+      - in: "70 175"
+      - in: "85 175"
+      - in: "120 170"
+      - in: "60 180"
+    hints:
+      - "Bo'yni metrga o'tkazing: `p[1].toDouble() / 100`."
+      - "Argumentsiz `when { bmi < 18.5 -> ...; bmi < 25 -> ... }`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val vazn = p[0].toInt()
+            val boy = p[1].toInt() / 100
+            val bmi = vazn / (boy * boy)
+            println(when {
+                bmi < 18.5 -> "kam vazn"
+                bmi < 25 -> "normal"
+                bmi < 30 -> "ortiqcha vazn"
+                else -> "semizlik"
+            })
+        }
+
+  - id: letter
+    title: Harf turi
+    level: 2
+    text: |
+      Bitta lotin harfi berilgan (katta yoki kichik). Agar u unli bo'lsa (`a`, `e`, `i`, `o`, `u` — katta-kichik farqi yo'q), `unli`, aks holda `undosh` chiqaring.
+    solution: |
+      fun main() {
+          val c = readln()[0].lowercaseChar()
+          println(when (c) {
+              'a', 'e', 'i', 'o', 'u' -> "unli"
+              else -> "undosh"
+          })
+      }
+    tests:
+      - in: "a"
+      - in: "E"
+      - in: "b"
+      - in: "Z"
+      - in: "u"
+      - in: "O"
+    hints:
+      - "Kiritilgan qatorning birinchi belgisi: `readln()[0]`."
+      - "Kichik harfga o'tkazish: `.lowercaseChar()` — shunda katta harflarni alohida tekshirish shart emas."
+    wrong:
+      - |
+        fun main() {
+            val c = readln()[0]
+            println(when (c) {
+                'a', 'e', 'i', 'o', 'u' -> "unli"
+                else -> "undosh"
+            })
+        }
+
+  - id: chess
+    title: Shaxmat donasi
+    level: 3
+    bonus: true
+    text: |
+      Shaxmat donasining qisqa belgisi (`K`, `Q`, `R`, `B`, `N` yoki `P`) va soni bitta qatorda berilgan, masalan `R 2`. Donalarning umumiy qiymatini chiqaring:
+
+      - `P` (piyoda) — 1, `N` (ot) — 3, `B` (fil) — 3, `R` (ruh) — 5, `Q` (farzin) — 9, `K` (shoh) — 0.
+
+      Noma'lum belgi bo'lsa — `-1`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val qiymat = when (p[0]) {
+              "P" -> 1
+              "N", "B" -> 3
+              "R" -> 5
+              "Q" -> 9
+              "K" -> 0
+              else -> -1
+          }
+          println(if (qiymat < 0) -1 else qiymat * p[1].toInt())
+      }
+    tests:
+      - in: "R 2"
+      - in: "P 8"
+      - in: "N 2"
+      - in: "B 1"
+      - in: "Q 1"
+      - in: "K 1"
+      - in: "X 5"
+    hints:
+      - "`\"N\", \"B\" -> 3` — ikki belgi bitta shoxda."
+      - "Noma'lum belgida sonni ko'paytirmang — darhol `-1`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val qiymat = when (p[0]) {
+                "P" -> 1
+                "N", "B" -> 3
+                "R" -> 5
+                "Q" -> 9
+                "K" -> 0
+                else -> -1
+            }
+            println(qiymat * p[1].toInt())
+        }

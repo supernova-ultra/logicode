@@ -1,0 +1,90 @@
+id: 66
+slug: unique-paths
+difficulty: medium
+tags: [math, dp, combinatorics]
+title:
+  uz: Noyob yo'llar
+  en: Unique Paths
+function:
+  name: uniquePaths
+  params:
+    - {name: m, type: int}
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    `m × n` o'lchamli to'rning chap yuqori burchagida robot turibdi. U har qadamda faqat **o'ngga** yoki **pastga** yura oladi. O'ng pastki burchakka nechta har xil yo'l bilan yetib borish mumkin?
+
+    ![3 × 7 to'r: har bir katakdagi son — shu katakka yetib boruvchi yo'llar soni](img/unique-paths.webp)
+  en: |
+    A robot stands in the top-left corner of an `m × n` grid. At each step it can move only **right** or **down**. In how many different ways can it reach the bottom-right corner?
+
+    ![A 3 × 7 grid: the number in each cell is how many paths reach that cell](img/unique-paths.webp)
+constraints:
+  - "1 <= m, n <= 100"
+  - "The answer is at most 2 · 10^9"
+examples:
+  - input: {m: 3, n: 7}
+  - input: {m: 3, n: 2}
+    explanation:
+      uz: "Uchta yo'l: o'ng → past → past, past → o'ng → past, past → past → o'ng."
+      en: "Three paths: right → down → down, down → right → down, down → down → right."
+hints:
+  - uz: Katakka faqat yuqoridagi yoki chapdagi katakdan kelish mumkin.
+    en: A cell can be entered only from the cell above or the cell to the left.
+  - uz: Yo'l — `m − 1` ta "past" va `n − 1` ta "o'ng" qadamdan iborat. Ularni necha usulda joylashtirish mumkin?
+    en: A path is `m − 1` "down" and `n − 1` "right" moves. In how many ways can they be arranged?
+complexity: {time: "O(m · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: dinamik dasturlash
+    `ways[i][j]` — `(i, j)` katakka yetib boruvchi yo'llar soni. Katakka faqat yuqoridan yoki chapdan kelinadi:
+
+    `ways[i][j] = ways[i − 1][j] + ways[i][j − 1]`
+
+    Birinchi qator va birinchi ustundagi har bir katakka bitta yo'l bor (doim o'ngga yoki doim pastga).
+
+    ### Xotirani tejash
+    Faqat oldingi qator kerak — bitta `row` massivi yetarli: `row[j] += row[j − 1]`. Bu yerda yangilanishdan oldingi `row[j]` — yuqoridagi katak, `row[j − 1]` esa allaqachon yangilangan chapdagi katak.
+
+    ### Misolda ko'rib chiqamiz
+    `m = 3`, `n = 7`:
+    ```
+    1  1  1  1  1  1  1
+    1  2  3  4  5  6  7
+    1  3  6 10 15 21 28
+    ```
+    Javob: **28**.
+
+    ### Boshqa yo'l: kombinatorika
+    Har bir yo'l — `m + n − 2` qadam, ulardan `m − 1` tasi "past". Javob — binomial koeffitsiyent `C(m + n − 2, m − 1)`. Uni `long` da ko'paytirib-bo'lib hisoblash mumkin; oraliq qiymatlar to'lib ketmasligiga e'tibor bering.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Idea: dynamic programming
+    `ways[i][j]` — the number of paths reaching cell `(i, j)`. A cell is entered only from above or from the left:
+
+    `ways[i][j] = ways[i − 1][j] + ways[i][j − 1]`
+
+    Every cell of the first row and of the first column has one path (always right or always down).
+
+    ### Saving memory
+    Only the previous row is needed — one array `row` is enough: `row[j] += row[j − 1]`. Here `row[j]` before the update is the cell above, and `row[j − 1]` is the already updated cell to the left.
+
+    ### Walkthrough
+    `m = 3`, `n = 7`:
+    ```
+    1  1  1  1  1  1  1
+    1  2  3  4  5  6  7
+    1  3  6 10 15 21 28
+    ```
+    The answer is **28**.
+
+    ### Another way: combinatorics
+    Every path is `m + n − 2` moves, `m − 1` of them "down". The answer is the binomial coefficient `C(m + n − 2, m − 1)`. It can be computed in `long` by multiplying and dividing step by step; watch that intermediate values do not overflow.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(n)**.

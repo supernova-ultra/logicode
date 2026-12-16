@@ -1,0 +1,82 @@
+id: 104
+slug: longest-repeating-character-replacement
+difficulty: medium
+tags: [string, sliding-window, hash-table]
+title:
+  uz: Takrorlanuvchi belgilar bilan almashtirish
+  en: Longest Repeating Character Replacement
+function:
+  name: characterReplacement
+  params:
+    - {name: s, type: string}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Katta lotin harflaridan iborat `s` satri va `k` soni berilgan. Ko'pi bilan `k` marta satrdagi biror harfni istalgan boshqa katta harfga almashtirishingiz mumkin.
+
+    Almashtirishlardan keyin **bir xil harflardan** iborat eng uzun qism satr uzunligi qancha bo'lishi mumkin?
+  en: |
+    Given a string `s` of uppercase English letters and a number `k`, you may change any letter of the string into any other uppercase letter, at most `k` times.
+
+    What is the length of the longest substring of **one repeated letter** you can get after the changes?
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s consists of uppercase English letters."
+  - "0 <= k <= s.length"
+examples:
+  - input: {s: "ABAB", k: 2}
+    explanation:
+      uz: "Ikkala A ni B ga (yoki ikkala B ni A ga) almashtirsak, butun satr bir xil bo'ladi."
+      en: "Change both A's to B (or both B's to A) and the whole string is one letter."
+  - input: {s: "AABABBA", k: 1}
+    explanation:
+      uz: "O'rtadagi A ni B ga almashtirsak, \"AABBBBA\" — \"BBBB\" uzunligi 4."
+      en: "Change the middle A to B: \"AABBBBA\" — \"BBBB\" has length 4."
+hints:
+  - uz: Oyna `[l, r]` ni bir xil harfga aylantirish uchun nechta almashtirish kerak? Oyna uzunligidan undagi eng ko'p uchraydigan harf sonini ayiring.
+    en: How many changes does it take to turn the window `[l, r]` into one letter? Its length minus the count of its most frequent letter.
+  - uz: Bu son `k` dan oshsa, oynani chapdan qisqartiring. Eng ko'p harf sonini (`maxCount`) kamaytirish shart emas — javob faqat u oshganda yaxshilanadi.
+    en: When that number exceeds `k`, shrink the window from the left. You do not need to lower the top count (`maxCount`) — the answer only improves when it grows.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oyna qachon yaroqli
+    Oyna `[l, r]` ni bir xil harfga aylantirishning eng arzon yo'li — eng ko'p uchraydigan harfni qoldirib, qolganlarini almashtirish. Kerakli almashtirishlar soni:
+
+    `uzunlik − maxCount`
+
+    Bu `k` dan oshmasa — oyna yaroqli.
+
+    ### Siljuvchi oyna
+    `r` ni o'ngga suramiz, `count[s[r]]` ni oshiramiz va `maxCount` ni yangilaymiz. Oyna yaroqsiz bo'lib qolsa, `l` ni bir qadam o'ngga suramiz (`count[s[l]]` kamayadi). Har qadamda javob — `max(javob, r − l + 1)`.
+
+    ### Nega `maxCount` kamaytirilmaydi
+    `l` surilganda haqiqiy maksimum kamayishi mumkin, lekin biz eski qiymatni qoldiramiz. Bu xavfsiz: javob faqat `maxCount` **oshganda** o'sadi. Eskirgan `maxCount` bilan oyna uzunligi qisqarmaydi, shunchaki o'smaydi — xato javob bermaydi. Shuning uchun `l` faqat bir qadam suriladi va algoritm O(n).
+
+    ### Misolda ko'rib chiqamiz
+    `s = "AABABBA"`, `k = 1`: oyna `"AABA"` (uzunlik 4, maxCount 3, 1 almashtirish) — yaroqli. `"AABAB"` — 2 almashtirish, `l` suriladi. Keyinroq `"ABBA"`/`"BABB"` ham 4 dan oshmaydi. Javob **4**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 26 ta hisoblagich.
+  en: |
+    ### When a window is valid
+    The cheapest way to turn the window `[l, r]` into one letter is to keep its most frequent letter and change the rest. The number of changes needed:
+
+    `length − maxCount`
+
+    If this is at most `k`, the window is valid.
+
+    ### A sliding window
+    Move `r` to the right, increase `count[s[r]]` and update `maxCount`. If the window becomes invalid, move `l` one step to the right (`count[s[l]]` goes down). At every step the answer is `max(answer, r − l + 1)`.
+
+    ### Why `maxCount` is never lowered
+    When `l` moves, the real maximum may drop, but we keep the old value. That is safe: the answer only grows when `maxCount` **grows**. With a stale `maxCount` the window does not shrink, it just does not grow — so it never gives a wrong answer. This is why `l` moves only one step and the algorithm is O(n).
+
+    ### Walkthrough
+    `s = "AABABBA"`, `k = 1`: the window `"AABA"` (length 4, maxCount 3, 1 change) is valid. `"AABAB"` needs 2 changes, so `l` moves. Later windows like `"ABBA"`/`"BABB"` do not beat 4 either. The answer is **4**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 26 counters.

@@ -1,0 +1,97 @@
+id: 205
+slug: sum-of-subarray-minimums
+difficulty: medium
+tags: [array, monotonic-stack, stack, dp, math]
+title:
+  uz: Qism massivlar minimumlari yig'indisi
+  en: Sum of Subarray Minimums
+function:
+  name: sumSubarrayMins
+  params:
+    - {name: arr, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `arr` berilgan. Uning **har bir** bo'sh bo'lmagan uzluksiz qism massivining eng kichik elementini oling va ularning yig'indisini toping.
+
+    Javob katta bo'lishi mumkin, shuning uchun uni `10^9 + 7` ga bo'lgandagi qoldiq bilan qaytaring.
+  en: |
+    You are given an integer array `arr`. Take the smallest element of **every** non-empty contiguous subarray and add them all up.
+
+    The answer can be large, so return it modulo `10^9 + 7`.
+constraints:
+  - "1 <= arr.length <= 10^5"
+  - "1 <= arr[i] <= 10^5"
+examples:
+  - input: {arr: [3, 1, 2, 4]}
+    explanation:
+      uz: "Qism massivlar: [3], [1], [2], [4], [3,1], [1,2], [2,4], [3,1,2], [1,2,4], [3,1,2,4]. Minimumlar: 3, 1, 2, 4, 1, 1, 2, 1, 1, 1 — yig'indisi 17."
+      en: "Subarrays: [3], [1], [2], [4], [3,1], [1,2], [2,4], [3,1,2], [1,2,4], [3,1,2,4]. Minimums: 3, 1, 2, 4, 1, 1, 2, 1, 1, 1 — they sum to 17."
+  - input: {arr: [11, 81, 94, 43, 3]}
+  - input: {arr: [2, 2, 2]}
+    explanation:
+      uz: "6 ta qism massiv, har birining minimumi 2 — javob 12. Teng elementlarni ikki marta sanab yubormang."
+      en: "6 subarrays, each with minimum 2 — the answer is 12. Do not count equal elements twice."
+hints:
+  - uz: "Qism massivlarni sanab chiqish `O(n²)` — bu `10^5` uchun juda ko'p. Teskari qarang: `arr[i]` nechta qism massivning minimumi?"
+    en: "Listing the subarrays is `O(n²)` — too much for `10^5`. Turn it around: for how many subarrays is `arr[i]` the minimum?"
+  - uz: "Chapda `arr[i]` dan **qat'iy kichik** eng yaqin element `L`, o'ngda **kichik yoki teng** eng yaqin element `R` bo'lsin. Unda `arr[i]` minimum bo'lgan qism massivlar soni `(i − L) · (R − i)`. `L` va `R` ni monoton stek bilan toping."
+    en: "Let `L` be the nearest element on the left that is **strictly smaller** than `arr[i]`, and `R` the nearest on the right that is **smaller or equal**. Then `arr[i]` is the minimum of `(i − L) · (R − i)` subarrays. Find `L` and `R` with a monotonic stack."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Hissa bo'yicha sanash
+    Har bir qism massivning minimumi — qandaydir `arr[i]`. Demak, javob `Σ arr[i] · (arr[i] minimum bo'lgan qism massivlar soni)`.
+
+    `arr[i]` minimum bo'lishi uchun qism massiv `L + 1 .. R − 1` chegarasidan chiqmasligi va `i` ni o'z ichiga olishi kerak. Chap uchini `i − L` xil, o'ng uchini `R − i` xil tanlash mumkin.
+
+    ### Teng elementlar
+    `[2, 2, 2]` da har bir qism massivning minimumi bir nechta 2. Uni **bitta** elementga bog'lash kerak, aks holda ikki marta sanaladi. Shuning uchun chegaralar asimmetrik:
+    - chapda — **qat'iy kichik** element;
+    - o'ngda — **kichik yoki teng** element.
+
+    Shunda teng minimumlar ichida eng chapdagisi (o'ngdagi teng elementgacha cho'zilmaydi) hisoblanadi — har bir qism massiv aynan bir marta.
+
+    ### Monoton stek
+    Chapdan o'ngga yurib, stekda indekslarni qiymatlari o'sib boradigan tartibda saqlaymiz. `arr[i]` kelganda, stek tepasidagi `arr[top] >= arr[i]` elementlarni olib tashlaymiz: ular uchun `R = i`. Qolgan tepa — `i` uchun `L`. Oxirida stekda qolganlar uchun `R = n`.
+
+    ### Misolda
+    `[3, 1, 2, 4]`:
+    - 3: `L = −1`, `R = 1` → `1 · 1 = 1` ta, hissa 3.
+    - 1: `L = −1`, `R = 4` → `2 · 3 = 6` ta, hissa 6.
+    - 2: `L = 1`, `R = 4` → `1 · 2 = 2` ta, hissa 4.
+    - 4: `L = 2`, `R = 4` → `1 · 1 = 1` ta, hissa 4.
+
+    Jami **17**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir indeks stekka bir marta kiradi va chiqadi.
+    - Xotira: **O(n)**.
+  en: |
+    ### Counting by contribution
+    The minimum of every subarray is some `arr[i]`. So the answer is `Σ arr[i] · (number of subarrays whose minimum is arr[i])`.
+
+    For `arr[i]` to be the minimum, the subarray must stay inside `L + 1 .. R − 1` and contain `i`. The left end can be chosen in `i − L` ways, the right end in `R − i` ways.
+
+    ### Equal elements
+    In `[2, 2, 2]` every subarray has several 2s as its minimum. It must be tied to **one** element, or it is counted twice. So the bounds are asymmetric:
+    - on the left — a **strictly smaller** element;
+    - on the right — a **smaller or equal** element.
+
+    Then among equal minimums the leftmost one counts (it does not stretch past an equal element on its right) — every subarray exactly once.
+
+    ### A monotonic stack
+    Walk left to right, keeping indices on a stack with increasing values. When `arr[i]` comes, pop every top with `arr[top] >= arr[i]`: for them `R = i`. The remaining top is `L` for `i`. At the end, those left on the stack get `R = n`.
+
+    ### Walkthrough
+    `[3, 1, 2, 4]`:
+    - 3: `L = −1`, `R = 1` → `1 · 1 = 1` subarray, contributes 3.
+    - 1: `L = −1`, `R = 4` → `2 · 3 = 6`, contributes 6.
+    - 2: `L = 1`, `R = 4` → `1 · 2 = 2`, contributes 4.
+    - 4: `L = 2`, `R = 4` → `1 · 1 = 1`, contributes 4.
+
+    Total **17**.
+
+    ### Complexity
+    - Time: **O(n)** — every index is pushed and popped once.
+    - Space: **O(n)**.

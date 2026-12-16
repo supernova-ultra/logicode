@@ -1,0 +1,79 @@
+id: 156
+slug: perfect-squares
+difficulty: medium
+tags: [math, dp, bfs]
+title:
+  uz: To'liq kvadratlar
+  en: Perfect Squares
+function:
+  name: numSquares
+  params:
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun son `n` berilgan. Yig'indisi `n` ga teng bo'lgan **to'liq kvadratlarning** eng kam sonini qaytaring.
+
+    To'liq kvadrat — biror butun sonning kvadrati: `1, 4, 9, 16, …`. Bir xil kvadratni bir necha marta ishlatish mumkin.
+  en: |
+    Given an integer `n`, return the least number of **perfect squares** that sum to `n`.
+
+    A perfect square is the square of an integer: `1, 4, 9, 16, …`. The same square may be used several times.
+constraints:
+  - "1 <= n <= 10^4"
+examples:
+  - input: {n: 12}
+    explanation:
+      uz: "12 = 4 + 4 + 4. Eng katta kvadratdan boshlash (9 + 1 + 1 + 1) to'rtta beradi — bu ko'p."
+      en: "12 = 4 + 4 + 4. Starting from the largest square (9 + 1 + 1 + 1) gives four — too many."
+  - input: {n: 13}
+    explanation:
+      uz: "13 = 4 + 9."
+      en: "13 = 4 + 9."
+hints:
+  - uz: "`dp[i]` — `i` uchun javob. Oxirgi qo'shilgan kvadrat `k²` bo'lsa, qolgani `dp[i − k²]`."
+    en: "`dp[i]` — the answer for `i`. If the last square added is `k²`, the rest is `dp[i − k²]`."
+  - uz: Eng katta kvadratni ochko'zlik bilan olish har doim ham to'g'ri emas.
+    en: Greedily taking the largest square is not always right.
+complexity: {time: "O(n √n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Ochko'z tanlov ishlamaydi
+    `n = 12`: eng katta kvadrat 9, qoladi 3 = 1 + 1 + 1 — jami 4 ta. Ammo `4 + 4 + 4` — 3 ta. Demak, barcha variantlarni ko'rib chiqish kerak.
+
+    ### DP
+    `dp[0] = 0`. Har bir `i = 1 .. n` uchun oxirgi kvadratni tanlaymiz:
+
+    `dp[i] = 1 + min(dp[i − k²])`, `k² <= i` bo'lgan barcha `k` bo'yicha.
+
+    Bu "Tangalar" masalasining o'zi: tangalar — `1, 4, 9, …`, summa — `n`.
+
+    ### Misolda ko'rib chiqamiz
+    `dp[12]`: `k = 1` → `dp[11] + 1 = 4`; `k = 2` → `dp[8] + 1 = 3`; `k = 3` → `dp[3] + 1 = 4`. Javob **3**.
+
+    ### Matematik qiziqish
+    Lagranjning to'rt kvadrat teoremasi: har qanday natural son ko'pi bilan **4** ta kvadrat yig'indisi. Javob 4 bo'ladi faqat `n = 4^a · (8b + 7)` ko'rinishida. Shundan foydalanib O(√n) yechim ham yozish mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(n √n)** — har bir `i` uchun `√i` ta kvadrat.
+    - Xotira: **O(n)**.
+  en: |
+    ### The greedy choice fails
+    `n = 12`: the largest square is 9, leaving 3 = 1 + 1 + 1 — 4 in total. But `4 + 4 + 4` uses 3. So all options must be tried.
+
+    ### DP
+    `dp[0] = 0`. For every `i = 1 .. n` choose the last square:
+
+    `dp[i] = 1 + min(dp[i − k²])` over all `k` with `k² <= i`.
+
+    This is exactly "Coin Change": the coins are `1, 4, 9, …`, the amount is `n`.
+
+    ### Walkthrough
+    `dp[12]`: `k = 1` → `dp[11] + 1 = 4`; `k = 2` → `dp[8] + 1 = 3`; `k = 3` → `dp[3] + 1 = 4`. The answer is **3**.
+
+    ### A bit of maths
+    Lagrange's four-square theorem: every natural number is a sum of at most **4** squares. The answer is 4 exactly when `n = 4^a · (8b + 7)`. This gives an O(√n) solution too.
+
+    ### Complexity
+    - Time: **O(n √n)** — `√i` squares for every `i`.
+    - Space: **O(n)**.

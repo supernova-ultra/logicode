@@ -1,0 +1,87 @@
+id: 72
+slug: pacific-atlantic-water-flow
+difficulty: medium
+tags: [array, matrix, bfs, dfs, graph]
+title:
+  uz: Ikki okeanga oqadigan suv
+  en: Pacific Atlantic Water Flow
+function:
+  name: pacificAtlantic
+  params:
+    - {name: heights, type: "int[][]"}
+  returns: "list<list<int>>"
+compare: anyOrder
+statement:
+  uz: |
+    `m × n` orol balandliklar xaritasi `heights` bilan berilgan. **Tinch okeani** orolning chap va yuqori chetiga, **Atlantika okeani** esa o'ng va pastki chetiga tegib turadi.
+
+    Yomg'ir suvi katakdan qo'shni (yuqori, pastki, chap, o'ng) katakka oqadi, agar qo'shnining balandligi **kichik yoki teng** bo'lsa. Okeanga tegib turgan katakdan suv shu okeanga quyiladi.
+
+    Suvi **ikkala okeanga ham** yetib boradigan barcha kataklarning `[r, c]` koordinatalarini qaytaring. Koordinatalar istalgan tartibda bo'lishi mumkin.
+
+    ![Ko'k — Tinch okeaniga, to'q sariq — Atlantikaga, yashil — ikkalasiga ham oqadigan kataklar](img/oceans.webp)
+  en: |
+    An `m × n` island is given by its height map `heights`. The **Pacific Ocean** touches the island's left and top edges, and the **Atlantic Ocean** touches its right and bottom edges.
+
+    Rain water flows from a cell to a neighbouring cell (up, down, left, right) if the neighbour's height is **less than or equal**. From a cell next to an ocean the water flows into that ocean.
+
+    Return the `[r, c]` coordinates of every cell whose water can reach **both oceans**. The coordinates may be in any order.
+
+    ![Blue cells drain to the Pacific, orange to the Atlantic, green to both](img/oceans.webp)
+constraints:
+  - "1 <= m, n <= 200"
+  - "0 <= heights[r][c] <= 10^5"
+examples:
+  - input:
+      heights:
+        - [1, 2, 2, 3, 5]
+        - [3, 2, 3, 4, 4]
+        - [2, 4, 5, 3, 1]
+        - [6, 7, 1, 4, 5]
+        - [5, 1, 1, 2, 4]
+  - input: {heights: [[1]]}
+hints:
+  - uz: Har bir katakdan suvni "oqizib" ko'rish juda sekin bo'lishi mumkin. Teskarisini o'ylab ko'ring — okeandan **tepaga** qarab yuring.
+    en: Letting water flow from every cell can be too slow. Think the other way round — walk **uphill** from the ocean.
+  - uz: Ikkala okean uchun alohida BFS qiling va ikkala to'plamda ham bor kataklarni oling.
+    en: Run a separate BFS for each ocean and take the cells that are in both sets.
+complexity: {time: "O(m · n)", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### G'oya: teskari yo'nalishda qidirish
+    Suv baland katakdan pastroq yoki teng katakka oqadi. Teskari qarasak: okeandan boshlab **balandligi kattaroq yoki teng** qo'shnilarga "ko'tarilamiz". Shunday yetib borilgan har bir katakdan suv shu okeanga oqib tusha oladi.
+
+    ### Qadamlar
+    1. `pac` — Tinch okeani BFS'i: navbatga birinchi qator va birinchi ustundagi hamma kataklar.
+    2. `atl` — Atlantika BFS'i: oxirgi qator va oxirgi ustun.
+    3. Har bir BFS'da `(r, c)` dan qo'shni `(nr, nc)` ga o'tamiz, agar u hali ko'rilmagan va `heights[nr][nc] ≥ heights[r][c]` bo'lsa.
+    4. Ikkala `pac` va `atl` da belgilangan kataklar — javob.
+
+    ### Nega bu tez?
+    Har bir BFS har bir katakni ko'pi bilan bir marta ko'radi. Har bir katakdan alohida qidiruv esa O((m · n)²) bo'lardi — `200 × 200` to'rda 1.6·10^9.
+
+    ### Misolda ko'rib chiqamiz
+    Birinchi misolda, masalan, `(2, 2)` balandligi 5 — undan chapga-yuqoriga `4 → 2 → 1` bo'ylab Tinch okeaniga, o'ngga-pastga `3 → 1` bo'ylab Atlantikaga suv oqadi. Teskari BFS ikkalasidan ham unga yetib keladi.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(m · n)**.
+  en: |
+    ### Idea: search in the opposite direction
+    Water flows from a cell to a lower or equal one. Turned around: start from the ocean and "climb" to neighbours with a **greater or equal height**. Water from every cell reached this way can flow down into that ocean.
+
+    ### Steps
+    1. `pac` — the Pacific BFS: queue every cell of the first row and the first column.
+    2. `atl` — the Atlantic BFS: the last row and the last column.
+    3. In each BFS move from `(r, c)` to a neighbour `(nr, nc)` if it is not visited yet and `heights[nr][nc] ≥ heights[r][c]`.
+    4. The cells marked in both `pac` and `atl` are the answer.
+
+    ### Why is it fast?
+    Each BFS visits every cell at most once. A separate search from every cell would be O((m · n)²) — 1.6·10^9 on a `200 × 200` grid.
+
+    ### Walkthrough
+    In the first example, say `(2, 2)` has height 5 — from it water flows left and up along `4 → 2 → 1` to the Pacific, and right and down along `3 → 1` to the Atlantic. The reverse BFS reaches it from both oceans.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(m · n)**.

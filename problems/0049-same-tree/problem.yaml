@@ -1,0 +1,83 @@
+id: 49
+slug: same-tree
+difficulty: easy
+tags: [tree, binary-tree, dfs]
+title:
+  uz: Bir xil daraxtlar
+  en: Same Tree
+function:
+  name: isSameTree
+  params:
+    - {name: p, type: TreeNode}
+    - {name: q, type: TreeNode}
+  returns: bool
+statement:
+  uz: |
+    Ikki binar daraxtning ildizlari `p` va `q` berilgan. Ular **bir xil** ekanini aniqlang.
+
+    Ikki daraxt bir xil, agar ularning tuzilishi bir xil bo'lsa va mos tugunlarda qiymatlar teng bo'lsa.
+
+    ![2-misol: qiymatlar bir xil, lekin 2 turli tomonda — daraxtlar har xil](img/same-tree.webp)
+  en: |
+    Given the roots `p` and `q` of two binary trees, check whether they are **the same**.
+
+    Two trees are the same if they have the same shape and the corresponding nodes have equal values.
+
+    ![Example 2: the values match, but 2 sits on different sides — the trees differ](img/same-tree.webp)
+constraints:
+  - "0 <= number of nodes in each tree <= 10^4"
+  - "-10^4 <= Node.val <= 10^4"
+examples:
+  - input: {p: [1, 2, 3], q: [1, 2, 3]}
+  - input: {p: [1, 2], q: [1, null, 2]}
+    explanation:
+      uz: Qiymatlar bir xil, lekin p da 2 chap farzand, q da esa o'ng farzand.
+      en: The values match, but 2 is a left child in p and a right child in q.
+  - input: {p: [1, 2, 1], q: [1, 1, 2]}
+hints:
+  - uz: Ikki daraxt bir xil bo'lishi uchun ildizlar, chap qism daraxtlar va o'ng qism daraxtlar nima bo'lishi kerak?
+    en: For two trees to be the same, what must hold for the roots, the left subtrees and the right subtrees?
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### G'oya: rekursiya
+    Ikki daraxt bir xil, agar:
+    1. ikkalasi ham **bo'sh** bo'lsa — ha, bir xil;
+    2. faqat **bittasi** bo'sh bo'lsa — yo'q;
+    3. ikkalasi ham bo'sh bo'lmasa — ildiz qiymatlari teng **va** chap qism daraxtlar bir xil **va** o'ng qism daraxtlar bir xil bo'lishi kerak.
+
+    ### Qadamlar
+    1. `p` va `q` ikkalasi `null` — `true`.
+    2. Bittasi `null` yoki `p.val != q.val` — `false`.
+    3. `isSameTree(p.left, q.left) && isSameTree(p.right, q.right)` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `p = [1, 2]`, `q = [1, null, 2]`: ildizlar teng (1). Chap tomonda `p.left = 2`, `q.left = null` — bittasi bo'sh → **`false`**.
+
+    ### Ko'p uchraydigan xato
+    Faqat qiymatlarni (masalan, in-order tartibda) solishtirish. `[1, 2]` va `[1, null, 2]` ning qiymatlari bir xil, tuzilishi esa har xil.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir tugun bir marta.
+    - Xotira: **O(h)** — rekursiya chuqurligi.
+  en: |
+    ### Idea: recursion
+    Two trees are the same if:
+    1. both are **empty** — yes, the same;
+    2. only **one** is empty — no;
+    3. neither is empty — the root values must be equal **and** the left subtrees the same **and** the right subtrees the same.
+
+    ### Steps
+    1. If both `p` and `q` are `null`, return `true`.
+    2. If only one is `null`, or `p.val != q.val`, return `false`.
+    3. Return `isSameTree(p.left, q.left) && isSameTree(p.right, q.right)`.
+
+    ### Walkthrough
+    `p = [1, 2]`, `q = [1, null, 2]`: the roots are equal (1). On the left, `p.left = 2` and `q.left = null` — only one is empty → **`false`**.
+
+    ### A common mistake
+    Comparing only the values (say, in in-order). `[1, 2]` and `[1, null, 2]` have the same values but different shapes.
+
+    ### Complexity
+    - Time: **O(n)** — every node once.
+    - Space: **O(h)** — the recursion depth.

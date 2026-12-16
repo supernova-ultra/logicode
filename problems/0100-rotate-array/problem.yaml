@@ -1,0 +1,94 @@
+id: 100
+slug: rotate-array
+difficulty: medium
+tags: [array, two-pointers, math]
+title:
+  uz: Massivni aylantirish
+  en: Rotate Array
+function:
+  name: rotate
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: void
+  outputParam: 0
+statement:
+  uz: |
+    `nums` massivini **o'ngga** `k` qadam aylantiring: har bir qadamda oxirgi element boshiga o'tadi. Massivni **joyida** o'zgartiring.
+
+    Qo'shimcha massivsiz, O(1) xotira bilan yechishga harakat qiling.
+
+    ![k = 3: oxirgi uchta element boshga o'tadi](img/rotate-array.webp)
+  en: |
+    Rotate the array `nums` to the **right** by `k` steps: at every step the last element moves to the front. Change the array **in place**.
+
+    Try to solve it without an extra array, with O(1) memory.
+
+    ![k = 3: the last three elements move to the front](img/rotate-array.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-2^31 <= nums[i] <= 2^31 - 1"
+  - "0 <= k <= 10^5"
+examples:
+  - input: {nums: [1, 2, 3, 4, 5, 6, 7], k: 3}
+    explanation:
+      uz: "1 qadam: [7,1,2,3,4,5,6], 2 qadam: [6,7,1,2,3,4,5], 3 qadam: [5,6,7,1,2,3,4]."
+      en: "1 step: [7,1,2,3,4,5,6], 2 steps: [6,7,1,2,3,4,5], 3 steps: [5,6,7,1,2,3,4]."
+  - input: {nums: [-1, -100, 3, 99], k: 2}
+  - input: {nums: [1, 2], k: 5}
+    explanation:
+      uz: "Har 2 qadamda massiv o'z holiga qaytadi, shuning uchun 5 qadam = 1 qadam."
+      en: "Every 2 steps the array returns to itself, so 5 steps = 1 step."
+hints:
+  - uz: "`k` qadam `n` dan katta bo'lishi mumkin. `n` qadamdan keyin massiv o'z holiga qaytadi — demak, `k = k mod n`."
+    en: "`k` may be larger than `n`. After `n` steps the array is back where it started — so `k = k mod n`."
+  - uz: Butun massivni teskari aylantiring, keyin birinchi `k` elementni va qolgan `n − k` elementni alohida teskari aylantiring.
+    en: Reverse the whole array, then reverse the first `k` elements and the remaining `n − k` elements separately.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Avval `k` ni qisqartiramiz
+    `n` qadam aylantirish massivni o'zgartirmaydi, shuning uchun `k = k mod n`. Bu `k = 0` holatini ham to'g'ri qamraydi.
+
+    ### Uchta teskari aylantirish
+    O'ngga `k` ga aylantirilgan massiv — oxirgi `k` element boshida, qolganlari keyin. Buni uchta teskari aylantirish bilan olamiz:
+    1. butun massivni teskari qilamiz — oxirgi `k` element boshiga keladi, lekin teskari tartibda,
+    2. birinchi `k` elementni teskari qilamiz — ular to'g'ri tartibga keladi,
+    3. qolgan `n − k` elementni teskari qilamiz.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 2, 3, 4, 5, 6, 7]`, `k = 3`:
+
+    | qadam | massiv |
+    |---|---|
+    | boshida | 1 2 3 4 5 6 7 |
+    | hammasi teskari | 7 6 5 4 3 2 1 |
+    | birinchi 3 tasi | **5 6 7** 4 3 2 1 |
+    | qolgan 4 tasi | 5 6 7 **1 2 3 4** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir element ikki marta almashtiriladi.
+    - Xotira: **O(1)**.
+  en: |
+    ### First shrink `k`
+    Rotating by `n` steps leaves the array unchanged, so `k = k mod n`. This also covers `k = 0` correctly.
+
+    ### Three reversals
+    An array rotated right by `k` has the last `k` elements at the front and the rest after them. Three reversals give exactly that:
+    1. reverse the whole array — the last `k` elements come to the front, but in reverse order,
+    2. reverse the first `k` elements — they are in order again,
+    3. reverse the remaining `n − k` elements.
+
+    ### Walkthrough
+    `nums = [1, 2, 3, 4, 5, 6, 7]`, `k = 3`:
+
+    | step | array |
+    |---|---|
+    | start | 1 2 3 4 5 6 7 |
+    | all reversed | 7 6 5 4 3 2 1 |
+    | first 3 | **5 6 7** 4 3 2 1 |
+    | the other 4 | 5 6 7 **1 2 3 4** |
+
+    ### Complexity
+    - Time: **O(n)** — every element is swapped twice.
+    - Space: **O(1)**.

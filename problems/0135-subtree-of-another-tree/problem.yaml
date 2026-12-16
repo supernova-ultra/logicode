@@ -1,0 +1,71 @@
+id: 135
+slug: subtree-of-another-tree
+difficulty: easy
+tags: [tree, binary-tree, dfs, recursion]
+title:
+  uz: Boshqa daraxtning shoxchasi
+  en: Subtree of Another Tree
+function:
+  name: isSubtree
+  params:
+    - {name: root, type: TreeNode}
+    - {name: subRoot, type: TreeNode}
+  returns: bool
+statement:
+  uz: |
+    Ikkita ikkilik daraxt `root` va `subRoot` berilgan. `root` ichida `subRoot` bilan **bir xil** shoxcha bormi?
+
+    `root` ning shoxchasi — uning biror tuguni va shu tugunning **barcha** avlodlari. Ikki daraxt bir xil, agar tuzilishi ham, qiymatlari ham to'liq mos kelsa. `root` ning o'zi ham o'zining shoxchasi.
+
+    ![Chapda 4, 1, 2 qismdaraxti aynan mos keladi; o'ngda ortiqcha 0 tuguni bor](img/subtree.webp)
+  en: |
+    Given two binary trees `root` and `subRoot`, is there a subtree of `root` that is **the same** as `subRoot`?
+
+    A subtree of `root` is one of its nodes together with **all** of that node's descendants. Two trees are the same if both their shape and their values match exactly. `root` itself is one of its own subtrees.
+
+    ![On the left the subtree 4, 1, 2 matches exactly; on the right there is an extra node 0](img/subtree.webp)
+constraints:
+  - "1 <= number of nodes in root <= 2000"
+  - "1 <= number of nodes in subRoot <= 1000"
+  - "-10^4 <= Node.val <= 10^4"
+examples:
+  - input: {root: [3, 4, 5, 1, 2], subRoot: [4, 1, 2]}
+  - input: {root: [3, 4, 5, 1, 2, null, null, null, null, 0], subRoot: [4, 1, 2]}
+    explanation:
+      uz: "4 tugunining shoxchasida 0 ham bor, shuning uchun u [4, 1, 2] bilan bir xil emas."
+      en: "The subtree at node 4 also contains 0, so it is not the same as [4, 1, 2]."
+hints:
+  - uz: Avval ikki daraxt bir xilmi, tekshiradigan funksiya yozing ("Bir xil daraxtlar" masalasi).
+    en: First write a function that checks whether two trees are the same (the "Same Tree" problem).
+  - uz: Keyin `root` ning har bir tugunidan boshlanadigan shoxchani `subRoot` bilan solishtiring.
+    en: Then compare the subtree starting at every node of `root` with `subRoot`.
+complexity: {time: "O(n · m)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Ikki bosqich
+    1. `same(a, b)` — ikki daraxt bir xilmi: ikkalasi bo'sh bo'lsa — ha; bittasi bo'sh bo'lsa — yo'q; aks holda qiymatlar teng va chap hamda o'ng shoxchalar ham bir xil bo'lishi kerak.
+    2. `root` ning har bir tuguni `v` uchun `same(v, subRoot)` ni tekshiramiz. Birortasida ha bo'lsa — javob `true`.
+
+    ### Nega "barcha avlodlar" muhim
+    Ikkinchi misolda 4 tugunidan `4 → 1, 2` qismini ko'ramiz, lekin 1 ning ostida yana 0 bor. Shoxcha 0 ni ham o'z ichiga oladi, shuning uchun mos emas. `same` funksiyasi buni o'zi aniqlaydi: `subRoot` dagi 1 ning bolasi yo'q, `root` dagisida esa bor.
+
+    ### Satr bilan solishtirishdagi tuzoq
+    Daraxtlarni satrga aylantirib, `contains` bilan qidirish mumkin, lekin ehtiyot bo'ling: `"12"` satri `"2"` ni o'z ichiga oladi, ammo `[12]` daraxtida `[2]` shoxchasi yo'q. Har bir qiymatni ajratuvchi bilan o'rash va bo'sh bolalarni ham yozish kerak.
+
+    ### Murakkablik
+    - Vaqt: **O(n · m)** — har bir `n` tugundan `same` ko'pi bilan `m` qadam.
+    - Xotira: **O(h)** — rekursiya chuqurligi.
+  en: |
+    ### Two steps
+    1. `same(a, b)` — are two trees the same: both empty — yes; one empty — no; otherwise the values are equal and the left and right subtrees are the same too.
+    2. For every node `v` of `root`, check `same(v, subRoot)`. If any says yes — the answer is `true`.
+
+    ### Why "all descendants" matters
+    In the second example node 4 shows `4 → 1, 2`, but under 1 there is also a 0. The subtree includes the 0, so it does not match. `same` catches this by itself: the 1 in `subRoot` has no child, while the one in `root` does.
+
+    ### The trap in comparing strings
+    One can turn both trees into strings and search with `contains`, but be careful: the string `"12"` contains `"2"`, yet the tree `[12]` has no subtree `[2]`. Every value must be wrapped in separators, and empty children must be written too.
+
+    ### Complexity
+    - Time: **O(n · m)** — from each of the `n` nodes `same` takes at most `m` steps.
+    - Space: **O(h)** — the recursion depth.

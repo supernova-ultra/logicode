@@ -1,0 +1,109 @@
+id: 19
+slug: coin-change
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Tangalar bilan qaytim
+  en: Coin Change
+function:
+  name: coinChange
+  params:
+    - {name: coins, type: "int[]"}
+    - {name: amount, type: int}
+  returns: int
+statement:
+  uz: |
+    Turli qiymatdagi tangalar `coins` va pul miqdori `amount` berilgan. `amount` ni yig'ish uchun kerak bo'ladigan **eng kam tangalar sonini** qaytaring. Agar bu miqdorni berilgan tangalar bilan yig'ib bo'lmasa, `-1` qaytaring.
+
+    Har bir turdagi tangadan **istalgancha** foydalanish mumkin.
+  en: |
+    You are given coins of different values `coins` and an amount of money `amount`. Return the **fewest number of coins** needed to make up `amount`. If it cannot be made up with these coins, return `-1`.
+
+    You may use **any number** of coins of each kind.
+constraints:
+  - "1 <= coins.length <= 12"
+  - "1 <= coins[i] <= 2^31 - 1"
+  - "0 <= amount <= 10^4"
+examples:
+  - input: {coins: [1, 2, 5], amount: 11}
+    explanation:
+      uz: 11 = 5 + 5 + 1 — uchta tanga.
+      en: 11 = 5 + 5 + 1 — three coins.
+  - input: {coins: [2], amount: 3}
+    explanation:
+      uz: Faqat 2 lik tangalar bilan toq miqdorni yig'ib bo'lmaydi.
+      en: An odd amount cannot be made with only 2-coins.
+  - input: {coins: [1], amount: 0}
+hints:
+  - uz: '"Har doim eng katta tangani olaver" strategiyasi ishlamaydi. `coins = [1, 3, 4]`, `amount = 6` da sinab ko''ring.'
+    en: 'The "always take the biggest coin" strategy fails. Try `coins = [1, 3, 4]`, `amount = 6`.'
+  - uz: 'Faraz qiling, siz 0 dan `amount - 1` gacha barcha miqdorlar uchun javobni bilasiz. `amount` uchun javobni qanday topasiz?'
+    en: Suppose you know the answer for every amount from 0 to `amount - 1`. How do you get the answer for `amount`?
+  - uz: '`dp[x] = 1 + min(dp[x - c])` barcha `c ≤ x` tangalar bo''yicha.'
+    en: '`dp[x] = 1 + min(dp[x - c])` over all coins `c ≤ x`.'
+complexity: {time: "O(amount · k), k — tanga turlari / number of coins", space: "O(amount)"}
+editorial:
+  uz: |
+    ### Nega "ochko'z" yondashuv ishlamaydi?
+    Eng katta tangadan boshlash tabiiy tuyuladi. Lekin `coins = [1, 3, 4]`, `amount = 6` da: ochko'z usul `4 + 1 + 1` (3 ta tanga) beradi, to'g'ri javob esa `3 + 3` (**2 ta**). Demak, barcha variantlarni hisobga olish kerak — lekin aqlli tarzda.
+
+    ### G'oya: dinamik dasturlash
+    `x` miqdorini yig'ishda **oxirgi** tanga qaysidir `c` bo'ladi. U holda qolgan `x - c` ni eng kam tangalar bilan yig'ish kerak. Demak:
+
+    > dp[x] = 1 + min(dp[x − c]), barcha `c ≤ x` tangalar bo'yicha
+
+    `dp[0] = 0` (hech narsa yig'ish shart emas). Kichik miqdorlardan kattalariga qarab to'ldiramiz — har bir `dp[x]` hisoblanganda kerakli `dp[x - c]` lar tayyor bo'ladi.
+
+    ### Qadamlar
+    1. `dp` massivi, uzunligi `amount + 1`, hammasi `INF` (masalan, `amount + 1` — bundan ko'p tanga kerak bo'lmaydi); `dp[0] = 0`.
+    2. `x = 1 .. amount` uchun, har bir `c` tanga uchun: agar `c <= x` bo'lsa — `dp[x] = min(dp[x], dp[x - c] + 1)`.
+    3. `dp[amount]` hali ham `INF` bo'lsa — `-1`, aks holda `dp[amount]`.
+
+    ### Misolda ko'rib chiqamiz
+    `coins = [1, 3, 4]`, `amount = 6`
+
+    | x | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|---|
+    | dp[x] | 0 | 1 | 2 | 1 | 1 | 2 | **2** |
+
+    `dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + min(2, 1, 2) = 2`.
+
+    ### Ko'p uchraydigan xatolar
+    - **To'lib ketish:** `INF` sifatida `Integer.MAX_VALUE` olinsa, `dp[x - c] + 1` manfiy songa aylanadi. `amount + 1` xavfsiz.
+    - **Katta tanga:** `coins[i]` `2³¹ − 1` gacha bo'lishi mumkin — `x - c` indeksini olishdan oldin `c <= x` ni tekshiring.
+
+    ### Murakkablik
+    - Vaqt: **O(amount · k)** — har bir miqdor uchun har bir tanga ko'riladi.
+    - Xotira: **O(amount)**.
+  en: |
+    ### Why doesn't greedy work?
+    Starting with the biggest coin feels natural. But for `coins = [1, 3, 4]`, `amount = 6` greedy gives `4 + 1 + 1` (3 coins), while the right answer is `3 + 3` (**2**). So all options must be considered — but cleverly.
+
+    ### Idea: dynamic programming
+    When building amount `x`, the **last** coin is some `c`. Then the rest, `x - c`, must be built with the fewest coins. So:
+
+    > dp[x] = 1 + min(dp[x − c]) over all coins `c ≤ x`
+
+    `dp[0] = 0` (nothing to build). Fill from small amounts to large ones — whenever `dp[x]` is computed, the needed `dp[x - c]` are already known.
+
+    ### Steps
+    1. Array `dp` of length `amount + 1`, all `INF` (e.g. `amount + 1` — no answer needs more coins than that); `dp[0] = 0`.
+    2. For `x = 1 .. amount`, for every coin `c`: if `c <= x`, `dp[x] = min(dp[x], dp[x - c] + 1)`.
+    3. If `dp[amount]` is still `INF`, return `-1`, otherwise `dp[amount]`.
+
+    ### Walkthrough
+    `coins = [1, 3, 4]`, `amount = 6`
+
+    | x | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|---|
+    | dp[x] | 0 | 1 | 2 | 1 | 1 | 2 | **2** |
+
+    `dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + min(2, 1, 2) = 2`.
+
+    ### Common mistakes
+    - **Overflow:** with `Integer.MAX_VALUE` as `INF`, `dp[x - c] + 1` becomes negative. `amount + 1` is safe.
+    - **Huge coins:** `coins[i]` can be up to `2³¹ − 1` — check `c <= x` before indexing `x - c`.
+
+    ### Complexity
+    - Time: **O(amount · k)** — every coin is tried for every amount.
+    - Space: **O(amount)**.

@@ -1,0 +1,100 @@
+id: 176
+slug: isomorphic-strings
+difficulty: easy
+tags: [string, hash-table]
+title:
+  uz: Izomorf satrlar
+  en: Isomorphic Strings
+function:
+  name: isIsomorphic
+  params:
+    - {name: s, type: string}
+    - {name: t, type: string}
+  returns: bool
+statement:
+  uz: |
+    Bir xil uzunlikdagi `s` va `t` satrlari berilgan. Agar `s` dagi har bir belgini boshqa belgiga almashtirib, `t` ni hosil qilish mumkin bo'lsa, ular **izomorf** deyiladi.
+
+    Qoidalar:
+    - bir belgining hamma uchrashuvi **bir xil** belgiga almashadi;
+    - ikki **har xil** belgi bitta belgiga almasha olmaydi;
+    - belgi o'ziga o'zi almashishi mumkin.
+
+    `s` va `t` izomorf bo'lsa `true`, aks holda `false` qaytaring.
+  en: |
+    You are given two strings `s` and `t` of the same length. They are **isomorphic** if every character of `s` can be replaced by another character to get `t`.
+
+    Rules:
+    - all occurrences of a character are replaced by the **same** character;
+    - two **different** characters cannot be replaced by the same character;
+    - a character may map to itself.
+
+    Return `true` if `s` and `t` are isomorphic, otherwise `false`.
+constraints:
+  - "1 <= s.length <= 5 · 10^4"
+  - "t.length == s.length"
+  - "s and t consist of printable ASCII characters (codes 33 to 126)"
+examples:
+  - input: {s: "egg", t: "add"}
+    explanation:
+      uz: "e → a, g → d."
+      en: "e → a, g → d."
+  - input: {s: "foo", t: "bar"}
+    explanation:
+      uz: "o ikki marta uchraydi, lekin bir marta a ga, bir marta r ga almashishi kerak edi."
+      en: "o appears twice, but it would have to become a once and r once."
+  - input: {s: "badc", t: "baba"}
+    explanation:
+      uz: "b → b va d → b: ikki har xil belgi bitta belgiga almashyapti."
+      en: "b → b and d → b: two different characters map to the same one."
+hints:
+  - uz: "Har bir `s[i] → t[i]` juftini eslab qoling. Bir belgi ikki xil belgiga o'tsa — javob `false`."
+    en: "Remember every pair `s[i] → t[i]`. If one character goes to two different characters — the answer is `false`."
+  - uz: "Bu yetarli emas: `\"ab\"` va `\"cc\"` ni ko'ring. Teskari yo'nalishni (`t[i] → s[i]`) ham tekshiring."
+    en: "That is not enough: look at `\"ab\"` and `\"cc\"`. Check the reverse direction (`t[i] → s[i]`) too."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ikki yo'nalishli moslik
+    Almashtirish — bu `s` belgilaridan `t` belgilariga **o'zaro bir qiymatli** moslik:
+    - har bir `s` belgisi bitta `t` belgisiga o'tadi (birinchi qoida),
+    - har xil `s` belgilari har xil `t` belgilariga o'tadi (ikkinchi qoida).
+
+    Shuning uchun ikkita jadval yuritamiz: `st[c]` — `s` dagi `c` nimaga o'tadi, `ts[c]` — `t` dagi `c` qaysi belgidan keladi.
+
+    ### Algoritm
+    Har bir `i` uchun `a = s[i]`, `b = t[i]`:
+    - agar `st[a]` belgilangan bo'lib, `b` dan farq qilsa — `false`;
+    - agar `ts[b]` belgilangan bo'lib, `a` dan farq qilsa — `false`;
+    - aks holda `st[a] = b`, `ts[b] = a`.
+
+    Oxirigacha yetib kelsak — `true`.
+
+    ### Nega bitta jadval yetmaydi
+    `s = "ab"`, `t = "cc"`: `a → c`, `b → c` — `st` jadvalida ziddiyat yo'q, lekin ikki har xil belgi bitta belgiga o'tdi. Buni faqat `ts` jadvali ushlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 128 o'lchamli ikki jadval.
+  en: |
+    ### A two-way match
+    The replacement is a **one-to-one** match from the characters of `s` to the characters of `t`:
+    - each character of `s` goes to one character of `t` (the first rule),
+    - different characters of `s` go to different characters of `t` (the second rule).
+
+    So keep two tables: `st[c]` — what `c` in `s` turns into, and `ts[c]` — which character `c` in `t` comes from.
+
+    ### Algorithm
+    For every `i` with `a = s[i]`, `b = t[i]`:
+    - if `st[a]` is set and differs from `b` — `false`;
+    - if `ts[b]` is set and differs from `a` — `false`;
+    - otherwise `st[a] = b`, `ts[b] = a`.
+
+    If we reach the end — `true`.
+
+    ### Why one table is not enough
+    `s = "ab"`, `t = "cc"`: `a → c`, `b → c` — the `st` table sees no conflict, yet two different characters went to one. Only the `ts` table catches this.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — two tables of size 128.

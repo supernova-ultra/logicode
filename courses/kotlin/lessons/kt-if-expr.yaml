@@ -1,0 +1,385 @@
+id: kt-if-expr
+title: if — qiymat qaytaruvchi ifoda
+minutes: 15
+goals:
+  - "Kotlin'da `if` qiymat qaytara olishini tushunasiz"
+  - "`val x = if (...) a else b` ko'rinishidagi ixcham kod yozishni o'rganasiz"
+  - Blokli `if` ifodasida qaysi qiymat qaytishini bilib olasiz
+
+blocks:
+  - md: |
+      O'tgan darsda `if` ni **buyruq** sifatida ishlatdik: "shart bajarilsa, shuni qil". Kotlin'da `if` yana bir ishni qila oladi — u **qiymat qaytaradi**. Bu Kotlin'ning eng qulay xususiyatlaridan biri.
+
+      Avval odatiy usulni ko'raylik:
+
+  - code: |
+      fun main() {
+          val a = 14
+          val b = 9
+          var katta: Int
+          if (a > b) {
+              katta = a
+          } else {
+              katta = b
+          }
+          println(katta)
+      }
+
+  - md: |
+      Ishlaydi, lekin uzun: `var` kerak bo'ldi, `katta =` ikki marta yozildi. Endi Kotlin usuli:
+
+  - code: |
+      fun main() {
+          val a = 14
+          val b = 9
+          val katta = if (a > b) a else b
+          println(katta)
+      }
+
+  - md: |
+      `if (a > b) a else b` — bu **ifoda**: shart rost bo'lsa uning qiymati `a`, aks holda `b`. Natija to'g'ridan-to'g'ri `katta` ga joylanadi. Endi `var` kerak emas — `val` yetarli!
+
+  - callout: life
+    title: Do'kondagi narx
+    text: |
+      Sotuvchidan so'raysiz: "Narxi qancha?" U javob beradi: "Agar karta bilan to'lasangiz 9000, aks holda 10000." Bu javob — **qiymat**: siz uni darhol hamyoningizdagi pulga solishtirasiz.
+
+      `val narx = if (karta) 9000 else 10000` — aynan shu.
+
+  - callout: java
+    title: Ternar operator yo'q
+    text: |
+      Java, C++ va JavaScript'da shunday holat uchun maxsus belgi bor: `a > b ? a : b`. Kotlin'da bunday operator **yo'q** — kerak ham emas, chunki `if` ning o'zi qiymat qaytaradi: `if (a > b) a else b`. O'qishga ham osonroq.
+
+  - md: |
+      ### Ifodani istalgan joyda ishlatish
+
+      `if` ifodasi qiymat bo'lgani uchun, uni qiymat kerak bo'lgan **istalgan joyda** ishlatish mumkin: `println` ichida, shablon ichida, hisob-kitobda...
+
+  - scenarios:
+      code: |
+        fun main() {
+            val n = readln().toInt()
+            println("$n — ${if (n % 2 == 0) "juft" else "toq"} son")
+            val modul = if (n < 0) -n else n
+            println("Moduli: $modul")
+        }
+      cases:
+        - label: "n = 8"
+          stdin: "8"
+        - label: "n = -5"
+          stdin: "-5"
+          note: "`n < 0` rost — `modul` ga `-n`, ya'ni `-(-5) = 5` joylandi."
+        - label: "n = 0"
+          stdin: "0"
+
+  - callout: tip
+    title: "Shablon ichida qo'shtirnoq"
+    text: |
+      `"$n — ${if (n % 2 == 0) "juft" else "toq"} son"` qatorida qo'shtirnoq ichida yana qo'shtirnoq bor. Bu xato emas: `${ ... }` ichidagi hamma narsa — oddiy Kotlin kodi, unda o'z satrlaringizni bemalol yozishingiz mumkin. Kompilyator tashqi satrni `}` yopilgandan keyin davom ettiradi.
+
+  - md: |
+      ### Muhim qoida: `else` majburiy
+
+      `if` ifoda sifatida ishlatilganda **`else` bo'lishi shart**. Aks holda, shart yolg'on bo'lsa, qiymat qayerdan olinadi?
+
+  - code: |
+      fun main() {
+          val x = 5
+          val s = if (x > 3) "katta"
+          println(s)
+      }
+    error: true
+
+  - md: |
+      ### Blokli if ifodasi
+
+      Shoxlarda bir nechta qator kerak bo'lsa, figurali qavs ishlatiladi. Unda blokning **oxirgi qatori** — o'sha shoxning qiymati bo'ladi:
+
+  - trace:
+      code: |
+        fun main() {
+            val ball = 92
+            val baho = if (ball >= 90) {
+                println("Ajoyib natija!")
+                "A"
+            } else {
+                println("Yaxshi harakat!")
+                "B"
+            }
+            println("Baho: $baho")
+        }
+      steps:
+        - line: 2
+          vars: {ball: "92"}
+        - line: 3
+          vars: {ball: "92"}
+          note: "`92 >= 90` — rost. Birinchi blokka kiramiz."
+        - line: 4
+          vars: {ball: "92"}
+          out: "Ajoyib natija!\n"
+          note: Blok ichidagi oddiy buyruq bajarildi.
+        - line: 5
+          vars: {ball: "92", baho: '"A"'}
+          note: "Blokning **oxirgi** qatori — `\"A\"`. Aynan u `if` ifodasining qiymati bo'ladi va `baho` ga joylanadi."
+        - line: 10
+          vars: {ball: "92", baho: '"A"'}
+          out: "Baho: A\n"
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val t = 25
+            val kiyim = if (t > 20) "futbolka" else if (t > 10) "kurtka" else "palto"
+            println(kiyim)
+        }
+      options: ["futbolka", "kurtka", "palto", "futbolka kurtka"]
+      why: "`else if` zanjiri ham ifoda bo'la oladi. `25 > 20` — birinchi shart rost: `futbolka`."
+
+  - callout: tip
+    title: Qachon qaysi birini ishlatish kerak?
+    text: |
+      - Natijada **qiymat** kerak bo'lsa (o'zgaruvchiga joylash, chiqarish, hisoblash) — `if` ifodasi.
+      - Shunchaki **harakat** bajarish kerak bo'lsa (chiqarish, o'zgaruvchini o'zgartirish) — oddiy `if` buyrug'i.
+
+  - md: |
+      ### Xulosa
+
+      - Kotlin'da `if` qiymat qaytaradi: `val x = if (shart) a else b`.
+      - Ifoda sifatida ishlatilganda `else` majburiy.
+      - Blokda — oxirgi qator shoxning qiymati.
+      - Ternar operator (`? :`) Kotlin'da yo'q — uning o'rniga `if` ifodasi.
+      - `if` ifodasi tufayli `var` o'rniga ko'pincha `val` ishlatish mumkin bo'ladi.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 3
+          val y = if (x > 5) x * 2 else x * 3
+          println(y)
+      }
+    options: ["6", "9", "3", "15"]
+    why: "`3 > 5` — yolg'on, demak `else` shoxi: `3 * 3 = 9`."
+
+  - choice: "Java'dagi `a > b ? a : b` ning Kotlin'dagi to'g'ri ko'rinishi qaysi?"
+    options:
+      - "`a > b ? a : b`"
+      - "`if (a > b) a else b`"
+      - "`if (a > b) a`"
+      - "`(a > b) ? a else b`"
+    answer: 1
+    why: "Kotlin'da `? :` ternar operatori yo'q. `if` ning o'zi ifoda — `if (a > b) a else b`."
+
+  - choice: "`val s = if (x > 0) \"musbat\"` qatori nima uchun xato?"
+    options:
+      - Satrni `if` dan qaytarib bo'lmaydi
+      - "`else` yo'q: shart yolg'on bo'lsa, `s` ga qiymat yo'q"
+      - "`val` o'rniga `var` kerak"
+      - Xato emas, to'g'ri kod
+    answer: 1
+    why: "Ifoda sifatidagi `if` har doim qiymat berishi kerak, shuning uchun `else` majburiy."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 4
+          val r = if (n % 2 == 0) {
+              println("tekshirildi")
+              n / 2
+          } else {
+              n * 3 + 1
+          }
+          println(r)
+      }
+    options:
+      - "tekshirildi\n2"
+      - "2"
+      - "tekshirildi\n13"
+      - "tekshirildi"
+    why: "4 juft — birinchi blok: avval `tekshirildi` chiqadi, oxirgi qator `n / 2 = 2` esa `r` ning qiymati bo'ladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = -7
+          println("Modul: ${if (a < 0) -a else a}")
+      }
+    options: ["Modul: 7", "Modul: -7", "Modul: -a", "Modul: if"]
+    why: "`a < 0` rost, ifoda qiymati `-a` = 7. U shablonga qo'yiladi."
+
+  - fill: "`min` ga ikki sonning kichigini joylang."
+    code: |
+      fun main() {
+          val a = 8
+          val b = 3
+          val min = if (a < b) a ___ b
+          println(min)
+      }
+    answer: [else]
+    why: "`if (a < b) a else b` — ifoda sifatida `else` majburiy."
+
+tasks:
+  - id: abs
+    title: Modul
+    level: 1
+    text: |
+      Butun son berilgan. Uning modulini chiqaring. `abs` funksiyasini ishlatmang — `if` ifodasidan foydalaning.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val m = if (n < 0) -n else n
+          println(m)
+      }
+    tests:
+      - in: "-5"
+      - in: "5"
+      - in: "0"
+      - in: "-1000000"
+    rules:
+      - re: '\babs\b'
+        must: false
+        msg: "`abs` ishlatmang — `if` ifodasi bilan yeching."
+      - re: '=\s*if\b|\(\s*if\b|\{\s*if\b'
+        must: true
+        msg: "`if` ni ifoda sifatida ishlating: `val m = if (...) ... else ...`."
+    hints:
+      - "`val m = if (n < 0) -n else n`"
+
+  - id: price
+    title: Chipta narxi
+    level: 1
+    text: |
+      Muzeyga chipta narxi yoshga bog'liq: 7 yoshgacha (7 kirmaydi) — bepul (`0`), 7 dan 17 gacha (ikkalasi ham kiradi) — `15000`, 18 va undan katta — `30000`.
+
+      Yosh berilgan. Narxni chiqaring: `Narx: <summa> so'm`.
+
+      `if` ifodasini ishlating: `val narx = if (...) ... else if (...) ... else ...`.
+    solution: |
+      fun main() {
+          val yosh = readln().toInt()
+          val narx = if (yosh < 7) 0 else if (yosh <= 17) 15000 else 30000
+          println("Narx: $narx so'm")
+      }
+    tests:
+      - in: "5"
+      - in: "7"
+      - in: "17"
+      - in: "18"
+      - in: "65"
+      - in: "0"
+    rules:
+      - re: '=\s*if\b'
+        must: true
+        msg: "`val narx = if (...)` ko'rinishida yozing."
+    hints:
+      - "Chegaralar: 6 → 0, 7 → 15000, 17 → 15000, 18 → 30000."
+    wrong:
+      - |
+        fun main() {
+            val yosh = readln().toInt()
+            val narx = if (yosh <= 7) 0 else if (yosh < 17) 15000 else 30000
+            println("Narx: $narx so'm")
+        }
+
+  - id: plural
+    title: Olma yoki olmalar
+    level: 2
+    text: |
+      Ingliz tilida 1 ta narsa — *apple*, ko'p narsa — *apples*. Son berilgan. Uni so'z bilan birga to'g'ri chiqaring:
+
+      - `1` → `1 apple`
+      - boshqa sonlar → `<n> apples` (0 ham: `0 apples`)
+
+      Bitta `println` va shablon ichida `if` ifodasidan foydalaning.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println("$n ${if (n == 1) "apple" else "apples"}")
+      }
+    tests:
+      - in: "1"
+      - in: "0"
+      - in: "2"
+      - in: "21"
+    hints:
+      - "`\"$n ${if (n == 1) \"apple\" else \"apples\"}\"`"
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println("$n ${if (n <= 1) "apple" else "apples"}")
+        }
+
+  - id: max3
+    title: Uchtasining kattasi
+    level: 2
+    text: |
+      Uchta butun son bitta qatorda berilgan. Eng kattasini chiqaring. `maxOf` ishlatmang — ichma-ich `if` ifodalaridan foydalaning.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val c = p[2].toInt()
+          val ab = if (a > b) a else b
+          val m = if (ab > c) ab else c
+          println(m)
+      }
+    tests:
+      - in: "1 2 3"
+      - in: "3 2 1"
+      - in: "2 3 1"
+      - in: "5 5 5"
+      - in: "-1 -2 -3"
+    rules:
+      - re: '\bmaxOf\b|\bmax\b'
+        must: false
+        msg: "`maxOf` ishlatmang."
+    hints:
+      - "Avval `a` va `b` ning kattasini toping, keyin uni `c` bilan solishtiring."
+
+  - id: tax
+    title: Progressiv soliq
+    level: 3
+    bonus: true
+    text: |
+      Daromad `d` berilgan (0 ≤ d ≤ 10⁹). Soliq quyidagicha hisoblanadi:
+
+      - birinchi 1 000 000 so'mdan soliq olinmaydi;
+      - 1 000 000 dan 5 000 000 gacha bo'lgan qismdan — 10%;
+      - 5 000 000 dan oshgan qismdan — 20%.
+
+      Masalan, `7000000` daromad uchun: 4 000 000 × 10% + 2 000 000 × 20% = 400 000 + 400 000 = `800000`.
+
+      Soliqni chiqaring (natija butun son bo'ladi, chunki chegaralar yaxlit).
+    solution: |
+      fun main() {
+          val d = readln().toLong()
+          val soliq = if (d <= 1000000) {
+              0L
+          } else if (d <= 5000000) {
+              (d - 1000000) / 10
+          } else {
+              400000 + (d - 5000000) / 5
+          }
+          println(soliq)
+      }
+    tests:
+      - in: "7000000"
+      - in: "1000000"
+      - in: "500000"
+      - in: "5000000"
+      - in: "3000000"
+      - in: "1000000000"
+    hints:
+      - "Ikkinchi oraliq to'liq to'ldirilsa (4 000 000 × 10%) — 400 000 so'm."
+      - "`d > 5000000` bo'lsa: `400000 + (d - 5000000) / 5` (20% — beshdan biri)."
+    wrong:
+      - |
+        fun main() {
+            val d = readln().toLong()
+            val soliq = if (d <= 1000000) 0L else if (d <= 5000000) d / 10 else d / 5
+            println(soliq)
+        }

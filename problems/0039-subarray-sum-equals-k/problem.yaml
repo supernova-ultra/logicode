@@ -1,0 +1,125 @@
+id: 39
+slug: subarray-sum-equals-k
+difficulty: medium
+tags: [array, hash-table, prefix-sum]
+title:
+  uz: Yig'indisi k ga teng qism massivlar
+  en: Subarray Sum Equals K
+function:
+  name: subarraySum
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: long
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va butun son `k` berilgan. Yig'indisi **`k` ga teng** bo'lgan uzluksiz qism massivlar **sonini** qaytaring.
+
+    Javob katta bo'lishi mumkin, shuning uchun u `long` turida qaytariladi.
+
+    ![nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7: yig'indisi 7 ga teng to'rtta qism massiv](img/subarrays.webp)
+  en: |
+    Given an integer array `nums` and an integer `k`, return the **number** of contiguous subarrays whose sum **equals `k`**.
+
+    The answer can be large, so it is returned as a `long`.
+
+    ![nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7: four subarrays with sum 7](img/subarrays.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-1000 <= nums[i] <= 1000"
+  - "-10^8 <= k <= 10^8"
+examples:
+  - input: {nums: [1, 1, 1], k: 2}
+    explanation:
+      uz: '[1, 1] ikki joyda uchraydi: 0–1 va 1–2 indekslarda.'
+      en: '[1, 1] appears in two places: indices 0–1 and 1–2.'
+  - input: {nums: [3, 4, 7, 2, -3, 1, 4, 2], k: 7}
+    explanation:
+      uz: '[3, 4], [7], [7, 2, -3, 1] va [1, 4, 2].'
+      en: '[3, 4], [7], [7, 2, -3, 1] and [1, 4, 2].'
+  - input: {nums: [0, 0, 0], k: 0}
+hints:
+  - uz: Massivda manfiy sonlar bor, shuning uchun sirpanuvchi oyna ishlamaydi. Prefiks yig'indilarni eslang.
+    en: The array has negative numbers, so a sliding window will not work. Think of prefix sums.
+  - uz: '`P[j] − P[i] = k` bo''lsa, `i..j−1` qism massivning yig''indisi `k`. Har bir `j` uchun nechta `i` mos keladi?'
+    en: 'If `P[j] − P[i] = k`, the subarray `i..j−1` sums to `k`. For each `j`, how many `i` fit?'
+  - uz: Shu paytgacha uchragan prefiks yig'indilarni xesh-jadvalda sanab boring.
+    en: Count the prefix sums seen so far in a hash table.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Oddiy yo'l
+    Barcha `(i, j)` juftliklarini tekshirish — **O(n²)**. `n = 10⁵` da bu 5·10⁹ amal, juda sekin.
+
+    ### G'oya: prefiks yig'indilar
+    `P[0] = 0`, `P[j] = nums[0] + … + nums[j−1]` bo'lsin. Shunda `i..j−1` qism massivning yig'indisi `P[j] − P[i]`.
+
+    Bizga `P[j] − P[i] = k`, ya'ni **`P[i] = P[j] − k`** kerak. Demak, har bir `j` uchun savol: **oldin `P[j] − k` qiymatli prefiks necha marta uchragan?** Buni xesh-jadval bir zumda aytadi.
+
+    ### Qadamlar
+    1. `count = {0: 1}` — bo'sh prefiks bir marta uchragan; `sum = 0`, `answer = 0`.
+    2. Har bir `v` uchun:
+       - `sum += v`;
+       - `answer += count[sum − k]` (bo'lmasa 0);
+       - `count[sum] += 1`.
+    3. `answer` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 4, 7, 2, -3, 1, 4, 2]`, `k = 7`
+
+    | v | sum | sum − k | count[sum − k] | answer |
+    |---|---|---|---|---|
+    | 3 | 3 | -4 | 0 | 0 |
+    | 4 | 7 | 0 | 1 | 1 |
+    | 7 | 14 | 7 | 1 | 2 |
+    | 2 | 16 | 9 | 0 | 2 |
+    | -3 | 13 | 6 | 0 | 2 |
+    | 1 | 14 | 7 | 1 | 3 |
+    | 4 | 18 | 11 | 0 | 3 |
+    | 2 | 20 | 13 | 1 | **4** |
+
+    ### Ikkita tuzoq
+    - `count[sum]` ni `answer` ni yangilashdan **oldin** oshirish. `k = 0` da har bir prefiks o'zini o'zi sanab yuboradi.
+    - Javobni `int` da saqlash. `n = 10⁵` ta nol va `k = 0` bo'lsa, javob `n(n+1)/2 ≈ 5·10⁹` — `int` ga sig'maydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — xesh-jadval.
+  en: |
+    ### The simple way
+    Checking every pair `(i, j)` is **O(n²)**. With `n = 10⁵` that is 5·10⁹ operations, far too slow.
+
+    ### Idea: prefix sums
+    Let `P[0] = 0` and `P[j] = nums[0] + … + nums[j−1]`. Then the subarray `i..j−1` sums to `P[j] − P[i]`.
+
+    We need `P[j] − P[i] = k`, that is **`P[i] = P[j] − k`**. So for each `j` the question is: **how many earlier prefixes had the value `P[j] − k`?** A hash table answers that at once.
+
+    ### Steps
+    1. `count = {0: 1}` — the empty prefix was seen once; `sum = 0`, `answer = 0`.
+    2. For every `v`:
+       - `sum += v`;
+       - `answer += count[sum − k]` (0 if missing);
+       - `count[sum] += 1`.
+    3. Return `answer`.
+
+    ### Walkthrough
+    `nums = [3, 4, 7, 2, -3, 1, 4, 2]`, `k = 7`
+
+    | v | sum | sum − k | count[sum − k] | answer |
+    |---|---|---|---|---|
+    | 3 | 3 | -4 | 0 | 0 |
+    | 4 | 7 | 0 | 1 | 1 |
+    | 7 | 14 | 7 | 1 | 2 |
+    | 2 | 16 | 9 | 0 | 2 |
+    | -3 | 13 | 6 | 0 | 2 |
+    | 1 | 14 | 7 | 1 | 3 |
+    | 4 | 18 | 11 | 0 | 3 |
+    | 2 | 20 | 13 | 1 | **4** |
+
+    ### Two traps
+    - Incrementing `count[sum]` **before** updating `answer`. With `k = 0` every prefix would then count itself.
+    - Keeping the answer in an `int`. With `n = 10⁵` zeros and `k = 0` the answer is `n(n+1)/2 ≈ 5·10⁹`, which does not fit.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the hash table.

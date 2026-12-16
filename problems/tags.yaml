@@ -1,0 +1,42 @@
+# Tag vocabulary. Every tag used in a problem.yaml must be listed here.
+basics:          {uz: Asoslar, en: Basics}
+math:            {uz: Matematika, en: Math}
+array:           {uz: Massiv, en: Array}
+string:          {uz: Satr, en: String}
+hash-table:      {uz: Xesh-jadval, en: Hash Table}
+two-pointers:    {uz: Ikki ko'rsatkich, en: Two Pointers}
+sliding-window:  {uz: Sirpanuvchi oyna, en: Sliding Window}
+prefix-sum:      {uz: Prefiks yig'indi, en: Prefix Sum}
+sorting:         {uz: Saralash, en: Sorting}
+binary-search:   {uz: Ikkilik qidiruv, en: Binary Search}
+stack:           {uz: Stek, en: Stack}
+monotonic-stack: {uz: Monoton stek, en: Monotonic Stack}
+monotonic-queue: {uz: Monoton navbat, en: Monotonic Queue}
+queue:           {uz: Navbat, en: Queue}
+heap:            {uz: Uyum (heap), en: Heap}
+linked-list:     {uz: Bog'langan ro'yxat, en: Linked List}
+tree:            {uz: Daraxt, en: Tree}
+binary-tree:     {uz: Binar daraxt, en: Binary Tree}
+bst:             {uz: Binar qidiruv daraxti, en: Binary Search Tree}
+recursion:       {uz: Rekursiya, en: Recursion}
+backtracking:    {uz: Orqaga qaytish, en: Backtracking}
+greedy:          {uz: Ochko'z algoritm, en: Greedy}
+dp:              {uz: Dinamik dasturlash, en: Dynamic Programming}
+graph:           {uz: Graf, en: Graph}
+bfs:             {uz: Kenglik bo'yicha qidiruv, en: BFS}
+dfs:             {uz: Chuqurlik bo'yicha qidiruv, en: DFS}
+union-find:      {uz: Birlashtirish-topish, en: Union Find}
+topological-sort: {uz: Topologik saralash, en: Topological Sort}
+shortest-path:   {uz: Eng qisqa yo'l, en: Shortest Path}
+matrix:          {uz: Matritsa, en: Matrix}
+bit-manipulation: {uz: Bitlar bilan ishlash, en: Bit Manipulation}
+number-theory:   {uz: Sonlar nazariyasi, en: Number Theory}
+combinatorics:   {uz: Kombinatorika, en: Combinatorics}
+geometry:        {uz: Geometriya, en: Geometry}
+simulation:      {uz: Simulyatsiya, en: Simulation}
+counting:        {uz: Sanash, en: Counting}
+divide-and-conquer: {uz: Bo'lib tashla va hukmronlik qil, en: Divide and Conquer}
+trie:            {uz: Prefiks daraxti (Trie), en: Trie}
+segment-tree:    {uz: Kesmalar daraxti, en: Segment Tree}
+interval:        {uz: Oraliqlar, en: Intervals}
+game-theory:     {uz: O'yinlar nazariyasi, en: Game Theory}

@@ -1,0 +1,81 @@
+id: 107
+slug: interleaving-string
+difficulty: medium
+tags: [string, dp]
+title:
+  uz: Aralash satr
+  en: Interleaving String
+function:
+  name: isInterleave
+  params:
+    - {name: s1, type: string}
+    - {name: s2, type: string}
+    - {name: s3, type: string}
+  returns: bool
+statement:
+  uz: |
+    `s1`, `s2` va `s3` satrlari berilgan. `s3` satri `s1` va `s2` ning **aralashmasi** bo'la oladimi?
+
+    Aralashma — `s1` va `s2` harflarini, har birining ichki tartibini saqlagan holda, bitta satrga qo'shib chiqish. Masalan, `"ab"` va `"xy"` dan `"axby"`, `"xaby"` yoki `"abxy"` hosil bo'ladi, lekin `"baxy"` emas.
+  en: |
+    Given strings `s1`, `s2` and `s3`, can `s3` be an **interleaving** of `s1` and `s2`?
+
+    An interleaving merges the letters of `s1` and `s2` into one string while keeping the order inside each of them. For example, `"ab"` and `"xy"` give `"axby"`, `"xaby"` or `"abxy"`, but not `"baxy"`.
+constraints:
+  - "0 <= s1.length, s2.length <= 100"
+  - "0 <= s3.length <= 200"
+  - "s1, s2 and s3 consist of lowercase English letters."
+examples:
+  - input: {s1: "aabcc", s2: "dbbca", s3: "aadbbcbcac"}
+    explanation:
+      uz: "aa (s1) + dbbc (s2) + bc (s1) + a (s2) + c (s1)."
+      en: "aa (s1) + dbbc (s2) + bc (s1) + a (s2) + c (s1)."
+  - input: {s1: "aabcc", s2: "dbbca", s3: "aadbbbaccc"}
+  - input: {s1: "", s2: "", s3: ""}
+hints:
+  - uz: Ochko'z yondashuv ishlamaydi — keyingi harf ikkala satrda ham bir xil bo'lsa, qaysi biridan olish kerakligini oldindan bilib bo'lmaydi.
+    en: Greedy does not work — when the next letter matches both strings, you cannot know in advance which one to take it from.
+  - uz: "`ok[i][j]` — `s1` ning birinchi `i` harfi va `s2` ning birinchi `j` harfi `s3` ning birinchi `i + j` harfini hosil qiladimi? Oxirgi harf yo `s1` dan, yo `s2` dan kelgan."
+    en: "`ok[i][j]` — do the first `i` letters of `s1` and the first `j` letters of `s2` form the first `i + j` letters of `s3`? The last letter came either from `s1` or from `s2`."
+complexity: {time: "O(m · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Uzunliklarni tekshiramiz
+    `len(s1) + len(s2) != len(s3)` bo'lsa — javob darhol `false`.
+
+    ### Holat
+    `ok[i][j]` — `s1[0..i)` va `s2[0..j)` aralashib `s3[0..i+j)` ni beradimi. `s3` ning oxirgi harfi `s3[i+j−1]` ikki joydan kelgan bo'lishi mumkin:
+    - `s1` dan: `ok[i−1][j]` va `s1[i−1] == s3[i+j−1]`,
+    - `s2` dan: `ok[i][j−1]` va `s2[j−1] == s3[i+j−1]`.
+
+    Ikkalasidan biri to'g'ri bo'lsa — `ok[i][j] = true`. Boshlang'ich: `ok[0][0] = true`. Javob — `ok[m][n]`.
+
+    ### Nega ochko'z yondashuv xato
+    `s1 = "aabcc"`, `s2 = "dbbca"`: `s3` dagi `b` ni `s1` dan ham, `s2` dan ham olish mumkin bo'lgan joylar bor. Noto'g'ri tanlov keyinroq tiqilib qoladi. DP esa ikkala variantni ham saqlaydi.
+
+    ### Xotirani tejash
+    `ok[i]` qatori faqat `ok[i−1]` ga bog'liq, shuning uchun bitta qator (`n + 1` ta qiymat) yetarli.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Check the lengths
+    If `len(s1) + len(s2) != len(s3)`, the answer is `false` at once.
+
+    ### The state
+    `ok[i][j]` — do `s1[0..i)` and `s2[0..j)` interleave into `s3[0..i+j)`. The last letter of `s3`, `s3[i+j−1]`, may come from two places:
+    - from `s1`: `ok[i−1][j]` and `s1[i−1] == s3[i+j−1]`,
+    - from `s2`: `ok[i][j−1]` and `s2[j−1] == s3[i+j−1]`.
+
+    If either is true, `ok[i][j] = true`. Start: `ok[0][0] = true`. The answer is `ok[m][n]`.
+
+    ### Why greedy is wrong
+    `s1 = "aabcc"`, `s2 = "dbbca"`: there are places where a `b` of `s3` can come from `s1` or from `s2`. A wrong choice gets stuck later. The DP keeps both options.
+
+    ### Saving memory
+    Row `ok[i]` depends only on `ok[i−1]`, so a single row (`n + 1` values) is enough.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(n)**.

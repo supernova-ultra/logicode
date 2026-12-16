@@ -1,0 +1,108 @@
+id: 108
+slug: distinct-subsequences
+difficulty: hard
+tags: [string, dp]
+title:
+  uz: Turli qism ketma-ketliklar
+  en: Distinct Subsequences
+function:
+  name: numDistinct
+  params:
+    - {name: s, type: string}
+    - {name: t, type: string}
+  returns: int
+statement:
+  uz: |
+    `s` va `t` satrlari berilgan. `s` ning nechta **qism ketma-ketligi** `t` ga teng?
+
+    Qism ketma-ketlik — satrdan ba'zi harflarni (balki hech birini) o'chirib, qolganlarining tartibini o'zgartirmasdan hosil qilingan satr. Ikki qism ketma-ketlik `s` ning **turli pozitsiyalaridan** olingan bo'lsa, ular turli hisoblanadi.
+  en: |
+    Given strings `s` and `t`, how many **subsequences** of `s` are equal to `t`?
+
+    A subsequence is made by deleting some letters of a string (maybe none) without changing the order of the rest. Two subsequences are different if they use **different positions** of `s`.
+constraints:
+  - "1 <= s.length, t.length <= 1000"
+  - "s and t consist of English letters."
+  - "For every prefix of t, the number of its occurrences in s fits in a signed 32-bit integer."
+examples:
+  - input: {s: "rabbbit", t: "rabbit"}
+    explanation:
+      uz: "Uchta b dan qaysi birini tashlab yuborishga qarab — 3 usul."
+      en: "Depending on which of the three b's is left out — 3 ways."
+  - input: {s: "babgbag", t: "bag"}
+  - input: {s: "abc", t: "abcd"}
+hints:
+  - uz: "`ways[i][j]` — `s` ning birinchi `i` harfida `t` ning birinchi `j` harfi necha marta uchraydi. `s[i−1]` ishlatiladimi yoki yo'qmi — ikki holat."
+    en: "`ways[i][j]` — how many times the first `j` letters of `t` occur in the first `i` letters of `s`. Either `s[i−1]` is used or it is not — two cases."
+  - uz: Bitta qator yetarli, agar `j` ni **kattadan kichikka** qarab yursangiz.
+    en: One row is enough if you walk `j` **from large to small**.
+complexity: {time: "O(m · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Holat
+    `ways[i][j]` — `s[0..i)` ning qism ketma-ketliklari orasida `t[0..j)` necha marta uchraydi.
+
+    `s` ning `i`-harfi `s[i−1]` uchun ikki imkoniyat:
+    - **ishlatmaymiz**: `ways[i−1][j]` usul,
+    - **ishlatamiz** — faqat `s[i−1] == t[j−1]` bo'lsa, u `t` ning oxirgi harfiga mos keladi: `ways[i−1][j−1]` usul.
+
+    `ways[i][j] = ways[i−1][j] + (s[i−1] == t[j−1] ? ways[i−1][j−1] : 0)`
+
+    Boshlang'ich: `ways[i][0] = 1` — bo'sh satr har doim bir marta uchraydi.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "babgbag"`, `t = "bag"`. `ways[j]` — `t[0..j)` uchun (bo'sh, `b`, `ba`, `bag`):
+
+    | s harfi | "" | b | ba | bag |
+    |---|---|---|---|---|
+    | — | 1 | 0 | 0 | 0 |
+    | b | 1 | 1 | 0 | 0 |
+    | a | 1 | 1 | 1 | 0 |
+    | b | 1 | 2 | 1 | 0 |
+    | g | 1 | 2 | 1 | 1 |
+    | b | 1 | 3 | 1 | 1 |
+    | a | 1 | 3 | 4 | 1 |
+    | g | 1 | 3 | 4 | **5** |
+
+    Javob **5**.
+
+    ### Bitta qator
+    `ways[i]` qatori faqat `ways[i−1]` ga bog'liq. `j` ni kattadan kichikka yursak, `ways[j−1]` hali eski qatorga tegishli bo'ladi.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)** — 10^6 amalgacha.
+    - Xotira: **O(n)**.
+  en: |
+    ### The state
+    `ways[i][j]` — how many times `t[0..j)` occurs among the subsequences of `s[0..i)`.
+
+    For letter `i` of `s`, `s[i−1]`, there are two options:
+    - **skip it**: `ways[i−1][j]` ways,
+    - **use it** — only if `s[i−1] == t[j−1]`, matching the last letter of `t`: `ways[i−1][j−1]` ways.
+
+    `ways[i][j] = ways[i−1][j] + (s[i−1] == t[j−1] ? ways[i−1][j−1] : 0)`
+
+    Start: `ways[i][0] = 1` — the empty string always occurs once.
+
+    ### Walkthrough
+    `s = "babgbag"`, `t = "bag"`. `ways[j]` for `t[0..j)` (empty, `b`, `ba`, `bag`):
+
+    | letter of s | "" | b | ba | bag |
+    |---|---|---|---|---|
+    | — | 1 | 0 | 0 | 0 |
+    | b | 1 | 1 | 0 | 0 |
+    | a | 1 | 1 | 1 | 0 |
+    | b | 1 | 2 | 1 | 0 |
+    | g | 1 | 2 | 1 | 1 |
+    | b | 1 | 3 | 1 | 1 |
+    | a | 1 | 3 | 4 | 1 |
+    | g | 1 | 3 | 4 | **5** |
+
+    The answer is **5**.
+
+    ### One row
+    Row `ways[i]` depends only on `ways[i−1]`. Walking `j` from large to small, `ways[j−1]` still belongs to the old row.
+
+    ### Complexity
+    - Time: **O(m · n)** — up to 10^6 steps.
+    - Space: **O(n)**.

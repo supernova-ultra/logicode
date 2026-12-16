@@ -1,0 +1,88 @@
+id: 122
+slug: merge-sorted-array
+difficulty: easy
+tags: [array, two-pointers, sorting]
+title:
+  uz: Saralangan massivlarni birlashtirish
+  en: Merge Sorted Array
+function:
+  name: merge
+  params:
+    - {name: nums1, type: "int[]"}
+    - {name: m, type: int}
+    - {name: nums2, type: "int[]"}
+    - {name: n, type: int}
+  returns: void
+  outputParam: 0
+statement:
+  uz: |
+    O'smaydigan tartibda **saralangan** ikki massiv berilgan: `nums1` va `nums2`. `nums1` ning birinchi `m` elementi — haqiqiy sonlar, oxirgi `n` tasi esa `0` — bo'sh joy. `nums2` da `n` ta son bor.
+
+    `nums2` ni `nums1` ga shunday birlashtiringki, `nums1` ning barcha `m + n` elementi saralangan bo'lsin. Natijani **`nums1` ning o'zida** hosil qiling.
+
+    ![nums2 elementlari nums1 ning bo'sh joylariga tartib bilan tushadi](img/merge-sorted.webp)
+  en: |
+    You are given two arrays sorted in non-decreasing order, `nums1` and `nums2`. The first `m` elements of `nums1` are real numbers, and the last `n` are `0` — free space. `nums2` holds `n` numbers.
+
+    Merge `nums2` into `nums1` so that all `m + n` elements of `nums1` are sorted. Build the result **in `nums1` itself**.
+
+    ![The elements of nums2 fill the empty slots of nums1 in order](img/merge-sorted.webp)
+constraints:
+  - "nums1.length == m + n, nums2.length == n"
+  - "0 <= m, n <= 200, 1 <= m + n <= 200"
+  - "-10^9 <= nums1[i], nums2[j] <= 10^9"
+examples:
+  - input: {nums1: [1, 2, 3, 0, 0, 0], m: 3, nums2: [2, 5, 6], n: 3}
+    explanation:
+      uz: "[1, 2, 3] va [2, 5, 6] birlashib [1, 2, 2, 3, 5, 6] bo'ladi."
+      en: "[1, 2, 3] and [2, 5, 6] merge into [1, 2, 2, 3, 5, 6]."
+  - input: {nums1: [1], m: 1, nums2: [], n: 0}
+  - input: {nums1: [0], m: 0, nums2: [1], n: 1}
+    explanation:
+      uz: "m = 0 — nums1 da haqiqiy son yo'q, faqat bo'sh joy."
+      en: "m = 0 — nums1 has no real numbers, only free space."
+hints:
+  - uz: Boshidan birlashtirsangiz, `nums1` dagi sonlar ustiga yozilib ketadi. Bo'sh joy esa **oxirida**.
+    en: If you merge from the front, you overwrite the numbers in `nums1`. The free space is at the **end**.
+  - uz: Uchta ko'rsatkich bilan oxiridan yuring — har safar ikki massiv oxiridagi kattaroq sonni `nums1[k]` ga yozing.
+    en: Walk from the end with three pointers — each time write the larger of the two last numbers to `nums1[k]`.
+complexity: {time: "O(m + n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Nima uchun oxiridan
+    Boshidan birlashtirsak, `nums2` dan son qo'yish uchun `nums1` dagi elementlarni o'ngga surish kerak bo'ladi — O((m + n)²). Lekin bo'sh joy `nums1` ning **oxirida**, va eng katta sonlar ham oxirga tushadi. Shuning uchun oxiridan to'ldiramiz.
+
+    ### Uchta ko'rsatkich
+    - `i = m − 1` — `nums1` ning oxirgi haqiqiy soni,
+    - `j = n − 1` — `nums2` ning oxirgisi,
+    - `k = m + n − 1` — yoziladigan joy.
+
+    Har qadamda `nums1[i]` va `nums2[j]` dan kattasini `nums1[k]` ga yozib, mos ko'rsatkichni va `k` ni kamaytiramiz. `j < 0` bo'lganda to'xtaymiz — `nums1` ning qolgan qismi allaqachon joyida.
+
+    **Nega ustiga yozib yubormaymiz?** `k` doim `i` dan katta yoki teng: hali joylashtirilmagan `nums2` elementlari soni `j + 1 ≥ 0`, demak `k = i + j + 1 ≥ i`.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, _, _, _]` va `[2, 5, 6]`: `6`, `5`, `3`, keyin `2` (`nums2` dan), `2`, `1` — natija `[1, 2, 2, 3, 5, 6]`.
+
+    ### Murakkablik
+    - Vaqt: **O(m + n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why from the end
+    Merging from the front, placing a number from `nums2` means shifting the elements of `nums1` to the right — O((m + n)²). But the free space is at the **end** of `nums1`, and the largest numbers go to the end too. So fill it from the end.
+
+    ### Three pointers
+    - `i = m − 1` — the last real number of `nums1`,
+    - `j = n − 1` — the last number of `nums2`,
+    - `k = m + n − 1` — where to write.
+
+    At every step write the larger of `nums1[i]` and `nums2[j]` to `nums1[k]` and decrease that pointer and `k`. Stop when `j < 0` — the rest of `nums1` is already in place.
+
+    **Why nothing is overwritten.** `k` is always at least `i`: `j + 1 ≥ 0` elements of `nums2` are still to be placed, so `k = i + j + 1 ≥ i`.
+
+    ### Walkthrough
+    `[1, 2, 3, _, _, _]` and `[2, 5, 6]`: `6`, `5`, `3`, then `2` (from `nums2`), `2`, `1` — the result is `[1, 2, 2, 3, 5, 6]`.
+
+    ### Complexity
+    - Time: **O(m + n)**.
+    - Space: **O(1)**.

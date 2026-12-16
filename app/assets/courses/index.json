@@ -1,0 +1,74 @@
+[
+ {
+  "id": "kotlin",
+  "order": 1,
+  "title": "Kotlin",
+  "language": "kotlin",
+  "color": "#7F52FF",
+  "tagline": "Zamonaviy, qisqa va xavfsiz til. Android ilovalar, serverlar va algoritmlar uchun. Noldan boshlab, mutaxassis darajasigacha.",
+  "available": true,
+  "modules": 16,
+  "lessons": 16,
+  "tasks": 118
+ },
+ {
+  "id": "java",
+  "order": 2,
+  "title": "Java",
+  "language": "java",
+  "color": "#E76F00",
+  "tagline": "Eng ko'p ishlatiladigan korporativ til. Kuchli tiplash, OOP va ulkan ekotizim.",
+  "available": false,
+  "modules": 0,
+  "lessons": 0,
+  "tasks": 0
+ },
+ {
+  "id": "cpp",
+  "order": 3,
+  "title": "C++",
+  "language": "cpp",
+  "color": "#00599C",
+  "tagline": "Tezlik va to'liq nazorat. Algoritmlar, o'yinlar va tizim dasturlash uchun.",
+  "available": false,
+  "modules": 0,
+  "lessons": 0,
+  "tasks": 0
+ },
+ {
+  "id": "python",
+  "order": 4,
+  "title": "Python",
+  "language": "python",
+  "color": "#3776AB",
+  "tagline": "O'rganish uchun eng oson til. Ma'lumotlar tahlili, sun'iy intellekt va avtomatlashtirish.",
+  "available": false,
+  "modules": 0,
+  "lessons": 0,
+  "tasks": 0
+ },
+ {
+  "id": "javascript",
+  "order": 5,
+  "title": "JavaScript",
+  "language": "javascript",
+  "color": "#D4A800",
+  "tagline": "Veb'ning tili. Brauzer va server uchun interaktiv ilovalar.",
+  "available": false,
+  "modules": 0,
+  "lessons": 0,
+  "tasks": 0
+ },
+ {
+  "id": "rust",
+  "order": 6,
+  "title": "Rust",
+  "language": "rust",
+  "color": "#CE422B",
+  "tagline": "Xotira xavfsizligi va tezlik — garbage collector'siz. Tizim dasturlashning kelajagi.",
+  "available": false,
+  "modules": 0,
+  "lessons": 0,
+  "tasks": 0
+ }
+]

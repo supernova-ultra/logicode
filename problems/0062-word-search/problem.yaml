@@ -1,0 +1,99 @@
+id: 62
+slug: word-search
+difficulty: medium
+tags: [array, string, backtracking, matrix, dfs]
+title:
+  uz: Jadvalda so'z qidirish
+  en: Word Search
+function:
+  name: exist
+  params:
+    - {name: board, type: "char[][]"}
+    - {name: word, type: string}
+  returns: bool
+statement:
+  uz: |
+    `m × n` harflar jadvali `board` va so'z `word` berilgan. So'zni jadvalda **qo'shni kataklar** bo'ylab o'qish mumkinmi? Qo'shni — gorizontal yoki vertikal yonma-yon turgan kataklar. Bitta katakdan so'z ichida **bir martadan ortiq** foydalanib bo'lmaydi.
+
+    ![word = "ABCCED": harflar qo'shni kataklar bo'ylab ketma-ket o'qiladi](img/word-grid.webp)
+  en: |
+    Given an `m × n` grid of letters `board` and a word `word`, can the word be read along **adjacent cells** of the grid? Adjacent cells are next to each other horizontally or vertically. A cell may not be used **more than once** in the word.
+
+    ![word = "ABCCED": the letters are read one after another along adjacent cells](img/word-grid.webp)
+constraints:
+  - "1 <= m, n <= 6"
+  - "1 <= word.length <= 15"
+  - "board and word consist of English letters (upper and lower case)"
+examples:
+  - input:
+      board:
+        - ["A", "B", "C", "E"]
+        - ["S", "F", "C", "S"]
+        - ["A", "D", "E", "E"]
+      word: "ABCCED"
+  - input:
+      board:
+        - ["A", "B", "C", "E"]
+        - ["S", "F", "C", "S"]
+        - ["A", "D", "E", "E"]
+      word: "SEE"
+  - input:
+      board:
+        - ["A", "B", "C", "E"]
+        - ["S", "F", "C", "S"]
+        - ["A", "D", "E", "E"]
+      word: "ABCB"
+    explanation:
+      uz: Ikkinchi B uchun yana o'sha B katagidan foydalanish kerak bo'lardi — mumkin emas.
+      en: The second B would need the same B cell again — not allowed.
+hints:
+  - uz: So'zning birinchi harfi turgan har bir katakdan boshlab chuqurlik bo'yicha qidiring (DFS).
+    en: Start a depth-first search from every cell holding the word's first letter.
+  - uz: Joriy yo'ldagi kataklarni vaqtincha belgilab qo'ying va orqaga qaytganda belgini olib tashlang.
+    en: Mark the cells on the current path temporarily and unmark them when you backtrack.
+complexity: {time: "O(m · n · 3^L)", space: "O(L)"}
+editorial:
+  uz: |
+    ### G'oya: orqaga qaytish (backtracking)
+    `dfs(i, j, k)` — "`(i, j)` katakdan boshlab so'zning `k`-harfidan oxirigacha o'qish mumkinmi?":
+    1. `k == word.length` — so'z to'liq o'qildi: `true`.
+    2. Katak jadvaldan tashqarida yoki undagi harf `word[k]` emas — `false`.
+    3. Katakni **band** deb belgilaymiz (masalan, `'#'` bilan almashtiramiz), to'rtta qo'shniga `dfs(…, k + 1)` ni sinaymiz.
+    4. Katakni **qayta tiklaymiz** — boshqa yo'llar undan foydalana olishi kerak.
+
+    Har bir katakdan `dfs(i, j, 0)` ni ishga tushiramiz.
+
+    ### Ikki muhim tezlashtirish
+    Eng yomon holatda (masalan, hamma katak `A`, so'z esa `AAAAAAAAAAAAAAB`) qidiruv juda ko'p yo'lni sinaydi. Ikkita oddiy tekshiruv yordam beradi:
+    - **Harflarni sanash:** so'zdagi biror harf jadvalda yetarlicha bo'lmasa — darhol `false`.
+    - **Kam uchraydigan uchdan boshlash:** so'zning oxirgi harfi jadvalda birinchisidan kamroq uchrasa, so'zni teskari aylantirib qidiramiz — boshlanish nuqtalari kamayadi.
+
+    ### Misolda ko'rib chiqamiz
+    `word = "ABCCED"`: `A(0,0) → B(0,1) → C(0,2) → C(1,2) → E(2,2) → D(2,1)` — topildi.
+    `word = "ABCB"`: `A → B → C` dan keyin qo'shni `B` faqat allaqachon ishlatilgan katak — `false`.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n · 3^L)** — birinchi qadamdan keyin har bir katakda orqaga qaytmasdan 3 ta yo'l qoladi.
+    - Xotira: **O(L)** — rekursiya chuqurligi.
+  en: |
+    ### Idea: backtracking
+    `dfs(i, j, k)` — "can the word be read from letter `k` to the end starting at cell `(i, j)`?":
+    1. If `k == word.length`, the whole word has been read: `true`.
+    2. If the cell is outside the grid or its letter is not `word[k]`: `false`.
+    3. Mark the cell as **used** (say, replace it with `'#'`) and try `dfs(…, k + 1)` on the four neighbours.
+    4. **Restore** the cell — other paths must be able to use it.
+
+    Run `dfs(i, j, 0)` from every cell.
+
+    ### Two important speed-ups
+    In the worst case (say, every cell is `A` and the word is `AAAAAAAAAAAAAAB`) the search tries a huge number of paths. Two simple checks help:
+    - **Count the letters:** if some letter of the word is not on the board often enough, return `false` at once.
+    - **Start from the rarer end:** if the word's last letter is rarer on the board than its first, search for the reversed word — there are fewer starting points.
+
+    ### Walkthrough
+    `word = "ABCCED"`: `A(0,0) → B(0,1) → C(0,2) → C(1,2) → E(2,2) → D(2,1)` — found.
+    `word = "ABCB"`: after `A → B → C` the only neighbouring `B` is the cell already used — `false`.
+
+    ### Complexity
+    - Time: **O(m · n · 3^L)** — after the first step each cell leaves 3 ways that do not go back.
+    - Space: **O(L)** — the recursion depth.

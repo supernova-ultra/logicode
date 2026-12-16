@@ -1,0 +1,74 @@
+id: 116
+slug: generate-parentheses
+difficulty: medium
+tags: [string, backtracking, recursion]
+title:
+  uz: Qavslarni hosil qilish
+  en: Generate Parentheses
+function:
+  name: generateParenthesis
+  params:
+    - {name: n, type: int}
+  returns: "string[]"
+compare: anyOrder
+statement:
+  uz: |
+    `n` juft qavs berilgan. `n` ta `(` va `n` ta `)` dan iborat barcha **to'g'ri** qavslar ketma-ketligini qaytaring. Tartib ixtiyoriy.
+
+    Ketma-ketlik to'g'ri, agar har bir ochiluvchi qavsning o'z yopiluvchisi bo'lsa va har qanday prefiksda `)` lar soni `(` lar sonidan oshmasa.
+  en: |
+    Given `n` pairs of parentheses, return all **well-formed** sequences made of `n` `(` and `n` `)`, in any order.
+
+    A sequence is well-formed if every opening bracket has its closing one and no prefix has more `)` than `(`.
+constraints:
+  - "1 <= n <= 8"
+examples:
+  - input: {n: 3}
+  - input: {n: 1}
+hints:
+  - uz: Satrni chapdan o'ngga quring. Har qadamda `(` yoki `)` qo'shish mumkin — lekin qachon?
+    en: Build the string from left to right. At every step you can add `(` or `)` — but when?
+  - uz: "`(` — agar ular hali `n` tadan kam bo'lsa. `)` — agar ular ochilganlardan kam bo'lsa. Shu ikki qoida faqat to'g'ri satrlarni beradi."
+    en: "`(` — if fewer than `n` have been used. `)` — if fewer than the opened ones. These two rules give only well-formed strings."
+complexity: {time: "O(4^n / √n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Hamma satrlarni emas, faqat to'g'rilarini quramiz
+    `2n` uzunlikdagi barcha `2^(2n)` satrni qurib tekshirish mumkin, lekin isrof. O'rniga satrni qavs-ma-qavs quramiz va noto'g'ri yo'lga hech kirmaymiz.
+
+    ### Qoidalar
+    `open` — qo'yilgan `(` lar soni, `close` — `)` lar soni:
+    - `open < n` bo'lsa — `(` qo'yish mumkin,
+    - `close < open` bo'lsa — `)` qo'yish mumkin (yopiladigan qavs bor).
+
+    Uzunlik `2n` ga yetganda satr albatta to'g'ri — uni javobga qo'shamiz.
+
+    ### Misolda ko'rib chiqamiz
+    `n = 2`: `(` → `((` → `(()` → `(())`; yoki `(` → `()` → `()(` → `()()`. Javob: `["(())", "()()"]`.
+
+    ### Nechta javob bor
+    Javoblar soni — **Katalan soni** `C(n) = (2n)! / ((n+1)! · n!)`: `n = 3` da 5, `n = 8` da 1430. Har bir javob O(n) da quriladi.
+
+    ### Murakkablik
+    - Vaqt: **O(4^n / √n)** — Katalan soni taxminan shuncha.
+    - Xotira: **O(n)** — rekursiya chuqurligi (javobdan tashqari).
+  en: |
+    ### Build only the good strings, not all of them
+    You could build all `2^(2n)` strings of length `2n` and check them, but that is wasteful. Instead build the string bracket by bracket and never enter a bad path.
+
+    ### The rules
+    `open` — the number of `(` placed, `close` — the number of `)`:
+    - if `open < n` — a `(` can be placed,
+    - if `close < open` — a `)` can be placed (there is something to close).
+
+    When the length reaches `2n`, the string is certainly well-formed — add it to the answer.
+
+    ### Walkthrough
+    `n = 2`: `(` → `((` → `(()` → `(())`; or `(` → `()` → `()(` → `()()`. The answer: `["(())", "()()"]`.
+
+    ### How many answers
+    The number of answers is the **Catalan number** `C(n) = (2n)! / ((n+1)! · n!)`: 5 for `n = 3`, 1430 for `n = 8`. Each answer is built in O(n).
+
+    ### Complexity
+    - Time: **O(4^n / √n)** — roughly the Catalan number.
+    - Space: **O(n)** — the recursion depth (besides the answer).

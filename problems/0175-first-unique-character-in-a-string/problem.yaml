@@ -1,0 +1,69 @@
+id: 175
+slug: first-unique-character-in-a-string
+difficulty: easy
+tags: [string, hash-table, counting, queue]
+title:
+  uz: Satrdagi birinchi takrorlanmas harf
+  en: First Unique Character in a String
+function:
+  name: firstUniqChar
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    Kichik lotin harflaridan iborat `s` satri berilgan. Satrda **faqat bir marta** uchraydigan birinchi harfning indeksini qaytaring. Bunday harf bo'lmasa, `-1` qaytaring.
+  en: |
+    You are given a string `s` of lowercase English letters. Return the index of the first letter that appears **only once** in the string. If there is no such letter, return `-1`.
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s consists of lowercase English letters"
+examples:
+  - input: {s: "leetcode"}
+    explanation:
+      uz: "\"l\" bir marta uchraydi va u eng birinchi — indeks 0."
+      en: "\"l\" appears once and it comes first — index 0."
+  - input: {s: "loveleetcode"}
+    explanation:
+      uz: "\"l\", \"o\" va \"e\" takrorlanadi; birinchi takrorlanmas harf — \"v\", indeksi 2."
+      en: "\"l\", \"o\" and \"e\" repeat; the first unique letter is \"v\" at index 2."
+  - input: {s: "aabb"}
+hints:
+  - uz: Avval har bir harf necha marta uchrashini bilib oling.
+    en: First find out how many times each letter appears.
+  - uz: Ikkinchi o'tishda satrni boshidan yurib, sanog'i 1 bo'lgan birinchi harfni toping.
+    en: In a second pass walk the string from the start and find the first letter whose count is 1.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oddiy usul — O(n²)
+    Har bir `i` uchun `s[i]` satrning boshqa joyida uchraydimi, deb butun satrni tekshirish. `n = 10^5` da bu 10^10 ga yaqin taqqoslash — sekin.
+
+    ### Ikki o'tish
+    1. Birinchi o'tishda 26 ta hisoblagichda har bir harf sonini sanaymiz.
+    2. Ikkinchi o'tishda satrni **boshidan** yuramiz: `count[s[i]] == 1` bo'lgan birinchi `i` — javob.
+
+    Hech bir harfning sanog'i 1 bo'lmasa — `-1`.
+
+    ### Nega aynan satr bo'ylab, harflar bo'ylab emas?
+    Ikkinchi o'tishni alifbo bo'ylab (`a` dan `z` gacha) qilsak, "alifbodagi birinchi" takrorlanmas harfni topamiz, "satrdagi birinchi"sini emas. `"loveleetcode"` da `c` alifboda `v` dan oldin, lekin satrda keyinroq keladi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 26 ta hisoblagich.
+  en: |
+    ### The simple way — O(n²)
+    For every `i`, scan the whole string to see whether `s[i]` appears anywhere else. For `n = 10^5` that is about 10^10 comparisons — slow.
+
+    ### Two passes
+    1. In the first pass count every letter in 26 counters.
+    2. In the second pass walk the string **from the start**: the first `i` with `count[s[i]] == 1` is the answer.
+
+    If no letter has a count of 1 — `-1`.
+
+    ### Why along the string and not along the alphabet?
+    If the second pass goes through the alphabet (`a` to `z`), it finds the unique letter that is first in the alphabet, not first in the string. In `"loveleetcode"`, `c` comes before `v` in the alphabet but later in the string.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 26 counters.

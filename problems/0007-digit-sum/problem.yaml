@@ -1,0 +1,104 @@
+id: 7
+slug: digit-sum
+difficulty: beginner
+tags: [basics, math]
+title:
+  uz: Raqamlar yig'indisi
+  en: Sum of Digits
+function:
+  name: digitSum
+  params:
+    - {name: n, type: long}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan butun son `n` berilgan. Uning raqamlari yig'indisini qaytaring.
+
+    Sonni satrga aylantirmasdan, faqat arifmetik amallar bilan yechishga harakat qiling.
+  en: |
+    Given a non-negative integer `n`, return the sum of its digits.
+
+    Try to solve it with arithmetic only, without converting the number to a string.
+constraints:
+  - "0 <= n <= 10^15"
+examples:
+  - input: {n: 1234}
+    explanation:
+      uz: 1 + 2 + 3 + 4 = 10.
+      en: 1 + 2 + 3 + 4 = 10.
+  - input: {n: 0}
+  - input: {n: 999999999999999}
+    explanation:
+      uz: 15 ta to'qqizlik, 15 × 9 = 135. Bu son `int` ga sig'maydi, shuning uchun parametr `long` turida.
+      en: Fifteen nines, 15 × 9 = 135. The number does not fit in an `int`, so the parameter is a `long`.
+hints:
+  - uz: "`n % 10` sonning oxirgi raqamini beradi."
+    en: "`n % 10` gives the last digit of the number."
+  - uz: "`n / 10` (butun bo'lish) oxirgi raqamni olib tashlaydi."
+    en: "`n / 10` (integer division) removes the last digit."
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    O'nlik sanoq sistemasida:
+    - `n % 10` — sonning **oxirgi raqami** (`1234 % 10 = 4`);
+    - `n / 10` (butun qismi) — oxirgi raqamsiz son (`1234 / 10 = 123`).
+
+    Shu ikki amalni son 0 bo'lguncha takrorlab, raqamlarni birma-bir "uzib olamiz".
+
+    ### Qadamlar
+    1. `sum = 0`.
+    2. `n > 0` ekan:
+       - `sum += n % 10`;
+       - `n = n / 10`.
+    3. `sum` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    | n | n % 10 | sum |
+    |---|---|---|
+    | 1234 | 4 | 4 |
+    | 123 | 3 | 7 |
+    | 12 | 2 | 9 |
+    | 1 | 1 | 10 |
+    | 0 | — | **10** |
+
+    ### E'tibor bering
+    - `n = 0` bo'lsa, sikl bir marta ham bajarilmaydi va javob `0` — bu to'g'ri.
+    - Python'da butun bo'lish `//`, `/` emas! `/` kasr son qaytaradi.
+    - JavaScript'da `n / 10` kasr beradi, shuning uchun `Math.floor(n / 10)` ishlating.
+
+    ### Murakkablik
+    - Vaqt: **O(log n)** — sondagi raqamlar soni log₁₀(n) atrofida (eng ko'pi 16 ta).
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    In base 10:
+    - `n % 10` is the **last digit** of the number (`1234 % 10 = 4`);
+    - `n / 10` (integer part) is the number without its last digit (`1234 / 10 = 123`).
+
+    Repeat these two operations until the number becomes 0, "peeling off" the digits one by one.
+
+    ### Steps
+    1. `sum = 0`.
+    2. While `n > 0`:
+       - `sum += n % 10`;
+       - `n = n / 10`.
+    3. Return `sum`.
+
+    ### Walkthrough
+    | n | n % 10 | sum |
+    |---|---|---|
+    | 1234 | 4 | 4 |
+    | 123 | 3 | 7 |
+    | 12 | 2 | 9 |
+    | 1 | 1 | 10 |
+    | 0 | — | **10** |
+
+    ### Watch out
+    - For `n = 0` the loop never runs and the answer is `0` — which is correct.
+    - In Python integer division is `//`, not `/`! `/` returns a float.
+    - In JavaScript `n / 10` is a fraction, use `Math.floor(n / 10)`.
+
+    ### Complexity
+    - Time: **O(log n)** — the number has about log₁₀(n) digits (at most 16).
+    - Space: **O(1)**.

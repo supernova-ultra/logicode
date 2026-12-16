@@ -1,0 +1,589 @@
+id: kt-if
+title: if va else — dastur qaror qabul qiladi
+minutes: 25
+goals:
+  - "`if` bilan shartga qarab kod bajarishni o'rganasiz"
+  - "`else` va `else if` zanjirlarini to'g'ri qurasiz"
+  - "Shartlar tartibi nima uchun muhimligini tushunasiz"
+
+blocks:
+  - md: |
+      Hozirgacha dasturlarimiz **to'g'ri chiziq** bo'ylab yurardi: har bir qator, har doim, birin-ketin bajarilardi. Endi dasturga **yo'l ayrilishi** qo'shamiz: shart bajarilsa — bir yo'l, bajarilmasa — boshqa yo'l.
+
+  - img: fork.webp
+    caption: "if — yo'l ayrilishi: shartga qarab dastur bir yo'ldan ketadi."
+
+  - callout: life
+    title: Har kungi qarorlar
+    text: |
+      Biz kun bo'yi shunday qarorlar qilamiz:
+
+      - **Agar** yomg'ir yog'sa, soyabon olaman.
+      - **Agar** och bo'lsam, ovqatlanaman, **aks holda** ishimni davom ettiraman.
+
+      Kotlin'da "agar" — `if`, "aks holda" — `else`.
+
+  - code: |
+      fun main() {
+          val harorat = 32
+          if (harorat > 30) {
+              println("Juda issiq! Ko'proq suv iching.")
+          }
+          println("Yaxshi kun tilaymiz!")
+      }
+
+  - md: |
+      Tuzilishi:
+
+      ```kotlin
+      if (shart) {
+          // shart true bo'lsa bajariladigan kod
+      }
+      ```
+
+      - `shart` — o'tgan darsdagi har qanday `Boolean` ifoda: `harorat > 30`, `yosh >= 18 && guvohnoma`...
+      - Qavs `( )` ichida — shart, figurali qavs `{ }` ichida — bajariladigan kod.
+      - Shart `false` bo'lsa, `{ }` ichi **o'tkazib yuboriladi** va dastur undan keyingi qatordan davom etadi.
+
+  - md: |
+      ### else — aks holda
+
+  - scenarios:
+      code: |
+        fun main() {
+            val ball = readln().toInt()
+            if (ball >= 60) {
+                println("Tabriklaymiz, siz o'tdingiz!")
+            } else {
+                println("Afsus, keyingi safar albatta o'tasiz.")
+            }
+            println("Natija: $ball")
+        }
+      cases:
+        - label: "Ball: 85"
+          stdin: "85"
+          lines: [3, 4]
+          note: "`85 >= 60` — `true`. `if` bloki bajarildi, `else` o'tkazib yuborildi."
+        - label: "Ball: 40"
+          stdin: "40"
+          lines: [3, 6]
+          note: "`40 >= 60` — `false`. Endi `else` bloki bajarildi."
+        - label: "Ball: 60"
+          stdin: "60"
+          lines: [3, 4]
+          note: "Chegaraviy holat: `60 >= 60` — `true`. Chegaralarni doim tekshiring!"
+
+  - md: |
+      `if`–`else` da **doim aynan bitta blok** bajariladi: yo `if` bloki, yo `else` bloki. Ikkalasi birga ham, birortasi ham bajarilmay qolmaydi. Blokdan keyingi kod esa har doim bajariladi (`Natija: ...` qatori).
+
+  - check:
+      output: "Kirish `7` bo'lsa, ekranga nima chiqadi?"
+      code: |
+        fun main() {
+            val n = readln().toInt()
+            if (n % 2 == 0) {
+                println("juft")
+            } else {
+                println("toq")
+            }
+            println("tamom")
+        }
+      stdin: "7"
+      options:
+        - "toq\ntamom"
+        - "juft\ntamom"
+        - "toq"
+        - "juft\ntoq\ntamom"
+      why: "`7 % 2 == 0` — `false`, shuning uchun `else` bajariladi. `tamom` esa blokdan tashqarida — har doim chiqadi."
+
+  - md: |
+      ### else if — ko'p yo'nalishli tanlov
+
+      Ikkitadan ko'p variant bo'lsa, `else if` zanjirini ishlatamiz. Shartlar **yuqoridan pastga** tekshiriladi va **birinchi** `true` bo'lgan shartning bloki bajariladi. Qolganlari tekshirilmaydi ham.
+
+  - trace:
+      code: |
+        fun main() {
+            val ball = 78
+            if (ball >= 90) {
+                println("A'lo")
+            } else if (ball >= 70) {
+                println("Yaxshi")
+            } else if (ball >= 50) {
+                println("Qoniqarli")
+            } else {
+                println("Qoniqarsiz")
+            }
+        }
+      steps:
+        - line: 2
+          vars: {ball: "78"}
+        - line: 3
+          vars: {ball: "78"}
+          note: "`78 >= 90`? Yo'q — `false`. Keyingi shartga o'tamiz."
+        - line: 5
+          vars: {ball: "78"}
+          note: "`78 >= 70`? Ha — `true`!"
+        - line: 6
+          vars: {ball: "78"}
+          out: "Yaxshi\n"
+          note: "Shu blok bajarildi. Qolgan `else if` va `else` lar **tekshirilmaydi ham** — dastur zanjirdan chiqadi."
+
+  - callout: warn
+    title: Tartib muhim!
+    text: |
+      Agar yuqoridagi shartlarni teskari tartibda yozsak, nima bo'ladi?
+
+      ```kotlin
+      if (ball >= 50) println("Qoniqarli")
+      else if (ball >= 70) println("Yaxshi")   // hech qachon ishlamaydi!
+      ```
+
+      95 ball ham `>= 50` shartiga mos keladi va "Qoniqarli" chiqadi. Qoida: **eng qat'iy shartni birinchi yozing**.
+
+  - md: |
+      ### Qisqa yozuv
+
+      Blokda bitta qator bo'lsa, figurali qavslarni tushirib qoldirish mumkin:
+
+  - code: |
+      fun main() {
+          val a = 12
+          val b = 8
+          if (a > b) println("a katta") else println("b katta yoki teng")
+      }
+
+  - callout: tip
+    text: |
+      Qisqa yozuv bir qatorli oddiy holatlar uchun qulay. Lekin blokga keyinroq ikkinchi qator qo'shsangiz, qavslarni unutmang! Shubha bo'lsa — doim `{ }` yozing.
+
+  - md: |
+      ### Ichma-ich if
+
+      `if` bloki ichida yana `if` bo'lishi mumkin:
+
+  - scenarios:
+      code: |
+        fun main() {
+            val p = readln().split(" ")
+            val yosh = p[0].toInt()
+            val chipta = p[1] == "bor"
+            if (yosh >= 12) {
+                if (chipta) {
+                    println("Marhamat, kiring!")
+                } else {
+                    println("Avval chipta oling.")
+                }
+            } else {
+                println("Bu film 12+ tomoshabinlar uchun.")
+            }
+        }
+      cases:
+        - label: "15 yosh, chipta bor"
+          stdin: "15 bor"
+          lines: [5, 6, 7]
+        - label: "15 yosh, chipta yo'q"
+          stdin: "15 yoq"
+          lines: [5, 6, 9]
+        - label: "10 yosh"
+          stdin: "10 bor"
+          lines: [5, 12]
+          note: Tashqi shart bajarilmadi — ichki `if` umuman tekshirilmaydi.
+
+  - callout: mistake
+    text: |
+      **Har bir shartdan keyin alohida `if`.** Quyidagi kod 95 ball uchun uchta xabar chiqaradi, chunki uchta mustaqil `if` bor — ular `else` bilan bog'lanmagan:
+
+      ```kotlin
+      if (ball >= 90) println("A'lo")
+      if (ball >= 70) println("Yaxshi")
+      if (ball >= 50) println("Qoniqarli")
+      ```
+
+      Faqat bitta variant tanlanishi kerak bo'lsa — `else if` ishlating.
+
+  - md: |
+      ### Xulosa
+
+      - `if (shart) { ... }` — shart `true` bo'lsa blok bajariladi.
+      - `else { ... }` — aks holda. `if`/`else` dan aynan bittasi bajariladi.
+      - `else if` — ko'p variant. Birinchi `true` shart yutadi, qolganlari tekshirilmaydi.
+      - Eng qat'iy shartni birinchi yozing.
+      - Mustaqil `if` lar zanjir emas — ular hammasi tekshiriladi.
+
+quiz:
+  - output: "Kirish `0` bo'lsa, ekranga nima chiqadi?"
+    code: |
+      fun main() {
+          val x = readln().toInt()
+          if (x > 0) {
+              println("musbat")
+          } else if (x < 0) {
+              println("manfiy")
+          } else {
+              println("nol")
+          }
+      }
+    stdin: "0"
+    options: ["musbat", "manfiy", "nol", "Hech narsa chiqmaydi"]
+    why: "`0 > 0` ham, `0 < 0` ham — `false`. Shuning uchun `else` bajariladi."
+
+  - output: "Kirish `95` bo'lsa, ekranga nima chiqadi?"
+    code: |
+      fun main() {
+          val b = readln().toInt()
+          if (b >= 50) println("C")
+          if (b >= 70) println("B")
+          if (b >= 90) println("A")
+      }
+    stdin: "95"
+    options:
+      - "A"
+      - "C"
+      - "C\nB\nA"
+      - "A\nB\nC"
+    why: "Uchta mustaqil `if` — har biri alohida tekshiriladi. 95 uchala shartga ham mos keladi, shuning uchun uch qator chiqadi."
+
+  - output: "Kirish `95` bo'lsa, ekranga nima chiqadi?"
+    code: |
+      fun main() {
+          val b = readln().toInt()
+          if (b >= 50) println("C")
+          else if (b >= 70) println("B")
+          else if (b >= 90) println("A")
+      }
+    stdin: "95"
+    options: ["A", "B", "C", "C\nB\nA"]
+    why: "Zanjirda birinchi `true` shart yutadi: `95 >= 50` → `C`. Qolganlari tekshirilmaydi. Shartlar tartibi noto'g'ri yozilgan!"
+
+  - choice: "`if`–`else if`–`else` zanjirida nechta blok bajariladi?"
+    options:
+      - Aynan bitta
+      - "Shart `true` bo'lgan hammasi"
+      - Bittadan ko'p bo'lishi mumkin
+      - "Birortasi ham bajarilmasligi mumkin"
+    answer: 0
+    why: "`else` bilan tugagan zanjirda doim aynan bitta blok bajariladi: birinchi `true` shartniki yoki `else`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = 5
+          if (a > 3) {
+              if (a > 10) {
+                  println("katta")
+              } else {
+                  println("o'rta")
+              }
+          } else {
+              println("kichik")
+          }
+      }
+    options: ["katta", "o'rta", "kichik", "o'rta\nkichik"]
+    why: "`5 > 3` — tashqi blokka kiramiz. `5 > 10` — `false`, ichki `else`: `o'rta`."
+
+  - fill: "Bo'sh joyni to'ldiring: son manfiy bo'lsa `manfiy`, aks holda `manfiy emas` chiqsin."
+    code: |
+      fun main() {
+          val n = -4
+          if (n < 0) {
+              println("manfiy")
+          } ___ {
+              println("manfiy emas")
+          }
+      }
+    answer: [else]
+    why: "\"Aks holda\" — `else`."
+
+  - order: "Son 0 dan katta bo'lsa `+`, aks holda `-` chiqaradigan dasturni tuzing."
+    lines:
+      - "fun main() {"
+      - "    val x = readln().toInt()"
+      - "    if (x > 0) {"
+      - '        println("+")'
+      - "    } else {"
+      - '        println("-")'
+      - "    }"
+      - "}"
+    stdin: "3"
+    why: "Avval son o'qiladi, keyin `if` sharti, uning bloki, `else` va uning bloki."
+
+  - choice: "Bahoni (0–100) A/B/C ga ajratish kerak: 90+ → A, 70+ → B, qolgani → C. Qaysi tartib to'g'ri?"
+    options:
+      - "`if (b >= 70) B else if (b >= 90) A else C`"
+      - "`if (b >= 90) A else if (b >= 70) B else C`"
+      - "`if (b < 70) C else if (b >= 70) B else A`"
+      - Tartibning ahamiyati yo'q
+    answer: 1
+    why: "Eng qat'iy shart (`>= 90`) birinchi bo'lishi kerak. Aks holda 95 ball ham `>= 70` ga tushib, B oladi."
+
+tasks:
+  - id: sign
+    title: Sonning ishorasi
+    level: 1
+    text: |
+      Butun son berilgan. U musbat bo'lsa `musbat`, manfiy bo'lsa `manfiy`, nol bo'lsa `nol` chiqaring.
+    solution: |
+      fun main() {
+          val x = readln().toInt()
+          if (x > 0) {
+              println("musbat")
+          } else if (x < 0) {
+              println("manfiy")
+          } else {
+              println("nol")
+          }
+      }
+    tests:
+      - in: "5"
+      - in: "-3"
+      - in: "0"
+      - in: "1000000"
+    hints:
+      - "Uchta variant — `if`, `else if`, `else`."
+    wrong:
+      - |
+        fun main() {
+            val x = readln().toInt()
+            if (x > 0) println("musbat") else println("manfiy")
+        }
+
+  - id: max2
+    title: Kattasi
+    level: 1
+    text: |
+      Ikki butun son bitta qatorda berilgan. Kattasini chiqaring. Bu topshiriqda `maxOf` ishlatmang — `if` bilan yeching.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          if (a > b) {
+              println(a)
+          } else {
+              println(b)
+          }
+      }
+    tests:
+      - in: "3 7"
+      - in: "7 3"
+      - in: "5 5"
+      - in: "-1 -9"
+    rules:
+      - re: '\bmaxOf\b'
+        must: false
+        msg: "Bu topshiriqda `maxOf` emas, `if` ishlating."
+      - re: '\bif\b'
+        must: true
+        msg: "`if` dan foydalaning."
+    hints:
+      - "`if (a > b) println(a) else println(b)`"
+
+  - id: water
+    title: Suvning holati
+    level: 1
+    text: |
+      Suvning harorati (°C) berilgan. Uning holatini chiqaring:
+
+      - 0 va undan past — `muz`
+      - 100 va undan yuqori — `bug'`
+      - qolgan holatlarda — `suv`
+    solution: |
+      fun main() {
+          val t = readln().toInt()
+          if (t <= 0) {
+              println("muz")
+          } else if (t >= 100) {
+              println("bug'")
+          } else {
+              println("suv")
+          }
+      }
+    tests:
+      - in: "-10"
+      - in: "0"
+      - in: "1"
+      - in: "99"
+      - in: "100"
+      - in: "250"
+    hints:
+      - "Chegaralarga diqqat: 0 — muz, 100 — bug'."
+    wrong:
+      - |
+        fun main() {
+            val t = readln().toInt()
+            if (t < 0) println("muz")
+            else if (t > 100) println("bug'")
+            else println("suv")
+        }
+
+  - id: grade
+    title: Baho
+    level: 2
+    text: |
+      Test balli (0 dan 100 gacha) berilgan. Bahoni chiqaring:
+
+      - 86–100 → `5`
+      - 71–85 → `4`
+      - 56–70 → `3`
+      - 0–55 → `2`
+    solution: |
+      fun main() {
+          val b = readln().toInt()
+          if (b >= 86) {
+              println(5)
+          } else if (b >= 71) {
+              println(4)
+          } else if (b >= 56) {
+              println(3)
+          } else {
+              println(2)
+          }
+      }
+    tests:
+      - in: "100"
+      - in: "86"
+      - in: "85"
+      - in: "71"
+      - in: "70"
+      - in: "56"
+      - in: "55"
+      - in: "0"
+    hints:
+      - "Eng yuqori chegaradan boshlang: `if (b >= 86)`."
+      - "Chegaraviy qiymatlarni tekshiring: 86, 85, 71, 70, 56, 55."
+    wrong:
+      - |
+        fun main() {
+            val b = readln().toInt()
+            if (b > 86) println(5)
+            else if (b > 71) println(4)
+            else if (b > 56) println(3)
+            else println(2)
+        }
+      - |
+        fun main() {
+            val b = readln().toInt()
+            if (b >= 56) println(3)
+            else if (b >= 71) println(4)
+            else if (b >= 86) println(5)
+            else println(2)
+        }
+
+  - id: discount
+    title: Chegirma
+    level: 2
+    text: |
+      Do'konda xarid summasiga qarab chegirma beriladi:
+
+      - 1 000 000 so'm va undan ko'p — 10%
+      - 500 000 so'm va undan ko'p — 5%
+      - qolgan holatlarda — chegirma yo'q
+
+      Xarid summasi `s` berilgan (0 ≤ s ≤ 10⁸). To'lanadigan summani chiqaring (butun son, chegirma pastga yaxlitlanadi — ya'ni `summa * foiz / 100`).
+    solution: |
+      fun main() {
+          val s = readln().toInt()
+          if (s >= 1000000) {
+              println(s - s * 10 / 100)
+          } else if (s >= 500000) {
+              println(s - s * 5 / 100)
+          } else {
+              println(s)
+          }
+      }
+    tests:
+      - in: "2000000"
+      - in: "1000000"
+      - in: "999999"
+      - in: "500000"
+      - in: "499999"
+      - in: "0"
+    hints:
+      - "Avval katta chegara: `if (s >= 1000000)`."
+      - "10% chegirma bilan to'lov: `s - s * 10 / 100`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().toInt()
+            if (s > 1000000) println(s - s * 10 / 100)
+            else if (s > 500000) println(s - s * 5 / 100)
+            else println(s)
+        }
+
+  - id: quadrant
+    title: Chorak
+    level: 2
+    text: |
+      Koordinata tekisligidagi nuqta `x y` berilgan (ikkalasi ham noldan farqli). Nuqta qaysi chorakda yotganini chiqaring: `1`, `2`, `3` yoki `4`.
+
+      - 1-chorak: x > 0, y > 0
+      - 2-chorak: x < 0, y > 0
+      - 3-chorak: x < 0, y < 0
+      - 4-chorak: x > 0, y < 0
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val x = p[0].toInt()
+          val y = p[1].toInt()
+          if (x > 0 && y > 0) {
+              println(1)
+          } else if (x < 0 && y > 0) {
+              println(2)
+          } else if (x < 0) {
+              println(3)
+          } else {
+              println(4)
+          }
+      }
+    tests:
+      - in: "3 5"
+      - in: "-3 5"
+      - in: "-3 -5"
+      - in: "3 -5"
+      - in: "1 -1"
+    hints:
+      - "Har bir chorak uchun ikkita shart — `&&` bilan."
+
+  - id: sort3
+    title: Uchta sonni tartiblash
+    level: 3
+    bonus: true
+    text: |
+      Uchta turli butun son bitta qatorda berilgan. Ularni o'sish tartibida, bitta qatorda, bo'sh joy bilan chiqaring. `maxOf`, `minOf` va tartiblash funksiyalarini ishlatmang — faqat `if`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          var a = p[0].toInt()
+          var b = p[1].toInt()
+          var c = p[2].toInt()
+          if (a > b) { val t = a; a = b; b = t }
+          if (b > c) { val t = b; b = c; c = t }
+          if (a > b) { val t = a; a = b; b = t }
+          println("$a $b $c")
+      }
+    tests:
+      - in: "3 1 2"
+      - in: "1 2 3"
+      - in: "3 2 1"
+      - in: "2 3 1"
+      - in: "-5 10 0"
+      - in: "1 3 2"
+    rules:
+      - re: '\b(maxOf|minOf|sort|sorted|sortedDescending)\b'
+        must: false
+        msg: "Bu topshiriqda faqat `if` ishlating."
+    hints:
+      - "Qo'shni ikkitasini solishtiring va kerak bo'lsa almashtiring (o'zgaruvchilar darsidagi \"uchinchi stakan\" usuli)."
+      - "Uch marta solishtirish yetarli: (a, b), (b, c), yana (a, b)."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            var a = p[0].toInt()
+            var b = p[1].toInt()
+            var c = p[2].toInt()
+            if (a > b) { val t = a; a = b; b = t }
+            if (b > c) { val t = b; b = c; c = t }
+            println("$a $b $c")
+        }

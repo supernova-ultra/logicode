@@ -1,0 +1,141 @@
+id: 43
+slug: edit-distance
+difficulty: hard
+tags: [string, dp]
+title:
+  uz: Tahrirlash masofasi
+  en: Edit Distance
+function:
+  name: minDistance
+  params:
+    - {name: word1, type: string}
+    - {name: word2, type: string}
+  returns: int
+statement:
+  uz: |
+    Ikki so'z `word1` va `word2` berilgan. `word1` ni `word2` ga aylantirish uchun kerak bo'ladigan **eng kam amallar sonini** qaytaring.
+
+    Bitta harfga quyidagi amallardan birini qo'llash mumkin:
+    - **qo'shish** — istalgan joyga bitta harf qo'shish;
+    - **o'chirish** — bitta harfni o'chirish;
+    - **almashtirish** — bitta harfni boshqasiga almashtirish.
+
+    ![word1 = "horse", word2 = "ros" uchun DP jadvali: o'ng pastki katak — javob 3, ajratilgan katakchalar — amallar yo'li](img/table.webp)
+  en: |
+    Given two words `word1` and `word2`, return the **minimum number of operations** needed to turn `word1` into `word2`.
+
+    Each operation acts on one letter:
+    - **insert** — add one letter anywhere;
+    - **delete** — remove one letter;
+    - **replace** — change one letter into another.
+
+    ![The DP table for word1 = "horse", word2 = "ros": the bottom-right cell is the answer 3, the highlighted cells are the path of operations](img/table.webp)
+constraints:
+  - "0 <= word1.length, word2.length <= 500"
+  - "word1 and word2 consist of lowercase English letters"
+examples:
+  - input: {word1: "horse", word2: "ros"}
+    explanation:
+      uz: 'horse → rorse (h ni r ga almashtirish) → rose (r ni o''chirish) → ros (e ni o''chirish).'
+      en: 'horse → rorse (replace h with r) → rose (delete r) → ros (delete e).'
+  - input: {word1: "intention", word2: "execution"}
+  - input: {word1: "", word2: "abc"}
+hints:
+  - uz: '`dp[i][j]` — `word1` ning dastlabki `i` harfini `word2` ning dastlabki `j` harfiga aylantirish narxi bo''lsin.'
+    en: 'Let `dp[i][j]` be the cost of turning the first `i` letters of `word1` into the first `j` letters of `word2`.'
+  - uz: Oxirgi harflar teng bo'lsa, ularga tegmaslik mumkin. Teng bo'lmasa — uchta amaldan qaysi biri oxirgi bo'lganini ko'rib chiqing.
+    en: If the last letters are equal, you can leave them alone. If not, consider which of the three operations came last.
+complexity: {time: "O(m · n)", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### Holat
+    `dp[i][j]` — `word1[0..i)` (dastlabki `i` harf) ni `word2[0..j)` ga aylantirish uchun eng kam amallar soni. Javob — `dp[m][n]`.
+
+    ### Chegaralar
+    - `dp[i][0] = i` — `i` ta harfni bo'sh so'zga aylantirish uchun hammasini o'chiramiz.
+    - `dp[0][j] = j` — bo'sh so'zga `j` ta harf qo'shamiz.
+
+    ### O'tish
+    `word1[i−1]` va `word2[j−1]` — oxirgi harflarga qaraymiz:
+    - **teng** bo'lsa, ularni tegmasdan qoldiramiz: `dp[i][j] = dp[i−1][j−1]`;
+    - **teng bo'lmasa**, oxirgi amal uchtadan biri bo'lgan:
+      - almashtirish: `dp[i−1][j−1] + 1`;
+      - o'chirish (`word1` ning oxirgi harfi): `dp[i−1][j] + 1`;
+      - qo'shish (`word2` ning oxirgi harfi): `dp[i][j−1] + 1`.
+
+      Ulardan eng kichigini olamiz.
+
+    ### Qadamlar
+    1. `(m+1) × (n+1)` jadval tuzing va chegaralarni to'ldiring.
+    2. `i = 1..m`, `j = 1..n` bo'yicha yuqoridagi formulani qo'llang.
+    3. `dp[m][n]` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `word1 = "horse"`, `word2 = "ros"`:
+
+    | | "" | r | o | s |
+    |---|---|---|---|---|
+    | "" | 0 | 1 | 2 | 3 |
+    | h | 1 | **1** | 2 | 3 |
+    | o | 2 | 2 | **1** | 2 |
+    | r | 3 | 2 | **2** | 2 |
+    | s | 4 | 3 | 3 | **2** |
+    | e | 5 | 4 | 4 | **3** |
+
+    Javob — **3**. Belgilangan yo'l: `h → r` almashtirish, `o = o`, `r` ni o'chirish, `s = s`, `e` ni o'chirish.
+
+    ### Nega oddiy rekursiya yaramaydi?
+    Rekursiya bilan uchta tarmoqni sinash har qadamda uchga bo'linadi — **O(3^(m+n))**. Bir xil `(i, j)` juftligi qayta-qayta hisoblanadi; jadval har birini bir marta hisoblaydi.
+
+    ### Xotirani tejash
+    Har bir qator faqat oldingi qatorga bog'liq, shuning uchun ikkita qator (yoki bitta qator va bitta o'zgaruvchi) yetarli: **O(n)** xotira.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(m · n)** (yoki O(n)).
+  en: |
+    ### State
+    `dp[i][j]` — the minimum number of operations to turn `word1[0..i)` (the first `i` letters) into `word2[0..j)`. The answer is `dp[m][n]`.
+
+    ### Borders
+    - `dp[i][0] = i` — turning `i` letters into an empty word means deleting them all.
+    - `dp[0][j] = j` — insert `j` letters into an empty word.
+
+    ### Transition
+    Look at the last letters `word1[i−1]` and `word2[j−1]`:
+    - if they are **equal**, leave them alone: `dp[i][j] = dp[i−1][j−1]`;
+    - if **not equal**, the last operation was one of three:
+      - replace: `dp[i−1][j−1] + 1`;
+      - delete (the last letter of `word1`): `dp[i−1][j] + 1`;
+      - insert (the last letter of `word2`): `dp[i][j−1] + 1`.
+
+      Take the smallest.
+
+    ### Steps
+    1. Build an `(m+1) × (n+1)` table and fill the borders.
+    2. Apply the formula above for `i = 1..m`, `j = 1..n`.
+    3. Return `dp[m][n]`.
+
+    ### Walkthrough
+    `word1 = "horse"`, `word2 = "ros"`:
+
+    | | "" | r | o | s |
+    |---|---|---|---|---|
+    | "" | 0 | 1 | 2 | 3 |
+    | h | 1 | **1** | 2 | 3 |
+    | o | 2 | 2 | **1** | 2 |
+    | r | 3 | 2 | **2** | 2 |
+    | s | 4 | 3 | 3 | **2** |
+    | e | 5 | 4 | 4 | **3** |
+
+    The answer is **3**. The highlighted path: replace `h → r`, `o = o`, delete `r`, `s = s`, delete `e`.
+
+    ### Why plain recursion fails
+    Trying all three branches recursively splits in three at every step — **O(3^(m+n))**. The same pair `(i, j)` is computed again and again; the table computes each one once.
+
+    ### Saving memory
+    Each row depends only on the previous one, so two rows (or one row plus a variable) are enough: **O(n)** memory.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(m · n)** (or O(n)).

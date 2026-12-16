@@ -1,0 +1,72 @@
+id: 120
+slug: power-of-two
+difficulty: easy
+tags: [math, bit-manipulation]
+title:
+  uz: Ikkining darajasi
+  en: Power of Two
+function:
+  name: isPowerOfTwo
+  params:
+    - {name: n, type: int}
+  returns: bool
+statement:
+  uz: |
+    Butun son `n` berilgan. Agar u ikkining darajasi bo'lsa — ya'ni qandaydir butun `x ≥ 0` uchun `n = 2^x` — `true`, aks holda `false` qaytaring.
+
+    Tsikl va rekursiyasiz yechib ko'ring.
+  en: |
+    Given an integer `n`, return `true` if it is a power of two — that is, `n = 2^x` for some integer `x ≥ 0` — and `false` otherwise.
+
+    Try to solve it without loops or recursion.
+constraints:
+  - "-2^31 <= n <= 2^31 - 1"
+examples:
+  - input: {n: 1}
+    explanation:
+      uz: "2⁰ = 1."
+      en: "2⁰ = 1."
+  - input: {n: 16}
+    explanation:
+      uz: "2⁴ = 16."
+      en: "2⁴ = 16."
+  - input: {n: 3}
+hints:
+  - uz: Ikkining darajasi ikkilik yozuvda qanday ko'rinadi? `1`, `10`, `100`, `1000`, …
+    en: What does a power of two look like in binary? `1`, `10`, `100`, `1000`, …
+  - uz: "`n & (n − 1)` eng kichik bir bitni o'chiradi. Faqat bitta bir bit bo'lsa, natija `0`. Nol va manfiy sonlarni unutmang."
+    en: "`n & (n − 1)` clears the lowest 1 bit. If there was only one, the result is `0`. Do not forget zero and negative numbers."
+complexity: {time: "O(1)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ikkilik yozuvda
+    Ikkining darajalari ikkilik yozuvda aynan **bitta** bir bitga ega: `1 = 1`, `2 = 10`, `4 = 100`, `8 = 1000`.
+
+    ### Bitlar hiylasi
+    `n − 1` da shu bir bit nolga, undan o'ngdagi barcha nollar birga aylanadi: `8 = 1000`, `7 = 0111`. Shuning uchun `n & (n − 1)` — `n` dan eng kichik bir bitni o'chirib tashlaydi.
+
+    `n` ikkining darajasi ⇔ `n > 0` va `n & (n − 1) == 0`.
+
+    ### Nozik joylar
+    - `n = 0` — bir bitlar yo'q, lekin bu daraja emas. `n > 0` sharti kerak.
+    - Manfiy sonlar ikkining darajasi emas. `-2^31` ikkilik yozuvda bitta bir bitga ega bo'lgani uchun `n > 0` tekshiruvisiz xato `true` chiqadi.
+
+    ### Murakkablik
+    - Vaqt: **O(1)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### In binary
+    Powers of two have exactly **one** 1 bit in binary: `1 = 1`, `2 = 10`, `4 = 100`, `8 = 1000`.
+
+    ### The bit trick
+    In `n − 1` that 1 bit becomes 0 and every 0 to its right becomes 1: `8 = 1000`, `7 = 0111`. So `n & (n − 1)` clears the lowest 1 bit of `n`.
+
+    `n` is a power of two ⇔ `n > 0` and `n & (n − 1) == 0`.
+
+    ### Subtle points
+    - `n = 0` has no 1 bits, but it is not a power. The `n > 0` check is needed.
+    - Negative numbers are not powers of two. In binary `-2^31` has a single 1 bit, so without the `n > 0` check it would wrongly give `true`.
+
+    ### Complexity
+    - Time: **O(1)**.
+    - Space: **O(1)**.

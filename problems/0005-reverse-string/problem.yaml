@@ -1,0 +1,90 @@
+id: 5
+slug: reverse-string
+difficulty: beginner
+tags: [string, two-pointers]
+title:
+  uz: Satrni teskari aylantirish
+  en: Reverse a String
+function:
+  name: reverseString
+  params:
+    - {name: s, type: "char[]"}
+  returns: void
+  outputParam: 0
+statement:
+  uz: |
+    Belgilar massivi `s` berilgan. Uni **joyida** (in-place) teskari tartibga keltiring: yangi massiv yaratmang, faqat berilgan massivning elementlarini almashtiring.
+
+    Funksiya hech narsa qaytarmaydi — tekshiruvchi `s` massivining yakuniy holatini tekshiradi.
+  en: |
+    Given an array of characters `s`, reverse it **in place**: do not create a new array, only swap the elements of the given one.
+
+    The function returns nothing — the checker looks at the final state of `s`.
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s[i] is a printable ASCII character"
+examples:
+  - input: {s: ["h", "e", "l", "l", "o"]}
+  - input: {s: ["A", "b", "C"]}
+    explanation:
+      uz: O'rtadagi `b` joyida qoladi, chetdagilar almashadi.
+      en: The middle `b` stays, the outer two are swapped.
+hints:
+  - uz: Birinchi va oxirgi elementni almashtiring, keyin ikkinchi va oxiridan ikkinchisini...
+    en: Swap the first and the last element, then the second and the second-to-last...
+  - uz: Ikkita ko'rsatkich (`left` va `right`) bir-biriga yetib kelguncha davom eting.
+    en: Keep two pointers (`left` and `right`) and stop when they meet.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: ikki ko'rsatkich
+    Teskari aylantirilgan massivda birinchi element oxirgisi bilan, ikkinchisi oxiridan ikkinchisi bilan o'rin almashgan bo'ladi. Demak, ikkita ko'rsatkich olamiz: `left` boshida, `right` oxirida. Ularning ostidagi elementlarni almashtiramiz va ko'rsatkichlarni bir-biriga qarab siljitamiz.
+
+    ### Qadamlar
+    1. `left = 0`, `right = n - 1`.
+    2. `left < right` ekan:
+       - `s[left]` va `s[right]` ni almashtiring;
+       - `left` ni 1 ga oshiring, `right` ni 1 ga kamaytiring.
+    3. Ko'rsatkichlar uchrashganda massiv tayyor.
+
+    ### Misolda ko'rib chiqamiz
+    `s = [h, e, l, l, o]`
+
+    | left | right | almashtirishdan keyin |
+    |---|---|---|
+    | 0 | 4 | `[o, e, l, l, h]` |
+    | 1 | 3 | `[o, l, l, e, h]` |
+    | 2 | 2 | to'xtaymiz |
+
+    ### Nega `left < right`?
+    Agar `left <= right` deb yozsak ham xato bo'lmaydi (element o'zi bilan almashadi), lekin `left > right` bo'lgandan keyin davom etsak, avval almashtirilgan juftliklar yana joyiga qaytib qoladi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — n/2 ta almashtirish.
+    - Xotira: **O(1)** — faqat ikkita ko'rsatkich va bitta vaqtinchalik o'zgaruvchi.
+  en: |
+    ### Idea: two pointers
+    In the reversed array the first element is swapped with the last, the second with the second-to-last, and so on. So take two pointers: `left` at the start and `right` at the end. Swap the elements under them and move the pointers towards each other.
+
+    ### Steps
+    1. `left = 0`, `right = n - 1`.
+    2. While `left < right`:
+       - swap `s[left]` and `s[right]`;
+       - increase `left`, decrease `right`.
+    3. When the pointers meet, the array is reversed.
+
+    ### Walkthrough
+    `s = [h, e, l, l, o]`
+
+    | left | right | after the swap |
+    |---|---|---|
+    | 0 | 4 | `[o, e, l, l, h]` |
+    | 1 | 3 | `[o, l, l, e, h]` |
+    | 2 | 2 | stop |
+
+    ### Why `left < right`?
+    `left <= right` would also work (an element swapped with itself), but if you continue after `left > right`, the pairs you already swapped get swapped back.
+
+    ### Complexity
+    - Time: **O(n)** — n/2 swaps.
+    - Space: **O(1)** — two pointers and one temporary variable.

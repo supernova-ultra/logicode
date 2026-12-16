@@ -1,0 +1,120 @@
+id: 29
+slug: rotting-oranges
+difficulty: medium
+tags: [graph, bfs, matrix]
+title:
+  uz: Chiriyotgan apelsinlar
+  en: Rotting Oranges
+function:
+  name: orangesRotting
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Yashikdagi apelsinlar: bittasi chiriyapti](img/oranges.webp)
+
+    `m × n` o'lchamli yashik `grid` berilgan, har bir katakda:
+    - `0` — bo'sh joy,
+    - `1` — yangi apelsin,
+    - `2` — chirigan apelsin.
+
+    Har daqiqada chirigan apelsinga **yonma-yon** (yuqori, past, chap, o'ng) turgan yangi apelsinlar ham chiriydi.
+
+    Barcha apelsinlar chirishi uchun **kamida necha daqiqa** o'tishi kerak? Agar bunga erishib bo'lmasa, `-1` qaytaring.
+
+    ![Daqiqa sayin chirish: 0-daqiqadan 4-daqiqagacha](img/minutes.webp)
+  en: |
+    ![Oranges in a crate: one of them is rotting](img/oranges.webp)
+
+    You are given an `m × n` crate `grid` where each cell is:
+    - `0` — empty,
+    - `1` — a fresh orange,
+    - `2` — a rotten orange.
+
+    Every minute, each fresh orange that is **next to** (up, down, left, right) a rotten one becomes rotten.
+
+    Return the **minimum number of minutes** until no fresh orange is left. If that is impossible, return `-1`.
+
+    ![Rotting minute by minute: from minute 0 to minute 4](img/minutes.webp)
+constraints:
+  - "1 <= m, n <= 300"
+  - "grid[i][j] is 0, 1 or 2"
+examples:
+  - input: {grid: [[2, 1, 1], [1, 1, 0], [0, 1, 1]]}
+    explanation:
+      uz: Chirish 4 daqiqada pastki o'ng burchakkacha yetib boradi.
+      en: The rot reaches the bottom-right corner after 4 minutes.
+  - input: {grid: [[2, 1, 1], [0, 1, 1], [1, 0, 1]]}
+    explanation:
+      uz: Pastki chap burchakdagi apelsinning hech qanday qo'shnisi yo'q — u hech qachon chirimaydi.
+      en: The orange in the bottom-left corner has no neighbours — it never rots.
+  - input: {grid: [[0, 2]]}
+    explanation:
+      uz: Yangi apelsin yo'q, javob 0.
+      en: There are no fresh oranges, the answer is 0.
+hints:
+  - uz: Chirish barcha chirigan apelsinlardan **bir vaqtda** tarqaladi. Qaysi qidiruv usuli "qatlam-qatlam" yuradi?
+    en: The rot spreads from all rotten oranges **at the same time**. Which search walks "layer by layer"?
+  - uz: Barcha chirigan apelsinlarni boshida navbatga qo'ying (ko'p manbali BFS). Har bir qatlam — bitta daqiqa.
+    en: Put all rotten oranges into the queue at the start (multi-source BFS). Each layer is one minute.
+complexity: {time: "O(m · n)", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### G'oya: ko'p manbali BFS
+    Chirish suvdagi to'lqinlarga o'xshaydi: har bir chirigan apelsindan bir vaqtda tarqaladi. **Kenglikka qidiruv (BFS)** aynan shunday ishlaydi — u masofasi 1 bo'lgan barcha kataklarni, keyin masofasi 2 bo'lganlarni... ko'radi.
+
+    Farqi shundaki, BFS ni **bitta** emas, **barcha** chirigan apelsinlardan birdaniga boshlaymiz — hammasini boshida navbatga qo'yamiz.
+
+    ### Qadamlar
+    1. Barcha `2` larni navbatga qo'ying, `1` larni sanang (`fresh`).
+    2. `minutes = 0`. Navbat bo'sh bo'lmaguncha va `fresh > 0` ekan:
+       - navbatdagi **hozirgi** elementlar sonicha (bitta qatlam) aylaning;
+       - har bir katakning 4 ta qo'shnisini tekshiring: `1` bo'lsa — `2` qiling, `fresh--`, navbatga qo'shing;
+       - qatlam tugagach `minutes++`.
+    3. `fresh == 0` bo'lsa `minutes`, aks holda `-1`.
+
+    ### Misolda ko'rib chiqamiz
+    1-misol: boshida `(0,0)` chirigan, `fresh = 6`.
+    - 1-daqiqa: `(0,1)`, `(1,0)` chiridi → `fresh = 4`
+    - 2-daqiqa: `(0,2)`, `(1,1)` → `fresh = 2`
+    - 3-daqiqa: `(2,1)` → `fresh = 1`
+    - 4-daqiqa: `(2,2)` → `fresh = 0`. Javob: **4**.
+
+    ### Ko'p uchraydigan xatolar
+    - Har bir chirigan apelsindan **alohida** BFS boshlash va natijalarni solishtirish — sekin va murakkab.
+    - Har daqiqada butun yashikni qaytadan ko'rib chiqish (simulyatsiya) — eng yomon holatda **O((m·n)²)**: ilon shaklidagi uzun yo'lda 45 000 daqiqa × 90 000 katak.
+    - Boshida `fresh == 0` holatini unutish (javob `0`, `-1` emas).
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)** — har bir katak navbatga ko'pi bilan bir marta tushadi.
+    - Xotira: **O(m · n)** — navbat.
+  en: |
+    ### Idea: multi-source BFS
+    Rot spreads like ripples on water: from every rotten orange at the same time. **Breadth-first search (BFS)** works exactly like that — it visits all cells at distance 1, then all at distance 2, and so on.
+
+    The difference is that BFS starts not from **one** cell but from **all** rotten oranges at once — they all go into the queue at the start.
+
+    ### Steps
+    1. Put every `2` into the queue and count the `1`s (`fresh`).
+    2. `minutes = 0`. While the queue is not empty and `fresh > 0`:
+       - process as many elements as the queue holds **now** (one layer);
+       - for each cell check its 4 neighbours: a `1` becomes `2`, `fresh--`, and goes into the queue;
+       - after the layer, `minutes++`.
+    3. Return `minutes` if `fresh == 0`, otherwise `-1`.
+
+    ### Walkthrough
+    Example 1: `(0,0)` is rotten at the start, `fresh = 6`.
+    - minute 1: `(0,1)`, `(1,0)` rot → `fresh = 4`
+    - minute 2: `(0,2)`, `(1,1)` → `fresh = 2`
+    - minute 3: `(2,1)` → `fresh = 1`
+    - minute 4: `(2,2)` → `fresh = 0`. Answer: **4**.
+
+    ### Common mistakes
+    - Starting a **separate** BFS from every rotten orange and combining results — slow and complicated.
+    - Rescanning the whole crate every minute (simulation) — **O((m·n)²)** in the worst case: on a long snake-shaped path that is 45,000 minutes × 90,000 cells.
+    - Forgetting the case `fresh == 0` at the start (the answer is `0`, not `-1`).
+
+    ### Complexity
+    - Time: **O(m · n)** — every cell enters the queue at most once.
+    - Space: **O(m · n)** — the queue.

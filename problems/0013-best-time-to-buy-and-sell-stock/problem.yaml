@@ -1,0 +1,116 @@
+id: 13
+slug: best-time-to-buy-and-sell-stock
+difficulty: easy
+tags: [array, greedy]
+title:
+  uz: Aksiyani sotib olish va sotishning eng yaxshi vaqti
+  en: Best Time to Buy and Sell Stock
+function:
+  name: maxProfit
+  params:
+    - {name: prices, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    `prices` massivi berilgan, bunda `prices[i]` — aksiyaning `i`-kundagi narxi.
+
+    Siz aksiyani bir kunda **sotib olib**, undan **keyingi** kunlardan birida **sotishingiz** mumkin (faqat bir marta). Olinishi mumkin bo'lgan eng katta foydani qaytaring. Agar foyda olishning iloji bo'lmasa, `0` qaytaring.
+
+    ![2-kuni 1 ga sotib olib, 5-kuni 6 ga sotish: foyda 5](img/stock.webp)
+  en: |
+    You are given an array `prices` where `prices[i]` is the price of a stock on day `i`.
+
+    You may **buy** the stock on one day and **sell** it on a **later** day (only once). Return the maximum profit you can achieve. If no profit is possible, return `0`.
+
+    ![Buy on day 2 at 1, sell on day 5 at 6: profit 5](img/stock.webp)
+constraints:
+  - "1 <= prices.length <= 10^5"
+  - "0 <= prices[i] <= 10^4"
+examples:
+  - input: {prices: [7, 1, 5, 3, 6, 4]}
+    explanation:
+      uz: 2-kuni (narx 1) sotib olib, 5-kuni (narx 6) sotamiz. Foyda 6 − 1 = 5. 1-kuni (narx 7) sotib bo'lmaydi — undan oldin sotib olmaganmiz.
+      en: Buy on day 2 (price 1) and sell on day 5 (price 6), profit 6 − 1 = 5. Selling on day 1 (price 7) is not possible — we have not bought before it.
+  - input: {prices: [7, 6, 4, 3, 1]}
+    explanation:
+      uz: Narx doim tushib boradi, foyda olishning iloji yo'q.
+      en: The price only goes down, no profit is possible.
+hints:
+  - uz: Agar `i`-kuni sotsangiz, qaysi kuni sotib olgan bo'lishingiz eng foydali edi?
+    en: If you sell on day `i`, on which day would it have been best to buy?
+  - uz: Shu paytgacha uchragan eng arzon narxni eslab boring.
+    en: Keep track of the lowest price seen so far.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Sekin yechim
+    Har bir `(sotib olish kuni, sotish kuni)` juftligini tekshirish — **O(n²)**, `n = 10⁵` uchun juda sekin.
+
+    ### G'oya
+    Faraz qiling, siz **bugun sotasiz**. Qachon sotib olish kerak edi? Albatta, **bugungacha bo'lgan eng arzon kunda**. Demak, har kuni ikkita narsani bilsak yetarli:
+    - `minPrice` — shu kungacha uchragan eng past narx;
+    - bugun sotsak foyda: `price - minPrice`.
+
+    Barcha kunlar ichida eng katta foydani olamiz. Bu — bir marta o'tish bilan ishlaydigan "ochko'z" (greedy) g'oya.
+
+    ### Qadamlar
+    1. `minPrice = +∞`, `best = 0`.
+    2. Har bir `price` uchun:
+       - `minPrice = min(minPrice, price)`;
+       - `best = max(best, price - minPrice)`.
+    3. `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `prices = [7, 1, 5, 3, 6, 4]`
+
+    | narx | minPrice | bugun sotsak | best |
+    |---|---|---|---|
+    | 7 | 7 | 0 | 0 |
+    | 1 | 1 | 0 | 0 |
+    | 5 | 1 | 4 | 4 |
+    | 3 | 1 | 2 | 4 |
+    | 6 | 1 | 5 | **5** |
+    | 4 | 1 | 3 | 5 |
+
+    ### Nega bu to'g'ri?
+    Optimal javobda qaysidir `j`-kuni sotamiz. O'sha kun uchun eng yaxshi sotib olish narxi — `j` dan oldingi minimum, aynan biz saqlayotgan `minPrice`. Biz **har bir** `j` ni tekshirganimiz uchun, optimal `j` ham albatta tekshiriladi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Slow solution
+    Trying every `(buy day, sell day)` pair is **O(n²)** — far too slow for `n = 10⁵`.
+
+    ### Idea
+    Suppose you **sell today**. When should you have bought? Obviously **on the cheapest day before today**. So each day we only need:
+    - `minPrice` — the lowest price so far;
+    - the profit if we sell today: `price - minPrice`.
+
+    Take the largest profit over all days. It is a one-pass greedy idea.
+
+    ### Steps
+    1. `minPrice = +∞`, `best = 0`.
+    2. For every `price`:
+       - `minPrice = min(minPrice, price)`;
+       - `best = max(best, price - minPrice)`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `prices = [7, 1, 5, 3, 6, 4]`
+
+    | price | minPrice | sell today | best |
+    |---|---|---|---|
+    | 7 | 7 | 0 | 0 |
+    | 1 | 1 | 0 | 0 |
+    | 5 | 1 | 4 | 4 |
+    | 3 | 1 | 2 | 4 |
+    | 6 | 1 | 5 | **5** |
+    | 4 | 1 | 3 | 5 |
+
+    ### Why is it correct?
+    In an optimal answer we sell on some day `j`. The best buying price for that day is the minimum before `j` — exactly our `minPrice`. Since we check **every** `j`, the optimal one is checked too.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

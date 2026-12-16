@@ -1,0 +1,89 @@
+id: 172
+slug: next-greater-element-ii
+difficulty: medium
+tags: [array, stack, monotonic-stack]
+title:
+  uz: Keyingi kattaroq element II
+  en: Next Greater Element II
+function:
+  name: nextGreaterElements
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    **Aylanma** massiv `nums` berilgan: oxirgi elementdan keyin yana birinchi element keladi.
+
+    Har bir `nums[i]` uchun undan keyin (aylanma tartibda) keladigan **birinchi kattaroq** sonni toping. Agar bunday son bo'lmasa, javob `-1`.
+
+    Shu javoblar massivini qaytaring.
+
+    ![Massiv aylanma: oxirgi 1 dan keyin yana boshiga qaytamiz](img/circular.webp)
+  en: |
+    You are given a **circular** array `nums`: after the last element comes the first one again.
+
+    For every `nums[i]` find the **first greater** number that comes after it (in circular order). If there is none, the answer is `-1`.
+
+    Return the array of these answers.
+
+    ![The array is circular: after the last 1 we wrap to the start](img/circular.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [1, 2, 1]}
+    explanation:
+      uz: "Birinchi 1 dan keyin 2 keladi. 2 dan kattasi yo'q. Oxirgi 1 dan keyin aylanib birinchi 1 ga, keyin 2 ga kelamiz."
+      en: "After the first 1 comes 2. Nothing is greater than 2. After the last 1 we wrap to the first 1 and then reach 2."
+  - input: {nums: [1, 2, 3, 4, 3]}
+hints:
+  - uz: Aylanma bo'lmagan massiv uchun "keyingi kattaroq" masalasini monoton stek bilan qanday yechasiz?
+    en: How do you solve "next greater" with a monotonic stack when the array is not circular?
+  - uz: "Massivni ikki marta aylanib chiqing (`i` dan `2n − 1` gacha, indeks `i mod n`). Ikkinchi aylanishda stekka yangi indeks qo'shish shart emas."
+    en: "Walk the array twice (`i` from 0 to `2n − 1`, index `i mod n`). In the second round no new index needs to be pushed."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Oddiy usul — O(n²)
+    Har bir `i` dan boshlab aylanma tartibda `n − 1` ta elementni ko'rib, birinchi kattasini topish mumkin. `n = 10^5` da bu 10^10 ga yaqin amal — juda sekin.
+
+    ### Monoton stek
+    Stekda hali "keyingi kattaroq"i topilmagan elementlarning **indekslari** turadi; ularning qiymatlari pastdan yuqoriga **kamayib** boradi. Yangi `x = nums[j]` kelganda: stek tepasidagi element `x` dan kichik bo'lsa, uning javobi `x` — uni stekdan olib tashlaymiz. Shuni stek tepasi `x` dan kichik bo'lmay qolguncha takrorlaymiz, keyin `j` ni stekka qo'yamiz.
+
+    Har bir indeks stekka bir marta kiradi va bir marta chiqadi — jami O(n).
+
+    ### Aylanma qilish
+    Massivni **ikki marta** o'tamiz: `j = 0 .. 2n − 1`, qiymat `nums[j mod n]`. Ikkinchi o'tishda massiv boshidagi elementlar birinchi o'tishda stekda qolib ketgan, oxirdagi elementlar uchun "keyingi" bo'lib xizmat qiladi. Indekslarni faqat birinchi o'tishda (`j < n`) stekka qo'yamiz.
+
+    Ikki o'tishdan keyin ham stekda qolganlar — massivdagi eng katta qiymatga teng elementlar; ularning javobi `-1` bo'lib qoladi.
+
+    ### Misolda
+    `[1, 2, 1]`: birinchi o'tishda 1 (indeks 0) ning javobi 2 bo'ladi; stekda `[1, 2]` indekslari (qiymatlar 2, 1) qoladi. Ikkinchi o'tishda `nums[0] = 1` — hech narsani chiqarmaydi, `nums[1] = 2` — indeks 2 (qiymat 1) ni chiqaradi: javobi 2.
+
+    Javob **[2, -1, 2]**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — stek.
+  en: |
+    ### The simple way — O(n²)
+    Starting from every `i`, look at the next `n − 1` elements in circular order and take the first greater one. For `n = 10^5` that is about 10^10 steps — far too slow.
+
+    ### A monotonic stack
+    The stack holds the **indices** of elements whose next greater element is not found yet; their values **decrease** from bottom to top. When `x = nums[j]` arrives: if the top of the stack is smaller than `x`, its answer is `x` — pop it. Repeat until the top is not smaller than `x`, then push `j`.
+
+    Every index is pushed once and popped at most once — O(n) in total.
+
+    ### Making it circular
+    Walk the array **twice**: `j = 0 .. 2n − 1`, value `nums[j mod n]`. In the second round the elements at the start of the array serve as the "next" ones for the elements left on the stack from the end. Push indices only in the first round (`j < n`).
+
+    Whatever is still on the stack after both rounds equals the largest value of the array; its answer stays `-1`.
+
+    ### Walkthrough
+    `[1, 2, 1]`: in the first round the 1 at index 0 gets the answer 2; indices `[1, 2]` (values 2, 1) stay on the stack. In the second round `nums[0] = 1` pops nothing, `nums[1] = 2` pops index 2 (value 1): its answer is 2.
+
+    The answer is **[2, -1, 2]**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the stack.

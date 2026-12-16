@@ -1,0 +1,107 @@
+id: 59
+slug: daily-temperatures
+difficulty: medium
+tags: [array, stack, monotonic-stack]
+title:
+  uz: Issiq kunni kutish
+  en: Daily Temperatures
+function:
+  name: dailyTemperatures
+  params:
+    - {name: temperatures, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Har kungi haroratlar massivi `temperatures` berilgan. `answer` massivini qaytaring: `answer[i]` — `i`-kundan keyin **issiqroq kun** kelishi uchun necha kun kutish kerakligi. Bunday kun kelmasa, `answer[i] = 0`.
+
+    ![Har bir kundan keyingi birinchi issiqroq kunga strelka: strelka uzunligi — javob](img/temps.webp)
+  en: |
+    Given an array `temperatures` of daily temperatures, return an array `answer` where `answer[i]` is the number of days you have to wait after day `i` for a **warmer day**. If no such day comes, `answer[i] = 0`.
+
+    ![An arrow from each day to the first warmer day after it: the arrow's length is the answer](img/temps.webp)
+constraints:
+  - "1 <= temperatures.length <= 10^5"
+  - "30 <= temperatures[i] <= 100"
+examples:
+  - input: {temperatures: [73, 74, 75, 71, 69, 72, 76, 73]}
+  - input: {temperatures: [30, 40, 50, 60]}
+  - input: {temperatures: [30, 60, 90]}
+hints:
+  - uz: Har bir kun uchun o'ngga qarab qidirish O(n²) — haroratlar kamayib borsa juda sekin. Hali "javobini kutayotgan" kunlarni qayerda saqlaysiz?
+    en: Searching to the right for every day is O(n²) — far too slow when temperatures keep falling. Where would you keep the days still "waiting" for their answer?
+  - uz: Kutayotgan kunlarning haroratlari stekda pastdan yuqoriga kamayib boradi.
+    en: The temperatures of the waiting days decrease from the bottom of the stack to the top.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: kutayotgan kunlar steki
+    Kunlarni chapdan o'ngga ko'ramiz. Stekda hali **issiqroq kunini topmagan** kunlarning indekslari turadi. Ularning haroratlari pastdan yuqoriga **kamayib** boradi: agar yuqoridagi kun pastdagidan issiq bo'lganida, pastdagisi allaqachon javobini olgan bo'lardi.
+
+    Yangi `i`-kun kelganda:
+    - stek tepasidagi kun `j` dan **issiqroq** ekan — `j` ning javobi topildi: `answer[j] = i − j`. Uni stekdan chiqaramiz;
+    - keyin `i` ning o'zi stekka kiradi va o'z issiq kunini kuta boshlaydi.
+
+    Oxirida stekda qolganlar uchun issiq kun kelmadi — ularning javobi `0`.
+
+    ### Qadamlar
+    1. `answer` — nollar, `stack = []`.
+    2. `i = 0 .. n − 1` uchun:
+       - stek bo'sh bo'lmaguncha va `t[stack.top] < t[i]` ekan: `j = stack.pop()`, `answer[j] = i − j`;
+       - `stack.push(i)`.
+    3. `answer` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `t = [73, 74, 75, 71, 69, 72, 76, 73]`
+
+    | i | t[i] | chiqarilganlar | stek (haroratlar) |
+    |---|---|---|---|
+    | 0 | 73 | — | [73] |
+    | 1 | 74 | 0 → 1 | [74] |
+    | 2 | 75 | 1 → 1 | [75] |
+    | 3 | 71 | — | [75, 71] |
+    | 4 | 69 | — | [75, 71, 69] |
+    | 5 | 72 | 4 → 1, 3 → 2 | [75, 72] |
+    | 6 | 76 | 5 → 1, 2 → 4 | [76] |
+    | 7 | 73 | — | [76, 73] |
+
+    Javob: **[1, 1, 4, 2, 1, 1, 0, 0]**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir kun stekka bir marta kiradi va bir marta chiqadi.
+    - Xotira: **O(n)**.
+  en: |
+    ### Idea: a stack of waiting days
+    Go through the days from left to right. The stack holds the indices of days that have **not yet found a warmer day**. Their temperatures **decrease** from bottom to top: if a day above were warmer than the one below, the lower one would already have its answer.
+
+    When a new day `i` arrives:
+    - while the day `j` on top of the stack is **colder** than day `i`, its answer is found: `answer[j] = i − j`. Pop it;
+    - then `i` itself is pushed and starts waiting for its own warmer day.
+
+    Whatever stays on the stack at the end never got a warmer day — its answer is `0`.
+
+    ### Steps
+    1. `answer` — all zeros, `stack = []`.
+    2. For `i = 0 .. n − 1`:
+       - while the stack is not empty and `t[stack.top] < t[i]`: `j = stack.pop()`, `answer[j] = i − j`;
+       - `stack.push(i)`.
+    3. Return `answer`.
+
+    ### Walkthrough
+    `t = [73, 74, 75, 71, 69, 72, 76, 73]`
+
+    | i | t[i] | popped | stack (temperatures) |
+    |---|---|---|---|
+    | 0 | 73 | — | [73] |
+    | 1 | 74 | 0 → 1 | [74] |
+    | 2 | 75 | 1 → 1 | [75] |
+    | 3 | 71 | — | [75, 71] |
+    | 4 | 69 | — | [75, 71, 69] |
+    | 5 | 72 | 4 → 1, 3 → 2 | [75, 72] |
+    | 6 | 76 | 5 → 1, 2 → 4 | [76] |
+    | 7 | 73 | — | [76, 73] |
+
+    The answer is **[1, 1, 4, 2, 1, 1, 0, 0]**.
+
+    ### Complexity
+    - Time: **O(n)** — every day is pushed once and popped once.
+    - Space: **O(n)**.

@@ -1,0 +1,8 @@
+id: rust
+order: 6
+title: Rust
+language: rust
+color: "#CE422B"
+available: false
+tagline: "Xotira xavfsizligi va tezlik — garbage collector'siz. Tizim dasturlashning kelajagi."
+modules: []

@@ -1,0 +1,93 @@
+id: 55
+slug: top-k-frequent-elements
+difficulty: medium
+tags: [array, hash-table, heap, sorting, counting]
+title:
+  uz: Eng ko'p uchraydigan k ta element
+  en: Top K Frequent Elements
+function:
+  name: topKFrequent
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: "int[]"
+compare: anyOrder
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va `k` soni berilgan. Massivda **eng ko'p uchraydigan** `k` ta elementni qaytaring. Ular istalgan tartibda bo'lishi mumkin.
+
+    Javob yagona ekani kafolatlanadi.
+  en: |
+    Given an integer array `nums` and an integer `k`, return the `k` **most frequent** elements. They may be in any order.
+
+    The answer is guaranteed to be unique.
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+  - "1 <= k <= number of distinct values"
+  - "The answer is unique"
+examples:
+  - input: {nums: [1, 1, 1, 2, 2, 3], k: 2}
+    explanation:
+      uz: 1 uch marta, 2 ikki marta, 3 bir marta uchraydi. Eng ko'p uchraydigan 2 tasi — 1 va 2.
+      en: 1 appears three times, 2 twice and 3 once. The 2 most frequent are 1 and 2.
+  - input: {nums: [1], k: 1}
+hints:
+  - uz: Avval har bir son necha marta uchrashini sanang.
+    en: First count how many times each number appears.
+  - uz: Takrorlanish soni `0..n` oralig'ida. Sonlarni takrorlanish soni bo'yicha "savatchalarga" joylasangiz-chi?
+    en: A frequency is in the range `0..n`. What if you put numbers into "buckets" by their frequency?
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### 1-qadam: sanash
+    Xesh-jadvalda har bir son necha marta uchrashini sanaymiz: `count[v]`.
+
+    ### 2-qadam: eng kattalarini tanlash
+    Eng oddiy yo'l — sonlarni `count` bo'yicha saralash: O(n log n). Lekin tezroq usul bor.
+
+    ### G'oya: savatchalar
+    Har qanday son ko'pi bilan `n` marta uchraydi. `n + 1` ta savatcha olamiz: `bucket[f]` — roppa-rosa `f` marta uchraydigan sonlar ro'yxati. Keyin savatchalarni **eng kattasidan** boshlab ko'rib chiqamiz va `k` ta son yig'ilguncha olamiz.
+
+    ### Qadamlar
+    1. `count` ni tuzing.
+    2. Har bir `(v, f)` juftligi uchun `v` ni `bucket[f]` ga qo'shing.
+    3. `f = n, n − 1, …, 1` bo'yicha yurib, savatchadagi sonlarni javobga qo'shing; javobda `k` ta son bo'lgach to'xtang.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 1, 1, 2, 2, 3]`, `k = 2`: `count = {1: 3, 2: 2, 3: 1}`.
+    Savatchalar: `bucket[3] = [1]`, `bucket[2] = [2]`, `bucket[1] = [3]`.
+    Yuqoridan: `1`, keyin `2` → javob **[1, 2]**.
+
+    ### Boshqa usul: uyum
+    `k` o'lchamli min-uyumda eng ko'p uchraydigan `k` ta sonni tutish ham mumkin: O(n log k).
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Step 1: count
+    Count how many times each number appears in a hash table: `count[v]`.
+
+    ### Step 2: pick the largest
+    The simplest way is to sort the numbers by `count`: O(n log n). But there is a faster way.
+
+    ### Idea: buckets
+    No number appears more than `n` times. Take `n + 1` buckets: `bucket[f]` is the list of numbers that appear exactly `f` times. Then go through the buckets **from the largest** and take numbers until you have `k`.
+
+    ### Steps
+    1. Build `count`.
+    2. For every pair `(v, f)`, add `v` to `bucket[f]`.
+    3. Walk `f = n, n − 1, …, 1` and add the numbers of each bucket to the answer; stop once it has `k` numbers.
+
+    ### Walkthrough
+    `nums = [1, 1, 1, 2, 2, 3]`, `k = 2`: `count = {1: 3, 2: 2, 3: 1}`.
+    Buckets: `bucket[3] = [1]`, `bucket[2] = [2]`, `bucket[1] = [3]`.
+    From the top: `1`, then `2` → the answer is **[1, 2]**.
+
+    ### Another way: a heap
+    You can also keep the `k` most frequent numbers in a min-heap of size `k`: O(n log k).
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

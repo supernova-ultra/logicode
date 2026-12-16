@@ -1,0 +1,73 @@
+id: 136
+slug: symmetric-tree
+difficulty: easy
+tags: [tree, binary-tree, dfs, bfs]
+title:
+  uz: Simmetrik daraxt
+  en: Symmetric Tree
+function:
+  name: isSymmetric
+  params:
+    - {name: root, type: TreeNode}
+  returns: bool
+statement:
+  uz: |
+    Ikkilik daraxtning ildizi `root` berilgan. Daraxt o'zining **ko'zgudagi aksiga** tengmi — ya'ni markazga nisbatan simmetrikmi?
+
+    ![Chap daraxt o'rtadagi chiziqqa nisbatan ko'zgudek; o'ngdagi emas](img/symmetric.webp)
+  en: |
+    Given the `root` of a binary tree, is the tree equal to its own **mirror image** — that is, symmetric around its centre?
+
+    ![The left tree mirrors itself around the middle line; the right one does not](img/symmetric.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "-100 <= Node.val <= 100"
+examples:
+  - input: {root: [1, 2, 2, 3, 4, 4, 3]}
+  - input: {root: [1, 2, 2, null, 3, null, 3]}
+    explanation:
+      uz: "Ikkala 3 ham o'ng bola — ko'zgudagi aksida chapdagisi chap bola bo'lishi kerak edi."
+      en: "Both 3s are right children — in a mirror image the left one would have to be a left child."
+hints:
+  - uz: Daraxt simmetrik ⇔ chap shoxcha o'ng shoxchaning ko'zgudagi aksi.
+    en: The tree is symmetric ⇔ the left subtree is the mirror image of the right one.
+  - uz: Ikki daraxt `a` va `b` bir-birining aksi, agar `a.val == b.val`, `a.left` — `b.right` ning aksi va `a.right` — `b.left` ning aksi bo'lsa.
+    en: Two trees `a` and `b` mirror each other if `a.val == b.val`, `a.left` mirrors `b.right` and `a.right` mirrors `b.left`.
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Ko'zgu sharti
+    `mirror(a, b)` — `a` va `b` bir-birining aksimi:
+    - ikkalasi bo'sh — ha,
+    - bittasi bo'sh — yo'q,
+    - aks holda `a.val == b.val` **va** `mirror(a.left, b.right)` **va** `mirror(a.right, b.left)`.
+
+    Javob — `mirror(root.left, root.right)`.
+
+    ### "Bir xil" emas, "aks"
+    Ko'p uchraydigan xato — chap va o'ng shoxchalar **bir xil**mi deb tekshirish (`a.left` bilan `b.left`). Ko'zguda chap tomon o'ngga o'tadi, shuning uchun tashqi juftlar (`a.left`, `b.right`) va ichki juftlar (`a.right`, `b.left`) solishtiriladi.
+
+    ### Bo'shliqlarni unutmang
+    Faqat har bir qavatning qiymatlari palindrom ekanini tekshirish yetarli emas: ikkinchi misolda qavatlar `[2, 2]` va `[3, 3]` — palindrom, lekin daraxt simmetrik emas, chunki bo'sh joylar mos kelmaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir tugun bir marta.
+    - Xotira: **O(h)** — rekursiya chuqurligi (yoki navbat bilan iterativ).
+  en: |
+    ### The mirror rule
+    `mirror(a, b)` — do `a` and `b` mirror each other:
+    - both empty — yes,
+    - one empty — no,
+    - otherwise `a.val == b.val` **and** `mirror(a.left, b.right)` **and** `mirror(a.right, b.left)`.
+
+    The answer is `mirror(root.left, root.right)`.
+
+    ### Not "the same" but "mirrored"
+    A common mistake is to check whether the left and right subtrees are **the same** (`a.left` with `b.left`). A mirror swaps left and right, so the outer pairs (`a.left`, `b.right`) and the inner pairs (`a.right`, `b.left`) are compared.
+
+    ### Do not forget the gaps
+    Checking only that each level's values form a palindrome is not enough: in the second example the levels are `[2, 2]` and `[3, 3]` — palindromes, yet the tree is not symmetric, because the empty spots do not match.
+
+    ### Complexity
+    - Time: **O(n)** — each node once.
+    - Space: **O(h)** — the recursion depth (or iterative with a queue).

@@ -1,0 +1,83 @@
+id: 63
+slug: permutations
+difficulty: medium
+tags: [array, backtracking]
+title:
+  uz: O'rin almashtirishlar
+  en: Permutations
+function:
+  name: permute
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "list<list<int>>"
+compare: anyOrder
+statement:
+  uz: |
+    Elementlari **har xil** bo'lgan `nums` massivi berilgan. Uning **barcha o'rin almashtirishlarini** (permutatsiyalarini) qaytaring. Permutatsiyalar istalgan tartibda bo'lishi mumkin.
+  en: |
+    Given an array `nums` of **distinct** integers, return **all possible permutations**. They may be in any order.
+constraints:
+  - "1 <= nums.length <= 7"
+  - "-10 <= nums[i] <= 10"
+  - "All the numbers of nums are distinct"
+examples:
+  - input: {nums: [1, 2, 3]}
+  - input: {nums: [0, 1]}
+  - input: {nums: [1]}
+hints:
+  - uz: Birinchi o'ringa `n` ta sondan istalganini qo'yish mumkin, ikkinchisiga — qolgan `n − 1` tadan biri… Jami nechta permutatsiya?
+    en: The first position can take any of the `n` numbers, the second any of the remaining `n − 1`… How many permutations in total?
+  - uz: Qaysi sonlar allaqachon ishlatilganini `used` massivida belgilab, rekursiya bilan o'rinlarni birma-bir to'ldiring.
+    en: Mark the numbers already placed in a `used` array and fill the positions one by one with recursion.
+complexity: {time: "O(n · n!)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: o'rinlarni birma-bir to'ldirish
+    Permutatsiyani chapdan o'ngga quramiz. Har bir qadamda hali **ishlatilmagan** sonlardan birini navbatdagi o'ringa qo'yamiz, keyin qolganlarini rekursiv joylashtiramiz va qaytganda sonni olib tashlaymiz.
+
+    ### Qadamlar
+    1. `path = []`, `used` — hammasi `false`.
+    2. `dfs()`:
+       - `path.length == n` bo'lsa — `path` nusxasini javobga qo'shing;
+       - har bir `i` uchun, agar `used[i]` bo'lmasa: `used[i] = true`, `path` ga `nums[i]` ni qo'shing, `dfs()`, keyin ikkalasini qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 2, 3]`:
+    ```
+    1 → 2 → 3      [1, 2, 3]
+      → 3 → 2      [1, 3, 2]
+    2 → 1 → 3      [2, 1, 3]
+      → 3 → 1      [2, 3, 1]
+    3 → 1 → 2      [3, 1, 2]
+      → 2 → 1      [3, 2, 1]
+    ```
+    Jami `3! = 6` ta.
+
+    ### Murakkablik
+    - Vaqt: **O(n · n!)** — `n!` ta permutatsiya, har birini nusxalash O(n).
+    - Xotira: **O(n)** — rekursiya va `used` (javobdan tashqari).
+  en: |
+    ### Idea: fill the positions one by one
+    Build a permutation from left to right. At each step put one of the **unused** numbers into the next position, place the rest recursively, and remove the number when you come back.
+
+    ### Steps
+    1. `path = []`, `used` — all `false`.
+    2. `dfs()`:
+       - if `path.length == n`, add a copy of `path` to the answer;
+       - for every `i` with `used[i]` false: set `used[i] = true`, append `nums[i]` to `path`, call `dfs()`, then undo both.
+
+    ### Walkthrough
+    `nums = [1, 2, 3]`:
+    ```
+    1 → 2 → 3      [1, 2, 3]
+      → 3 → 2      [1, 3, 2]
+    2 → 1 → 3      [2, 1, 3]
+      → 3 → 1      [2, 3, 1]
+    3 → 1 → 2      [3, 1, 2]
+      → 2 → 1      [3, 2, 1]
+    ```
+    `3! = 6` in total.
+
+    ### Complexity
+    - Time: **O(n · n!)** — `n!` permutations, copying each is O(n).
+    - Space: **O(n)** — the recursion and `used` (besides the answer).

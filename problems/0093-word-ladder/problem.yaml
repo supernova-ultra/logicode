@@ -1,0 +1,90 @@
+id: 93
+slug: word-ladder
+difficulty: hard
+tags: [string, hash-table, bfs, graph]
+title:
+  uz: So'z narvoni
+  en: Word Ladder
+function:
+  name: ladderLength
+  params:
+    - {name: beginWord, type: string}
+    - {name: endWord, type: string}
+    - {name: wordList, type: "string[]"}
+  returns: int
+statement:
+  uz: |
+    `beginWord` so'zidan `endWord` ga **narvon** quriladi: har qadamda so'zning **bitta harfini** o'zgartirasiz va hosil bo'lgan so'z `wordList` lug'atida bo'lishi kerak (`beginWord` ning o'zi lug'atda bo'lishi shart emas).
+
+    Eng qisqa narvondagi **so'zlar sonini** (ikkala uchini ham qo'shib) qaytaring. Narvon qurib bo'lmasa, `0` qaytaring.
+
+    ![hit → hot → dot → dog → cog: beshta so'z, har qadamda bitta harf o'zgaradi](img/ladder.webp)
+  en: |
+    A **ladder** goes from `beginWord` to `endWord`: at each step you change **one letter** of the word, and the new word must be in the dictionary `wordList` (`beginWord` itself does not have to be).
+
+    Return the **number of words** in the shortest ladder (both ends included), or `0` if there is no ladder.
+
+    ![hit → hot → dot → dog → cog: five words, one letter changes at each step](img/ladder.webp)
+constraints:
+  - "1 <= beginWord.length <= 10"
+  - "endWord.length == beginWord.length"
+  - "1 <= wordList.length <= 10^4"
+  - "wordList[i].length == beginWord.length"
+  - "All words consist of lowercase English letters"
+  - "beginWord != endWord"
+  - "The words of wordList are distinct"
+examples:
+  - input: {beginWord: "hit", endWord: "cog", wordList: ["hot", "dot", "dog", "lot", "log", "cog"]}
+  - input: {beginWord: "hit", endWord: "cog", wordList: ["hot", "dot", "dog", "lot", "log"]}
+    explanation:
+      uz: '"cog" lug''atda yo''q — narvon qurib bo''lmaydi.'
+      en: '"cog" is not in the dictionary — no ladder is possible.'
+hints:
+  - uz: So'zlarni graf tugunlari deb ko'ring; bitta harfi farq qiladigan so'zlar qo'shni. Eng qisqa yo'l — qaysi qidiruv?
+    en: See the words as graph nodes, with neighbours differing in one letter. The shortest path calls for which search?
+  - uz: Har bir so'zni hamma so'zlar bilan solishtirish O(N² · L). Buning o'rniga har bir harf o'rniga `a`–`z` ni qo'yib, lug'atdan qidiring.
+    en: Comparing every word with every other is O(N² · L). Instead, put `a`–`z` in each position and look the result up in the dictionary.
+complexity: {time: "O(N · L · 26)", space: "O(N · L)"}
+editorial:
+  uz: |
+    ### G'oya: kenglik bo'yicha qidiruv
+    So'zlar — tugunlar, bitta harfi farq qiladigan so'zlar — qo'shni. Barcha qirralar bir xil "narxda", shuning uchun eng qisqa yo'lni **BFS** beradi.
+
+    ### Qo'shnilarni tez topish
+    Joriy so'zning har bir `i`-harfi o'rniga `'a'`–`'z'` ni qo'yamiz va hosil bo'lgan so'z lug'atning **xesh-to'plamida** bormi, tekshiramiz. Har bir so'z uchun `26 · L` ta variant.
+
+    Ko'rilgan so'zni to'plamdan darhol **o'chiramiz** — u qayta navbatga tushmaydi.
+
+    ### Qadamlar
+    1. `endWord` lug'atda bo'lmasa — `0`.
+    2. `queue = [beginWord]`, `steps = 1`.
+    3. Sathma-sath BFS: har bir sathdagi so'zlar uchun qo'shnilarni hosil qiling; `endWord` chiqsa — `steps + 1`; aks holda qo'shnini to'plamdan o'chirib, navbatga qo'shing.
+    4. Navbat tugasa — `0`.
+
+    ### Misolda ko'rib chiqamiz
+    `hit → hot → (dot, lot) → (dog, log) → cog`. Sathlar: 1, 2, 3, 4, 5 → javob **5**.
+
+    ### Murakkablik
+    - Vaqt: **O(N · L · 26)** (har bir variantni xeshlash O(L) ni ham hisobga olsak, O(N · L² · 26)).
+    - Xotira: **O(N · L)**.
+  en: |
+    ### Idea: breadth-first search
+    Words are nodes, and words differing in one letter are neighbours. Every edge has the same "cost", so **BFS** gives the shortest path.
+
+    ### Finding neighbours fast
+    In each position `i` of the current word put `'a'`–`'z'` and check whether the result is in the dictionary's **hash set**. That is `26 · L` candidates per word.
+
+    **Remove** a word from the set as soon as it is reached — it will not enter the queue again.
+
+    ### Steps
+    1. If `endWord` is not in the dictionary, return `0`.
+    2. `queue = [beginWord]`, `steps = 1`.
+    3. BFS level by level: generate the neighbours of every word on the level; if `endWord` appears, return `steps + 1`; otherwise remove the neighbour from the set and queue it.
+    4. If the queue runs out, return `0`.
+
+    ### Walkthrough
+    `hit → hot → (dot, lot) → (dog, log) → cog`. The levels are 1, 2, 3, 4, 5 → the answer is **5**.
+
+    ### Complexity
+    - Time: **O(N · L · 26)** (O(N · L² · 26) counting the O(L) hashing of each candidate).
+    - Space: **O(N · L)**.

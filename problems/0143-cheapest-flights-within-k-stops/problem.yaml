@@ -1,0 +1,115 @@
+id: 143
+slug: cheapest-flights-within-k-stops
+difficulty: medium
+tags: [graph, shortest-path, dp, bfs]
+title:
+  uz: K ta to'xtashgacha eng arzon parvoz
+  en: Cheapest Flights Within K Stops
+function:
+  name: findCheapestPrice
+  params:
+    - {name: n, type: int}
+    - {name: flights, type: "int[][]"}
+    - {name: src, type: int}
+    - {name: dst, type: int}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    ![Shaharlar orasidagi parvozlar xaritasi](img/flights.webp)
+
+    `0` dan `n − 1` gacha raqamlangan `n` ta shahar va parvozlar `flights[i] = [from, to, price]` berilgan — `from` dan `to` ga bir tomonlama parvoz `price` turadi.
+
+    `src` dan `dst` ga **ko'pi bilan `k` ta oraliq to'xtash** bilan uchishning eng arzon narxini qaytaring. Bunday yo'l bo'lmasa — `-1`.
+
+    To'xtash — yo'ldagi `src` va `dst` dan boshqa shahar. `k` ta to'xtash — ko'pi bilan `k + 1` ta parvoz.
+
+    ![Ko'pi bilan bitta to'xtash bilan eng arzon yo'l 0 → 1 → 3, narxi 700](img/flights-graph.webp)
+  en: |
+    ![A map of flights between cities](img/flights.webp)
+
+    There are `n` cities numbered from `0` to `n − 1` and flights `flights[i] = [from, to, price]` — a one-way flight from `from` to `to` costs `price`.
+
+    Return the cheapest price to fly from `src` to `dst` with **at most `k` stops** in between. If there is no such route, return `-1`.
+
+    A stop is a city on the route other than `src` and `dst`. `k` stops means at most `k + 1` flights.
+
+    ![With at most one stop the cheapest route is 0 → 1 → 3, price 700](img/flights-graph.webp)
+constraints:
+  - "1 <= n <= 100"
+  - "0 <= flights.length <= n · (n − 1) / 2"
+  - "1 <= price <= 10^4"
+  - "There are no repeated flights and no flight from a city to itself."
+  - "0 <= src, dst, k < n, src != dst"
+examples:
+  - input: {n: 4, flights: [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]], src: 0, dst: 3, k: 1}
+    explanation:
+      uz: "0 → 1 → 2 → 3 arzonroq (400), lekin unda 2 ta to'xtash bor. 0 → 1 → 3 — 700."
+      en: "0 → 1 → 2 → 3 is cheaper (400), but it has 2 stops. 0 → 1 → 3 costs 700."
+  - input: {n: 3, flights: [[0, 1, 100], [1, 2, 100], [0, 2, 500]], src: 0, dst: 2, k: 1}
+  - input: {n: 3, flights: [[0, 1, 100], [1, 2, 100], [0, 2, 500]], src: 0, dst: 2, k: 0}
+hints:
+  - uz: "`dist[v]` — `v` ga eng ko'pi bilan `i` ta parvoz bilan yetishning eng arzon narxi. `i` ni bittaga oshirish — har bir parvozni bir marta \"yumshatish\"."
+    en: "`dist[v]` — the cheapest price to reach `v` with at most `i` flights. Raising `i` by one is one \"relaxation\" over every flight."
+  - uz: Bellman-Ford ni `k + 1` marta bajaring, lekin har bir bosqichda **oldingi** bosqichning nusxasidan o'qing — aks holda bitta bosqichda bir nechta parvoz qo'shilib ketadi.
+    en: Run Bellman-Ford `k + 1` times, but in each round read from a **copy** of the previous round — otherwise several flights slip into a single round.
+complexity: {time: "O(k · E)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Nega oddiy Dijkstra yetmaydi
+    Dijkstra eng arzon yo'lni topadi, lekin u ko'p to'xtashli bo'lishi mumkin. Birinchi misolda eng arzon yo'l `0 → 1 → 2 → 3` (400), ammo unda 2 ta to'xtash — ruxsat etilmagan. Javob — qimmatroq, lekin qisqaroq `0 → 1 → 3` (700).
+
+    ### Parvozlar soni bo'yicha DP (Bellman-Ford)
+    `dist[v]` — `v` ga **ko'pi bilan `i` ta parvoz** bilan eng arzon narx. Boshida `i = 0`: `dist[src] = 0`, qolganlari `∞`.
+
+    Har bir bosqichda (`k + 1` marta):
+    - `prev = dist` nusxasini olamiz,
+    - har bir parvoz `[u, v, p]` uchun: `dist[v] = min(dist[v], prev[u] + p)`.
+
+    Oxirida `dist[dst]` — javob (`∞` bo'lsa `-1`).
+
+    ### Nusxa nima uchun kerak
+    `prev` o'rniga `dist` dan o'qisak, bitta bosqich ichida `0 → 1` yangilanadi, keyin shu yangi qiymatdan `1 → 2` ham — bitta bosqichda ikkita parvoz qo'shilib ketadi va to'xtashlar chegarasi buziladi.
+
+    ### Misolda ko'rib chiqamiz
+    Birinchi misol, `k = 1` (2 bosqich):
+    - 1-bosqich: `dist = [0, 100, ∞, ∞]`,
+    - 2-bosqich: `1 → 2` → 200, `1 → 3` → 700. `2 → 3` ishlatilmaydi — `prev[2] = ∞`.
+
+    Javob **700**.
+
+    ### Boshqa usul
+    `(narx, shahar, parvozlar soni)` holatlari bilan Dijkstra yoki bosqichma-bosqich BFS — lekin holatni faqat shaharga qarab "ko'rilgan" deb belgilash xato: arzonroq, lekin ko'p to'xtashli yo'l qimmatroq, lekin qisqa yo'lni to'sib qo'yishi mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(k · E)** — `E` — parvozlar soni.
+    - Xotira: **O(n)**.
+  en: |
+    ### Why plain Dijkstra is not enough
+    Dijkstra finds the cheapest route, but it may have many stops. In the first example the cheapest route is `0 → 1 → 2 → 3` (400), but it has 2 stops — not allowed. The answer is the pricier but shorter `0 → 1 → 3` (700).
+
+    ### DP over the number of flights (Bellman-Ford)
+    `dist[v]` — the cheapest price to reach `v` with **at most `i` flights**. At the start `i = 0`: `dist[src] = 0`, the rest are `∞`.
+
+    In each round (`k + 1` times):
+    - take a copy `prev = dist`,
+    - for every flight `[u, v, p]`: `dist[v] = min(dist[v], prev[u] + p)`.
+
+    At the end `dist[dst]` is the answer (`-1` if it is `∞`).
+
+    ### Why the copy is needed
+    If we read from `dist` instead of `prev`, within one round `0 → 1` gets updated, then `1 → 2` uses that new value — two flights slip into a single round and the stop limit is broken.
+
+    ### Walkthrough
+    The first example, `k = 1` (2 rounds):
+    - round 1: `dist = [0, 100, ∞, ∞]`,
+    - round 2: `1 → 2` → 200, `1 → 3` → 700. `2 → 3` is not used — `prev[2] = ∞`.
+
+    The answer is **700**.
+
+    ### Another way
+    Dijkstra or a level-by-level BFS over states `(price, city, flights used)` — but marking a state "seen" by city alone is wrong: a cheaper route with many stops can block a pricier but shorter one.
+
+    ### Complexity
+    - Time: **O(k · E)** — `E` is the number of flights.
+    - Space: **O(n)**.

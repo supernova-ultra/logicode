@@ -1,0 +1,79 @@
+id: 119
+slug: find-the-index-of-the-first-occurrence-in-a-string
+difficulty: easy
+tags: [string, two-pointers]
+title:
+  uz: Satrda birinchi uchrash
+  en: Find the Index of the First Occurrence in a String
+function:
+  name: strStr
+  params:
+    - {name: haystack, type: string}
+    - {name: needle, type: string}
+  returns: int
+statement:
+  uz: |
+    `haystack` va `needle` satrlari berilgan. `needle` ning `haystack` ichida **birinchi** uchragan joyining indeksini qaytaring. Uchramasa — `-1`.
+
+    Tilning tayyor qidiruv funksiyalaridan (`indexOf`, `find` va hokazo) foydalanmasdan yechib ko'ring.
+  en: |
+    Given strings `haystack` and `needle`, return the index of the **first** occurrence of `needle` in `haystack`, or `-1` if it does not occur.
+
+    Try to solve it without the language's built-in search (`indexOf`, `find` and so on).
+constraints:
+  - "1 <= haystack.length, needle.length <= 10^4"
+  - "haystack and needle consist of lowercase English letters."
+examples:
+  - input: {haystack: "sadbutsad", needle: "sad"}
+    explanation:
+      uz: "\"sad\" 0 va 6 indekslarda uchraydi. Birinchisi — 0."
+      en: "\"sad\" occurs at indices 0 and 6. The first one is 0."
+  - input: {haystack: "leetcode", needle: "leeto"}
+  - input: {haystack: "hello", needle: "ll"}
+hints:
+  - uz: Har bir boshlanish `i` uchun `haystack[i .. i + m)` ni `needle` bilan harfma-harf solishtiring. Birinchi farqda to'xtang.
+    en: For every start `i`, compare `haystack[i .. i + m)` with `needle` letter by letter. Stop at the first difference.
+  - uz: Eng yomon holatda bu O(n · m). Chiziqli vaqt uchun KMP algoritmini o'rganing — u "prefiks-funksiya" yordamida qaytib ketmasdan yuradi.
+    en: In the worst case this is O(n · m). For linear time, look at the KMP algorithm — it uses a "prefix function" so it never steps back.
+complexity: {time: "O(n + m)", space: "O(m)"}
+editorial:
+  uz: |
+    ### Oddiy usul
+    Har bir `i = 0 .. n − m` uchun `needle` ni `haystack[i..]` bilan solishtiramiz. Ko'pincha farq tezda topiladi, lekin `haystack = "aaaa…a"`, `needle = "aa…ab"` kabi holatlarda har bir boshlanishda deyarli `m` harf solishtiriladi — O(n · m).
+
+    ### KMP: qaytib ketmasdan qidirish
+    **Prefiks-funksiya** `pi[j]` — `needle[0..j]` ning ham prefiksi, ham suffiksi bo'lgan eng uzun (o'zidan qisqa) qismining uzunligi. Masalan, `"abab"` uchun `pi = [0, 0, 1, 2]`.
+
+    `haystack` bo'ylab yurib, hozirgacha mos kelgan uzunlik `k` ni saqlaymiz:
+    - `haystack[i] == needle[k]` — `k++`,
+    - aks holda, `k > 0` bo'lsa, `k = pi[k − 1]` — qisqaroq mos kelgan qismga "sakraymiz", `i` esa joyida qoladi,
+    - `k == m` bo'lsa — topildi, javob `i − m + 1`.
+
+    `haystack` dagi ko'rsatkich hech qachon orqaga qaytmaydi, shuning uchun vaqt chiziqli.
+
+    ### Misolda ko'rib chiqamiz
+    `haystack = "hello"`, `needle = "ll"`: `h`, `e` — mos emas; `l` → `k = 1`; `l` → `k = 2 = m`. Javob `3 − 2 + 1 =` **2**.
+
+    ### Murakkablik
+    - Vaqt: **O(n + m)**.
+    - Xotira: **O(m)** — `pi` massivi.
+  en: |
+    ### The simple way
+    For every `i = 0 .. n − m`, compare `needle` with `haystack[i..]`. Usually a difference shows up fast, but for cases like `haystack = "aaaa…a"`, `needle = "aa…ab"` almost `m` letters are compared at every start — O(n · m).
+
+    ### KMP: searching without stepping back
+    The **prefix function** `pi[j]` is the length of the longest part of `needle[0..j]` (shorter than itself) that is both its prefix and its suffix. For example, for `"abab"`, `pi = [0, 0, 1, 2]`.
+
+    Walk along `haystack` keeping `k`, the length matched so far:
+    - if `haystack[i] == needle[k]` — `k++`,
+    - otherwise, while `k > 0`, set `k = pi[k − 1]` — "jump" to a shorter matched part, and `i` stays put,
+    - if `k == m` — found, the answer is `i − m + 1`.
+
+    The pointer into `haystack` never moves back, so the time is linear.
+
+    ### Walkthrough
+    `haystack = "hello"`, `needle = "ll"`: `h`, `e` — no match; `l` → `k = 1`; `l` → `k = 2 = m`. The answer is `3 − 2 + 1 =` **2**.
+
+    ### Complexity
+    - Time: **O(n + m)**.
+    - Space: **O(m)** — the `pi` array.

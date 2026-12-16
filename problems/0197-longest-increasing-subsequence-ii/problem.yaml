@@ -1,0 +1,93 @@
+id: 197
+slug: longest-increasing-subsequence-ii
+difficulty: hard
+tags: [array, dp, segment-tree, divide-and-conquer]
+title:
+  uz: Eng uzun o'suvchi qism ketma-ketlik II
+  en: Longest Increasing Subsequence II
+function:
+  name: lengthOfLIS
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va son `k` berilgan. Quyidagi shartlarga javob beradigan eng uzun qism ketma-ketlikning uzunligini qaytaring:
+    - qism ketma-ketlik **qat'iy o'suvchi**;
+    - qo'shni elementlar ayirmasi **ko'pi bilan `k`**.
+
+    Qism ketma-ketlik — massivdan ba'zi elementlarni (balki hech birini) o'chirib, qolganlarining tartibini o'zgartirmasdan hosil qilingan ketma-ketlik.
+
+    ![1, 3, 4, 5, 8 — har qadam 3 dan oshmaydi; 15 ga sakrash (+7) mumkin emas](img/lis-k.webp)
+  en: |
+    You are given an integer array `nums` and a number `k`. Return the length of the longest subsequence that:
+    - is **strictly increasing**;
+    - has a difference of **at most `k`** between neighbouring elements.
+
+    A subsequence is what is left after deleting some (maybe none) of the elements without changing the order of the rest.
+
+    ![1, 3, 4, 5, 8 — every step is at most 3; the jump to 15 (+7) is not allowed](img/lis-k.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "1 <= nums[i], k <= 10^5"
+examples:
+  - input: {nums: [4, 2, 1, 4, 3, 4, 5, 8, 15], k: 3}
+    explanation:
+      uz: "[1, 3, 4, 5, 8] — har qadamda ayirma 3 dan oshmaydi. 15 ga 8 dan sakrab bo'lmaydi."
+      en: "[1, 3, 4, 5, 8] — every step is at most 3. 15 cannot be reached from 8."
+  - input: {nums: [7, 4, 5, 1, 8, 12, 4, 7], k: 5}
+  - input: {nums: [1, 5], k: 1}
+hints:
+  - uz: "`best[v]` — `v` qiymati bilan tugaydigan eng uzun mos qism ketma-ketlik. Yangi `x` uchun: `best[x] = 1 + max(best[x − k .. x − 1])`."
+    en: "`best[v]` — the longest valid subsequence ending with value `v`. For a new `x`: `best[x] = 1 + max(best[x − k .. x − 1])`."
+  - uz: "Oraliqdagi maksimumni har safar sanab chiqish O(n·k). Qiymatlar bo'yicha **segmentlar daraxti** (oraliq maksimumi + nuqtani yangilash) har birini O(log V) da qiladi."
+    en: "Scanning the range every time is O(n·k). A **segment tree** over values (range maximum + point update) does each in O(log V)."
+complexity: {time: "O(n log V)", space: "O(V)"}
+editorial:
+  uz: |
+    ### DP qiymatlar bo'yicha
+    Massivni chapdan o'ngga o'qiymiz. `best[v]` — hozirgacha ko'rilgan elementlardan tuzilgan, **`v` qiymati bilan tugaydigan** eng uzun mos qism ketma-ketlik uzunligi.
+
+    Yangi element `x` kelganda, undan oldingi element `x − k .. x − 1` oralig'ida bo'lishi kerak (qat'iy kichik va ayirma `k` dan oshmaydi). Demak:
+
+    `best[x] = 1 + max(best[v]  |  x − k <= v <= x − 1)`.
+
+    Javob — hamma `best` larning maksimumi.
+
+    ### Nega oddiy LIS usuli yaramaydi
+    Klassik "sabr" (patience) usuli faqat uzunlik bo'yicha eng kichik oxirni saqlaydi va ayirma chegarasini hisobga ololmaydi. Oddiy `O(n²)` DP esa `n = 10^5` da juda sekin.
+
+    ### Segmentlar daraxti
+    Bizga ikki amal kerak:
+    - oraliqdagi maksimum: `max(best[x − k .. x − 1])`;
+    - nuqtani yangilash: `best[x] = max(best[x], yangi)`.
+
+    Qiymatlar `1..10^5` — shu oraliq bo'yicha massivli (pastdan yuqoriga) segmentlar daraxti ikkala amalni ham `O(log V)` da bajaradi.
+
+    ### Murakkablik
+    - Vaqt: **O(n log V)**.
+    - Xotira: **O(V)**.
+  en: |
+    ### DP over values
+    Read the array left to right. `best[v]` — the length of the longest valid subsequence of the elements seen so far that **ends with the value `v`**.
+
+    When a new element `x` comes, the element before it must be in `x − k .. x − 1` (strictly smaller, difference at most `k`). So:
+
+    `best[x] = 1 + max(best[v]  |  x − k <= v <= x − 1)`.
+
+    The answer is the maximum of all `best`.
+
+    ### Why the usual LIS trick fails
+    The classic "patience" method keeps only the smallest tail per length and cannot respect the difference limit. The plain `O(n²)` DP is far too slow for `n = 10^5`.
+
+    ### A segment tree
+    We need two operations:
+    - range maximum: `max(best[x − k .. x − 1])`;
+    - point update: `best[x] = max(best[x], new)`.
+
+    Values are `1..10^5` — an array-based (bottom-up) segment tree over that range does both in `O(log V)`.
+
+    ### Complexity
+    - Time: **O(n log V)**.
+    - Space: **O(V)**.

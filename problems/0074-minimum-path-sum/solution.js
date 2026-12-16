@@ -1,0 +1,18 @@
+/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var minPathSum = function(grid) {
+    const n = grid[0].length;
+    const row = new Array(n).fill(0);
+    for (let i = 0; i < grid.length; i++) {
+        for (let j = 0; j < n; j++) {
+            const v = grid[i][j];
+            if (i === 0 && j === 0) row[j] = v;
+            else if (i === 0) row[j] = row[j - 1] + v;
+            else if (j === 0) row[j] += v;
+            else row[j] = Math.min(row[j], row[j - 1]) + v;
+        }
+    }
+    return row[n - 1];
+};

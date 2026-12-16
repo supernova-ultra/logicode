@@ -1,0 +1,84 @@
+id: 74
+slug: minimum-path-sum
+difficulty: medium
+tags: [array, matrix, dp]
+title:
+  uz: Eng arzon yo'l
+  en: Minimum Path Sum
+function:
+  name: minPathSum
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan sonlar bilan to'ldirilgan `m × n` jadval `grid` berilgan. Chap yuqori katakdan o'ng pastki katakka faqat **o'ngga** va **pastga** yurib boriladi. Yo'ldagi sonlar yig'indisi eng kichik bo'lgan yo'lni toping va shu yig'indini qaytaring.
+
+    ![Ajratilgan kataklar — eng arzon yo'l: 1 + 3 + 1 + 1 + 1 = 7](img/min-path.webp)
+  en: |
+    Given an `m × n` grid `grid` filled with non-negative numbers, you walk from the top-left cell to the bottom-right cell moving only **right** and **down**. Find the path whose numbers have the smallest sum and return that sum.
+
+    ![The highlighted cells are the cheapest path: 1 + 3 + 1 + 1 + 1 = 7](img/min-path.webp)
+constraints:
+  - "1 <= m, n <= 200"
+  - "0 <= grid[i][j] <= 200"
+examples:
+  - input: {grid: [[1, 3, 1], [1, 5, 1], [4, 2, 1]]}
+  - input: {grid: [[1, 2, 3], [4, 5, 6]]}
+hints:
+  - uz: Har bir katakka faqat yuqoridan yoki chapdan kelinadi. Shu katakka eng arzon yetib kelish narxi nimaga teng?
+    en: A cell is entered only from above or from the left. What is the cheapest cost of reaching it?
+complexity: {time: "O(m · n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya: dinamik dasturlash
+    `best[i][j]` — chap yuqori katakdan `(i, j)` gacha eng arzon yo'l narxi. Katakka yuqoridan yoki chapdan kelinadi, shuning uchun:
+
+    `best[i][j] = grid[i][j] + min(best[i − 1][j], best[i][j − 1])`
+
+    Birinchi qatorda faqat chapdan, birinchi ustunda faqat yuqoridan kelish mumkin.
+
+    ### Nega ochko'z yondashuv ishlamaydi?
+    Har qadamda arzonroq qo'shniga yurish yaxshi tuyuladi, lekin keyinroq qimmat kataklarga olib borishi mumkin. DP esa har bir katak uchun **hamma** yo'llarning eng yaxshisini hisobga oladi.
+
+    ### Misolda ko'rib chiqamiz
+    `grid = [[1, 3, 1], [1, 5, 1], [4, 2, 1]]`:
+    ```
+    1  4  5
+    2  7  6
+    6  8  7
+    ```
+    Javob: **7** (1 → 3 → 1 → 1 → 1).
+
+    ### Xotirani tejash
+    Faqat oldingi qator kerak — bitta `row` massivi: `row[j] = grid[i][j] + min(row[j], row[j − 1])`.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Idea: dynamic programming
+    `best[i][j]` — the cheapest path cost from the top-left cell to `(i, j)`. A cell is entered from above or from the left, so:
+
+    `best[i][j] = grid[i][j] + min(best[i − 1][j], best[i][j − 1])`
+
+    The first row can only be entered from the left, the first column only from above.
+
+    ### Why does greedy fail?
+    Stepping to the cheaper neighbour every time looks good, but it can lead into expensive cells later. DP considers the best of **all** paths for every cell.
+
+    ### Walkthrough
+    `grid = [[1, 3, 1], [1, 5, 1], [4, 2, 1]]`:
+    ```
+    1  4  5
+    2  7  6
+    6  8  7
+    ```
+    The answer is **7** (1 → 3 → 1 → 1 → 1).
+
+    ### Saving memory
+    Only the previous row is needed — one array `row`: `row[j] = grid[i][j] + min(row[j], row[j − 1])`.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(n)**.

@@ -1,0 +1,85 @@
+id: 131
+slug: integer-to-roman
+difficulty: medium
+tags: [string, math, greedy]
+title:
+  uz: Sondan rim raqamiga
+  en: Integer to Roman
+function:
+  name: intToRoman
+  params:
+    - {name: num, type: int}
+  returns: string
+statement:
+  uz: |
+    Butun son `num` ni rim raqamiga aylantiring. Belgilar:
+
+    | belgi | I | V | X | L | C | D | M |
+    |---|---|---|---|---|---|---|---|
+    | qiymat | 1 | 5 | 10 | 50 | 100 | 500 | 1000 |
+
+    Qoidalar:
+    - belgilar kattadan kichikka yoziladi,
+    - `I`, `X`, `C`, `M` ketma-ket ko'pi bilan uch marta takrorlanadi; `V`, `L`, `D` takrorlanmaydi,
+    - 4 va 9 lar ayirish bilan yoziladi: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`, `CD = 400`, `CM = 900`.
+  en: |
+    Convert the integer `num` to a Roman numeral. The symbols:
+
+    | symbol | I | V | X | L | C | D | M |
+    |---|---|---|---|---|---|---|---|
+    | value | 1 | 5 | 10 | 50 | 100 | 500 | 1000 |
+
+    The rules:
+    - symbols go from largest to smallest,
+    - `I`, `X`, `C`, `M` repeat at most three times in a row; `V`, `L`, `D` never repeat,
+    - 4s and 9s are written by subtraction: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`, `CD = 400`, `CM = 900`.
+constraints:
+  - "1 <= num <= 3999"
+examples:
+  - input: {num: 3749}
+    explanation:
+      uz: "3000 = MMM, 700 = DCC, 40 = XL, 9 = IX."
+      en: "3000 = MMM, 700 = DCC, 40 = XL, 9 = IX."
+  - input: {num: 58}
+  - input: {num: 1994}
+hints:
+  - uz: Ayirish juftliklarini ham alohida "belgi" deb hisoblang. Unda 13 ta qiymat bor — 1000, 900, 500, 400, …, 4, 1.
+    en: Treat the subtraction pairs as "symbols" of their own. Then there are 13 values — 1000, 900, 500, 400, …, 4, 1.
+  - uz: Kattasidan boshlab, qiymat sig'gan sari shu belgini yozing va ayiring.
+    en: Starting from the largest, while a value fits, write its symbol and subtract it.
+complexity: {time: "O(1)", space: "O(1)"}
+editorial:
+  uz: |
+    ### 13 ta "belgi"
+    Yettita oddiy belgiga oltita ayirish juftligini qo'shamiz va hammasini kamayish tartibida yozamiz:
+
+    `M 1000, CM 900, D 500, CD 400, C 100, XC 90, L 50, XL 40, X 10, IX 9, V 5, IV 4, I 1`
+
+    ### Ochko'z tanlov
+    Ro'yxat bo'ylab yuramiz: `num` dan qiymat sig'gan sari belgini javobga qo'shamiz va qiymatni ayiramiz.
+
+    Nega to'g'ri: har bir xona (minglik, yuzlik, …) uchun aynan shu jadval to'g'ri yozuvni beradi — masalan, 9 yuzlik uchun `CM` dan foydalaniladi, `DCCCC` emas.
+
+    ### Misolda ko'rib chiqamiz
+    `num = 1994`: `M` (994 qoldi), `CM` (94), `XC` (4), `IV` (0). Javob **MCMXCIV**.
+
+    ### Murakkablik
+    - Vaqt: **O(1)** — javob ko'pi bilan 15 belgi.
+    - Xotira: **O(1)**.
+  en: |
+    ### 13 "symbols"
+    Add the six subtraction pairs to the seven plain symbols and list them all in decreasing order:
+
+    `M 1000, CM 900, D 500, CD 400, C 100, XC 90, L 50, XL 40, X 10, IX 9, V 5, IV 4, I 1`
+
+    ### A greedy choice
+    Walk down the list: while a value fits into `num`, append its symbol and subtract the value.
+
+    Why it is right: for every place (thousands, hundreds, …) this table gives the correct form — for example, 9 hundreds use `CM`, not `DCCCC`.
+
+    ### Walkthrough
+    `num = 1994`: `M` (994 left), `CM` (94), `XC` (4), `IV` (0). The answer is **MCMXCIV**.
+
+    ### Complexity
+    - Time: **O(1)** — the answer has at most 15 symbols.
+    - Space: **O(1)**.

@@ -1,0 +1,107 @@
+id: 40
+slug: course-schedule
+difficulty: medium
+tags: [graph, topological-sort, bfs, dfs]
+title:
+  uz: Kurslar jadvali
+  en: Course Schedule
+function:
+  name: canFinish
+  params:
+    - {name: numCourses, type: int}
+    - {name: prerequisites, type: "int[][]"}
+  returns: bool
+statement:
+  uz: |
+    Siz `0` dan `numCourses − 1` gacha raqamlangan `numCourses` ta kursni o'tishingiz kerak. `prerequisites[i] = [a, b]` — `a` kursini olishdan **oldin** `b` kursini tugatish shartligini bildiradi.
+
+    **Barcha** kurslarni tugatish mumkinmi? Mumkin bo'lsa `true`, aks holda `false` qaytaring.
+
+    ![Chapda kurslarni tartib bilan o'tish mumkin. O'ngda 1 → 2 → 3 → 1 aylanasi bor: hech biri birinchi bo'la olmaydi](img/courses.webp)
+  en: |
+    You must take `numCourses` courses labelled from `0` to `numCourses − 1`. `prerequisites[i] = [a, b]` means you must finish course `b` **before** taking course `a`.
+
+    Can you finish **all** the courses? Return `true` if you can, otherwise `false`.
+
+    ![On the left the courses can be taken in order. On the right there is a cycle 1 → 2 → 3 → 1: none of them can go first](img/courses.webp)
+constraints:
+  - "1 <= numCourses <= 2000"
+  - "0 <= prerequisites.length <= 5000"
+  - "prerequisites[i].length == 2"
+  - "0 <= a, b < numCourses, a != b"
+  - "All the pairs prerequisites[i] are distinct"
+examples:
+  - input: {numCourses: 2, prerequisites: [[1, 0]]}
+    explanation:
+      uz: Avval 0-kurs, keyin 1-kurs.
+      en: First course 0, then course 1.
+  - input: {numCourses: 2, prerequisites: [[1, 0], [0, 1]]}
+    explanation:
+      uz: 1-kurs uchun 0-kurs kerak, 0-kurs uchun esa 1-kurs — bu aylana.
+      en: Course 1 needs course 0 and course 0 needs course 1 — a cycle.
+  - input: {numCourses: 4, prerequisites: [[1, 0], [2, 1], [3, 2], [1, 3]]}
+hints:
+  - uz: Kurslarni graf uchlari, shartlarni esa yo'nalgan qirralar `b → a` deb tasavvur qiling. Qachon kurslarni tugatib bo'lmaydi?
+    en: Picture the courses as graph vertices and the prerequisites as directed edges `b → a`. When is it impossible to finish?
+  - uz: Hech qanday sharti qolmagan kursni olish mumkin. Uni olgach, boshqa kurslarning shartlari kamayadi.
+    en: A course with no remaining prerequisites can be taken. Taking it reduces the prerequisites of other courses.
+complexity: {time: "O(V + E)", space: "O(V + E)"}
+editorial:
+  uz: |
+    ### Masalani graf sifatida ko'ramiz
+    Har bir kurs — uch, har bir `[a, b]` sharti — `b → a` qirra ("b dan keyin a"). Barcha kurslarni tugatish mumkin, agar va faqat agar bu grafda **aylana bo'lmasa**. Aylanada har bir kurs boshqasini kutadi va hech biri boshlay olmaydi.
+
+    ### G'oya: Kan algoritmi (topologik saralash)
+    Real hayotdagidek ish tutamiz: **sharti qolmagan** har bir kursni olamiz.
+    - `indeg[a]` — `a` kursining hali bajarilmagan shartlari soni.
+    - `indeg = 0` bo'lgan kurslar navbatga qo'yiladi.
+    - Navbatdan kursni olib, "tugatamiz" va undan keyin keladigan kurslarning `indeg` ini 1 ga kamaytiramiz. Nolga tushganlari navbatga qo'shiladi.
+
+    Oxirida tugatilgan kurslar soni `numCourses` ga teng bo'lsa — hammasi o'tildi. Kam bo'lsa, qolganlari aylanada qolib ketgan.
+
+    ### Qadamlar
+    1. Qo'shnilik ro'yxati `next[b]` va `indeg[a]` ni tuzing.
+    2. `indeg = 0` bo'lgan barcha kurslarni navbatga qo'ying.
+    3. Navbat bo'sh bo'lmaguncha: `c` ni oling, `done++`; har bir `a ∈ next[c]` uchun `indeg[a]--`, nolga tushsa navbatga qo'shing.
+    4. `done == numCourses` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `numCourses = 4`, `[[1,0],[2,1],[3,2],[1,3]]`: qirralar `0 → 1`, `1 → 2`, `2 → 3`, `3 → 1`.
+    - Boshida faqat `0` ning `indeg` i 0. Uni olamiz, `indeg[1]` 2 dan 1 ga tushadi.
+    - Navbat bo'sh, `done = 1 < 4`. `1 → 2 → 3 → 1` aylanasi qoldi → **`false`**.
+
+    ### Boshqa usul: DFS va uch rang
+    Har bir uch uchun holat: oq (ko'rilmagan), kulrang (hozir yo'lda), qora (tugagan). DFS paytida **kulrang** uchga qaytib kelsak — aylana topildi.
+
+    ### Murakkablik
+    - Vaqt: **O(V + E)** — har bir kurs va shart bir marta.
+    - Xotira: **O(V + E)** — graf.
+  en: |
+    ### See it as a graph
+    Every course is a vertex and every `[a, b]` is an edge `b → a` ("a after b"). All courses can be finished if and only if this graph has **no cycle**. In a cycle every course waits for another and none of them can start.
+
+    ### Idea: Kahn's algorithm (topological sort)
+    Act as you would in real life: take every course that has **no prerequisites left**.
+    - `indeg[a]` — the number of prerequisites of course `a` not yet done.
+    - Courses with `indeg = 0` go into a queue.
+    - Take a course from the queue, "finish" it, and decrease `indeg` of every course that comes after it. Those that drop to zero join the queue.
+
+    If the number of finished courses equals `numCourses` at the end, all were taken. If fewer, the rest are stuck in a cycle.
+
+    ### Steps
+    1. Build the adjacency lists `next[b]` and `indeg[a]`.
+    2. Put every course with `indeg = 0` into the queue.
+    3. While the queue is not empty: take `c`, `done++`; for every `a ∈ next[c]`, `indeg[a]--`, and enqueue it when it reaches zero.
+    4. Return `done == numCourses`.
+
+    ### Walkthrough
+    `numCourses = 4`, `[[1,0],[2,1],[3,2],[1,3]]`: edges `0 → 1`, `1 → 2`, `2 → 3`, `3 → 1`.
+    - At first only `0` has `indeg` 0. Take it; `indeg[1]` drops from 2 to 1.
+    - The queue is empty and `done = 1 < 4`. The cycle `1 → 2 → 3 → 1` is left → **`false`**.
+
+    ### Another way: DFS with three colours
+    Each vertex is white (unseen), grey (on the current path) or black (finished). If DFS comes back to a **grey** vertex, a cycle is found.
+
+    ### Complexity
+    - Time: **O(V + E)** — every course and prerequisite once.
+    - Space: **O(V + E)** — the graph.

@@ -1,0 +1,141 @@
+id: 33
+slug: largest-rectangle-in-histogram
+difficulty: hard
+tags: [array, stack, monotonic-stack]
+title:
+  uz: Gistogrammadagi eng katta to'rtburchak
+  en: Largest Rectangle in Histogram
+function:
+  name: largestRectangleArea
+  params:
+    - {name: heights, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Gistogramma ustunlarining balandliklari `heights` berilgan; har bir ustunning kengligi `1`. Gistogramma ichiga sig'adigan **eng katta to'rtburchak** yuzasini qaytaring.
+
+    To'rtburchak bir nechta qo'shni ustunni egallashi mumkin; uning balandligi ular ichidagi **eng past** ustundan oshmaydi.
+
+    ![heights = [2, 1, 5, 6, 2, 3] uchun eng katta to'rtburchak: 5 va 6 balandlikdagi ustunlar ustida, yuzasi 5 × 2 = 10](img/histogram.webp)
+  en: |
+    Given the bar heights `heights` of a histogram where every bar has width `1`, return the area of the **largest rectangle** that fits inside the histogram.
+
+    A rectangle may span several neighbouring bars; its height cannot exceed the **lowest** bar among them.
+
+    ![The largest rectangle for heights = [2, 1, 5, 6, 2, 3]: over the bars of height 5 and 6, area 5 × 2 = 10](img/histogram.webp)
+constraints:
+  - "1 <= heights.length <= 10^5"
+  - "0 <= heights[i] <= 10^4"
+examples:
+  - input: {heights: [2, 1, 5, 6, 2, 3]}
+    explanation:
+      uz: 2- va 3-indeksdagi ustunlar (5 va 6) ustida balandligi 5, kengligi 2 bo'lgan to'rtburchak — yuzasi 10.
+      en: Over the bars at indices 2 and 3 (5 and 6) a rectangle of height 5 and width 2 — area 10.
+  - input: {heights: [2, 4]}
+hints:
+  - uz: To'rtburchak balandligi qaysidir ustunning balandligiga teng. Har bir ustun **eng past** bo'ladigan eng keng to'rtburchak qancha?
+    en: The rectangle's height equals some bar's height. For each bar, how wide is the widest rectangle in which it is the **lowest**?
+  - uz: Buning uchun har bir ustundan chapda va o'ngda birinchi **pastroq** ustunni bilish kerak.
+    en: For that you need the first **lower** bar on the left and on the right of every bar.
+  - uz: Balandliklari o'sib boradigan ustunlar stekini tuting (monoton stek). Stekdan element qachon chiqadi?
+    en: Keep a stack of bars with increasing heights (a monotonic stack). When does a bar leave the stack?
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Eng katta to'rtburchakning balandligi albatta qaysidir `i`-ustunning balandligiga teng (aks holda uni balandroq qilish mumkin edi). Demak, har bir `i` uchun so'raymiz: **`i`-ustun eng past bo'lgan eng keng to'rtburchak** qancha?
+
+    U chap tomonga birinchi **pastroq** ustungacha (`L`), o'ng tomonga birinchi pastroq ustungacha (`R`) cho'ziladi:
+
+    > yuza(i) = heights[i] × (R − L − 1)
+
+    Har bir `i` uchun `L` va `R` ni oddiy qidirish — **O(n²)**. Ularni **monoton stek** bilan bir o'tishda topamiz.
+
+    ### G'oya: o'sib boruvchi stek
+    Stekda ustunlar indekslarini shunday saqlaymiz: balandliklar pastdan yuqoriga **o'sib** boradi. Yangi `i`-ustun kelganda:
+    - stek tepasidagi ustun `top` **balandroq** bo'lsa — `top` uchun o'ng chegara topildi: bu `i`! Chap chegara esa stekda `top` dan pastda turgan ustun. `top` ni chiqarib, uning yuzasini hisoblaymiz;
+    - bu ishni tepadagi ustun `heights[i]` dan baland bo'lmaguncha takrorlaymiz, keyin `i` ni stekka qo'yamiz.
+
+    Oxirida stekda qolganlarni tozalash uchun massiv oxiriga balandligi `0` bo'lgan "soqchi" ustun qo'shamiz.
+
+    ### Qadamlar
+    1. `stack = []`, `best = 0`.
+    2. `i = 0 .. n` uchun (`i = n` da balandlik `0` deb olinadi):
+       - `h` — hozirgi balandlik;
+       - stek bo'sh bo'lmaguncha va `heights[stack.top] > h` ekan:
+         - `top = stack.pop()`;
+         - `width = i` (stek bo'sh bo'lsa), aks holda `i − stack.top − 1`;
+         - `best = max(best, heights[top] × width)`;
+       - `stack.push(i)`.
+    3. `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `heights = [2, 1, 5, 6, 2, 3]`
+
+    | i | h | chiqarilgan ustun → yuza | stek (balandliklar) |
+    |---|---|---|---|
+    | 0 | 2 | — | [2] |
+    | 1 | 1 | 2 → 2 × 1 = 2 | [1] |
+    | 2 | 5 | — | [1, 5] |
+    | 3 | 6 | — | [1, 5, 6] |
+    | 4 | 2 | 6 → 6 × 1 = 6; 5 → 5 × 2 = **10** | [1, 2] |
+    | 5 | 3 | — | [1, 2, 3] |
+    | 6 | 0 | 3 → 3; 2 → 2 × 4 = 8; 1 → 1 × 6 = 6 | [] |
+
+    Javob: **10**.
+
+    ### Nega O(n)?
+    Har bir indeks stekka **bir marta** kiradi va **bir marta** chiqadi. Ichki `while` sikli butun algoritm davomida jami `n` martadan ko'p ishlamaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — stek.
+  en: |
+    ### Observation
+    The height of the largest rectangle always equals the height of some bar `i` (otherwise it could be made taller). So for every `i` we ask: **how wide is the widest rectangle in which bar `i` is the lowest**?
+
+    It stretches left up to the first **lower** bar (`L`) and right up to the first lower bar (`R`):
+
+    > area(i) = heights[i] × (R − L − 1)
+
+    Searching `L` and `R` for each `i` directly is **O(n²)**. A **monotonic stack** finds them in one pass.
+
+    ### Idea: an increasing stack
+    The stack holds bar indices so that heights **increase** from bottom to top. When a new bar `i` arrives:
+    - if the bar on top, `top`, is **taller**, then the right border of `top` is found: it is `i`! The left border is the bar right below `top` on the stack. Pop `top` and compute its area;
+    - repeat while the top bar is taller than `heights[i]`, then push `i`.
+
+    To flush whatever is left at the end, add a "guard" bar of height `0` after the last one.
+
+    ### Steps
+    1. `stack = []`, `best = 0`.
+    2. For `i = 0 .. n` (at `i = n` the height is taken as `0`):
+       - `h` — the current height;
+       - while the stack is not empty and `heights[stack.top] > h`:
+         - `top = stack.pop()`;
+         - `width = i` if the stack is empty, otherwise `i − stack.top − 1`;
+         - `best = max(best, heights[top] × width)`;
+       - `stack.push(i)`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `heights = [2, 1, 5, 6, 2, 3]`
+
+    | i | h | popped bar → area | stack (heights) |
+    |---|---|---|---|
+    | 0 | 2 | — | [2] |
+    | 1 | 1 | 2 → 2 × 1 = 2 | [1] |
+    | 2 | 5 | — | [1, 5] |
+    | 3 | 6 | — | [1, 5, 6] |
+    | 4 | 2 | 6 → 6 × 1 = 6; 5 → 5 × 2 = **10** | [1, 2] |
+    | 5 | 3 | — | [1, 2, 3] |
+    | 6 | 0 | 3 → 3; 2 → 2 × 4 = 8; 1 → 1 × 6 = 6 | [] |
+
+    Answer: **10**.
+
+    ### Why O(n)?
+    Every index is pushed **once** and popped **once**. Over the whole run the inner `while` loop executes at most `n` times in total.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — the stack.

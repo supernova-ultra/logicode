@@ -1,0 +1,83 @@
+id: 204
+slug: minimum-interval-to-include-each-query
+difficulty: hard
+tags: [array, sorting, heap, interval, binary-search, union-find]
+title:
+  uz: Har bir so'rovni o'z ichiga olgan eng kichik oraliq
+  en: Minimum Interval to Include Each Query
+function:
+  name: minInterval
+  params:
+    - {name: intervals, type: "int[][]"}
+    - {name: queries, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Oraliqlar ro'yxati `intervals` berilgan: `intervals[i] = [left, right]` — `left` dan `right` gacha (ikkalasi ham kiradi) bo'lgan butun sonlar. Oraliq **uzunligi** — undagi butun sonlar soni, `right − left + 1`.
+
+    Har bir `queries[j]` so'rov uchun shu sonni o'z ichiga olgan (`left <= queries[j] <= right`) oraliqlarning **eng kichik uzunligini** toping. Bunday oraliq bo'lmasa, javob `-1`.
+
+    Javoblarni so'rovlar tartibida massiv qilib qaytaring.
+
+    ![So'rovlar 2, 3, 4, 5 va ularning javoblari 3, 3, 1, 4](img/queries.webp)
+  en: |
+    You are given a list of intervals `intervals`: `intervals[i] = [left, right]` covers the integers from `left` to `right` (both included). The **size** of an interval is the number of integers in it, `right − left + 1`.
+
+    For every query `queries[j]` find the **smallest size** of an interval that contains it (`left <= queries[j] <= right`). If there is none, the answer is `-1`.
+
+    Return the answers as an array, in the order of the queries.
+
+    ![Queries 2, 3, 4, 5 and their answers 3, 3, 1, 4](img/queries.webp)
+constraints:
+  - "1 <= intervals.length, queries.length <= 10^5"
+  - "1 <= left <= right <= 10^7"
+  - "1 <= queries[j] <= 10^7"
+examples:
+  - input: {intervals: [[1, 4], [2, 4], [3, 6], [4, 4]], queries: [2, 3, 4, 5]}
+    explanation:
+      uz: "2 → [2, 4] (3); 3 → [2, 4] (3); 4 → [4, 4] (1); 5 → [3, 6] (4)."
+      en: "2 → [2, 4] (3); 3 → [2, 4] (3); 4 → [4, 4] (1); 5 → [3, 6] (4)."
+  - input: {intervals: [[2, 3], [2, 5], [1, 8], [20, 25]], queries: [2, 19, 5, 22]}
+hints:
+  - uz: "Har bir so'rov uchun hamma oraliqlarni tekshirish `10^10`. So'rovlarni o'sish tartibida, oraliqlarni chap chegarasi bo'yicha saralab, ikkalasini birga yurib chiqing (javobni asl o'ringa yozishni unutmang)."
+    en: "Checking all intervals per query is `10^10`. Process the queries in increasing order and the intervals sorted by left end, walking both together (remember to write each answer at its original position)."
+  - uz: "Chap chegarasi so'rovdan oshmagan oraliqlarni `(uzunlik, right)` bo'yicha min-uyumga qo'shing. Uyum tepasidagi oraliq `right < so'rov` bo'lsa — u endi hech qachon kerak emas, olib tashlang."
+    en: "Push intervals whose left end is at most the query into a min-heap by `(size, right)`. If the heap top has `right < query`, it will never be needed again — pop it."
+complexity: {time: "O((n + q) log n)", space: "O(n + q)"}
+editorial:
+  uz: |
+    ### Oflayn ishlov berish
+    So'rovlarni berilgan tartibda emas, **o'sish tartibida** ko'rib chiqamiz — javobni esa so'rovning asl indeksiga yozamiz. Oraliqlarni `left` bo'yicha saralaymiz.
+
+    ### Uyum
+    So'rov `x` ga kelganda:
+    1. `left <= x` bo'lgan hamma yangi oraliqlarni min-uyumga `(uzunlik, right)` ko'rinishida qo'shamiz.
+    2. Uyum tepasida `right < x` bo'lsa, olib tashlaymiz. Keyingi so'rovlar `x` dan kichik emas, demak bu oraliq ularga ham to'g'ri kelmaydi.
+    3. Uyum bo'sh bo'lmasa, javob — tepadagi uzunlik, aks holda `-1`.
+
+    Uyum tepasida `right >= x` va (qo'shilgani uchun) `left <= x` — ya'ni u `x` ni o'z ichiga oladi va bunday oraliqlarning eng qisqasi. Pastroqdagi "eskirgan" oraliqlar zarar qilmaydi — ular tepaga chiqqanda olib tashlanadi.
+
+    ### Boshqa usul — "bo'yash"
+    Oraliqlarni uzunlik bo'yicha o'sish tartibida olamiz va hali javobi yo'q, `[left, right]` ga tushgan so'rovlarga shu uzunlikni yozamiz. So'rovlar saralangan bo'lsa, "keyingi javobsiz so'rov" ni birlashma–topish (DSU) bilan tez topish mumkin — har bir so'rov bir marta bo'yaladi.
+
+    ### Murakkablik
+    - Vaqt: **O((n + q) log n)**.
+    - Xotira: **O(n + q)**.
+  en: |
+    ### Offline processing
+    Handle the queries not in the given order but **in increasing order** — and write each answer to the query's original index. Sort the intervals by `left`.
+
+    ### A heap
+    At query `x`:
+    1. Push every new interval with `left <= x` into a min-heap as `(size, right)`.
+    2. While the heap top has `right < x`, pop it. Later queries are not smaller than `x`, so this interval cannot fit them either.
+    3. If the heap is not empty, the answer is the top's size, otherwise `-1`.
+
+    The heap top has `right >= x` and (since it was pushed) `left <= x` — so it contains `x` and is the shortest such interval. "Stale" intervals deeper in the heap do no harm — they are popped when they reach the top.
+
+    ### Another way — "painting"
+    Take intervals by increasing size and write that size to every query in `[left, right]` that has no answer yet. With sorted queries, the "next unanswered query" can be found quickly with union–find (DSU) — each query is painted once.
+
+    ### Complexity
+    - Time: **O((n + q) log n)**.
+    - Space: **O(n + q)**.

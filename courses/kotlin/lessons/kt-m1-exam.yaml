@@ -1,0 +1,348 @@
+id: kt-m1-exam
+kind: exam
+title: "1-bo'lim imtihoni: Birinchi qadamlar"
+minutes: 30
+goals:
+  - "Chiqarish, o'zgaruvchilar, turlar, kiritish, arifmetika va satrlar bo'yicha bilimingizni tekshirasiz"
+  - Bir nechta mavzuni birlashtiradigan masalalarni yechasiz
+
+blocks:
+  - md: |
+      Bu imtihon butun bo'limni qamrab oladi. Test savollari darslardagidan biroz murakkabroq: ularda bir nechta mavzu aralashgan. Amaliy masalalarda esa o'rganganlaringizni birga ishlatasiz.
+
+      Imtihondan o'tish uchun testdan kamida **80%** olib, barcha asosiy masalalarni yechishingiz kerak. Biror savolda qiynalsangiz — tegishli darsga qaytib, takrorlab keling. Bu mutlaqo normal!
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          print("A")
+          println("B")
+          print("C\n")
+          println("D")
+      }
+    options:
+      - "AB\nC\nD"
+      - "A\nB\nC\nD"
+      - "ABC\nD"
+      - "AB\nCD"
+    why: "`print(\"A\")` + `println(\"B\")` → `AB` va yangi qator. `print(\"C\\n\")` — C va yangi qator (`\\n` ichida). Keyin `D`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var a = 5
+          val b = a * 2
+          a = b - a
+          a += b
+          println("$a $b")
+      }
+    options: ["15 10", "5 10", "20 10", "15 15"]
+    why: "`b` = 10. `a = 10 − 5 = 5`. `a += 10` → 15. Natija: `15 10`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 17
+          println(x / 5 + x % 5)
+      }
+    options: ["5", "3", "2", "3.4"]
+    why: "17 / 5 = 3, 17 % 5 = 2, 3 + 2 = 5."
+
+  - output: "Kirish: `8` (bitta qatorda). Natija qanday?"
+    code: |
+      fun main() {
+          val s = readln()
+          val n = s.toInt()
+          println(s + n)
+          println(n + n)
+      }
+    stdin: "8"
+    options:
+      - "88\n16"
+      - "16\n16"
+      - "88\n88"
+      - "16\n88"
+    why: "`s` — matn: `\"8\" + 8 = \"88\"`. `n` — son: 8 + 8 = 16."
+
+  - choice: Qaysi kod kompilyatsiya bo'lmaydi?
+    options:
+      - "`val a = 5; println(a)`"
+      - "`var b = 5; b = 6`"
+      - "`val c = 5; c = 6`"
+      - "`var d = \"5\"; d = \"6\"`"
+    answer: 2
+    why: "`c` — `val`, unga qayta qiymat berib bo'lmaydi."
+
+  - choice: Qaysi kod kompilyatsiya bo'lmaydi?
+    options:
+      - "`var x = 10; x = 20`"
+      - "`var x = 10; x = \"20\"`"
+      - "`var x = \"10\"; x = \"20\"`"
+      - "`var x = 10.5; x = 20.0`"
+    answer: 1
+    why: "`x` ning turi birinchi qiymatdan aniqlanadi: `Int`. Unga `String` berib bo'lmaydi — type mismatch."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s = "Algoritm"
+          println("${s.length} ${s[s.length - 1]} ${s.substring(0, 4)}")
+      }
+    options: ["8 m Algo", "8 m Algor", "7 m Algo", "8 t Algo"]
+    why: "Uzunlik 8, oxirgi belgi `s[7]` = `m`, `substring(0, 4)` — 0..3 indekslar: `Algo`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = 7
+          val b = 2
+          println(a / b * b + a % b)
+      }
+    options: ["7", "6", "8", "7.0"]
+    why: "7 / 2 = 3, 3 × 2 = 6, 7 % 2 = 1, 6 + 1 = 7. Bu har doim `a` ga teng — bo'lish va qoldiqning asosiy xossasi!"
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 2147483647
+          val m = n.toLong() + 1
+          println(m)
+      }
+    options: ["2147483648", "-2147483648", "2147483647", "Xato"]
+    why: "`toLong()` tufayli qo'shish `Long` da bajariladi, to'lib ketish yo'q: 2147483648."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = 3
+          println("x = $x, x+1 = $x+1, x*2 = ${x * 2}")
+      }
+    options:
+      - "x = 3, x+1 = 3+1, x*2 = 6"
+      - "x = 3, x+1 = 4, x*2 = 6"
+      - "x = 3, x+1 = 3+1, x*2 = 3 * 2"
+      - "3 = 3, 3+1 = 4, 3*2 = 6"
+    why: "`$x+1` — qiymat (3) va oddiy matn `+1`. Hisoblash faqat `${...}` ichida bo'ladi. Qo'shtirnoq ichidagi oddiy `x` harfi esa o'zgarmaydi."
+
+  - fill: "Kasr natija olish uchun bo'sh joyni to'ldiring (natija `2.5` bo'lishi kerak)."
+    code: |
+      fun main() {
+          val a = 5
+          val b = 2
+          println(a.___() / b)
+      }
+    answer: [toDouble]
+    why: "`a.toDouble() / b` = 5.0 / 2 = 2.5. Aks holda `5 / 2 = 2`."
+
+  - order: "Bitta qatorda berilgan ikki sonning o'rta arifmetigini (kasr bilan) chiqaradigan dastur tuzing."
+    lines:
+      - "fun main() {"
+      - '    val p = readln().split(" ")'
+      - "    val a = p[0].toInt()"
+      - "    val b = p[1].toInt()"
+      - "    println((a + b) / 2.0)"
+      - "}"
+    stdin: "3 4"
+    why: "Avval qator bo'laklarga ajratiladi, keyin sonlarga aylantiriladi, oxirida `2.0` ga bo'linadi — natija `Double` bo'ladi."
+
+tasks:
+  - id: receipt
+    title: Chek
+    level: 2
+    text: |
+      Mahsulot nomi (birinchi qatorda), narxi va soni (ikkinchi qatorda, bo'sh joy bilan) berilgan. Chekni chiqaring:
+
+      ```
+      Mahsulot: <nom>
+      Soni: <soni> ta
+      Jami: <narx*soni> so'm
+      ```
+
+      **Misol:** `Non` va `4000 3` uchun:
+
+      ```
+      Mahsulot: Non
+      Soni: 3 ta
+      Jami: 12000 so'm
+      ```
+    solution: |
+      fun main() {
+          val nom = readln()
+          val p = readln().split(" ")
+          val narx = p[0].toInt()
+          val soni = p[1].toInt()
+          println("Mahsulot: $nom")
+          println("Soni: $soni ta")
+          println("Jami: ${narx * soni} so'm")
+      }
+    tests:
+      - in: "Non\n4000 3"
+      - in: "Olma\n12000 1"
+      - in: "Daftar\n2500 20"
+      - in: "Ruchka\n0 5"
+    hints:
+      - Birinchi qator — `readln()`; ikkinchi qatorni `split` bilan ajrating.
+
+  - id: time-add
+    title: Vaqt qo'shish
+    level: 2
+    text: |
+      Hozirgi vaqt soat va daqiqa ko'rinishida berilgan (`h m`, bitta qatorda). Ikkinchi qatorda — necha daqiqa qo'shish kerakligi. Yangi vaqtni `h m` ko'rinishida chiqaring. Kun 24 soatdan iborat: 23:59 dan keyin 0:00 keladi.
+
+      **Misol:** `22 50` va `75` → `0 5` (22:50 + 1 soat 15 daqiqa = 00:05).
+
+      **Cheklovlar:** 0 ≤ h ≤ 23, 0 ≤ m ≤ 59, 0 ≤ qo'shiladigan daqiqa ≤ 10⁶.
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val h = p[0].toInt()
+          val m = p[1].toInt()
+          val d = readln().toInt()
+          val jami = (h * 60 + m + d) % (24 * 60)
+          println("${jami / 60} ${jami % 60}")
+      }
+    tests:
+      - in: "22 50\n75"
+      - in: "0 0\n0"
+      - in: "10 30\n30"
+      - in: "23 59\n1"
+      - in: "12 0\n1000000"
+      - in: "5 5\n1440"
+    hints:
+      - "Hammasini daqiqalarga o'tkazing: `h * 60 + m + d`."
+      - "Bir kunda 1440 daqiqa. `% 1440` kunni \"aylantiradi\", keyin `/ 60` va `% 60`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val h = p[0].toInt()
+            val m = p[1].toInt()
+            val d = readln().toInt()
+            val jami = h * 60 + m + d
+            println("${jami / 60} ${jami % 60}")
+        }
+
+  - id: four-digits
+    title: To'rt xonali son
+    level: 2
+    text: |
+      To'rt xonali son berilgan. Uning birinchi va oxirgi raqamlari yig'indisini, keyin o'rtadagi ikki raqamdan tuzilgan sonni chiqaring.
+
+      **Misol:** `5274` → `9` (5 + 4) va `27`.
+
+      `1005` uchun o'rtadagi son `0` bo'ladi (`00` = 0).
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          println(n / 1000 + n % 10)
+          println(n / 10 % 100)
+      }
+    tests:
+      - in: "5274"
+      - in: "1005"
+      - in: "9999"
+      - in: "1000"
+      - in: "3810"
+    hints:
+      - "Birinchi raqam — `n / 1000`, oxirgisi — `n % 10`."
+      - "O'rtadagi ikki raqam: avval oxirgisini tashlang (`n / 10`), keyin oxirgi ikkitasini oling (`% 100`)."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            println(n / 1000 + n % 10)
+            println(n / 10 % 10)
+        }
+
+  - id: name-card
+    title: Chiroyli kartochka
+    level: 2
+    text: |
+      Ism va familiya bitta qatorda berilgan (kichik harflarda bo'lishi mumkin). Quyidagini chiqaring:
+
+      ```
+      FAMILIYA, Ism
+      Belgilar soni: <ism va familiyadagi harflar soni>
+      ```
+
+      Familiya to'liq katta harflarda, ismning esa faqat birinchi harfi katta bo'lsin.
+
+      **Misol:** `abbos tursunov` →
+
+      ```
+      TURSUNOV, Abbos
+      Belgilar soni: 13
+      ```
+    solution: |
+      fun main() {
+          val p = readln().split(" ")
+          val ism = p[0]
+          val fam = p[1]
+          val chiroyliIsm = ism[0].uppercase() + ism.substring(1).lowercase()
+          println("${fam.uppercase()}, $chiroyliIsm")
+          println("Belgilar soni: ${ism.length + fam.length}")
+      }
+    tests:
+      - in: "abbos tursunov"
+      - in: "MALIKA karimova"
+      - in: "x y"
+      - in: "Dilshod Rahimov"
+    hints:
+      - "Birinchi harf: `ism[0].uppercase()`. Qolgani: `ism.substring(1).lowercase()`."
+      - "Bo'sh joy sanalmaydi: `ism.length + fam.length`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ")
+            val ism = p[0]
+            val fam = p[1]
+            val chiroyliIsm = ism[0].uppercase() + ism.substring(1)
+            println("${fam.uppercase()}, $chiroyliIsm")
+            println("Belgilar soni: ${ism.length + fam.length}")
+        }
+
+  - id: salary
+    title: Maosh
+    level: 3
+    text: |
+      Xodimning oylik maoshi (so'mda) berilgan. Undan 12% soliq ushlanadi. Soliq summasini va qo'lga tegadigan pulni chiqaring. Soliq butun so'mga **pastga** yaxlitlanadi.
+
+      **Kirish:** maosh `s` (0 ≤ s ≤ 10¹²).
+
+      **Chiqish:** ikki qator: soliq, qo'lga tegadigan pul.
+
+      **Misol:** `5000000` → `600000` va `4400000`.
+
+      Ehtiyot bo'ling: maosh juda katta bo'lishi mumkin. Kasr sonlar bilan hisoblamang — `Long` da butun sonli bo'lish yetarli.
+    solution: |
+      fun main() {
+          val s = readln().toLong()
+          val soliq = s * 12 / 100
+          println(soliq)
+          println(s - soliq)
+      }
+    tests:
+      - in: "5000000"
+      - in: "0"
+      - in: "99"
+      - in: "1000000000000"
+      - in: "123456789"
+    hints:
+      - "12% — bu `s * 12 / 100`. Avval ko'paytiring, keyin bo'ling: `s / 100 * 12` aniqlikni yo'qotadi."
+      - "Maosh 10¹² gacha — `toLong()` kerak."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().toLong()
+            val soliq = s / 100 * 12
+            println(soliq)
+            println(s - soliq)
+        }
+      - |
+        fun main() {
+            val s = readln().toInt()
+            val soliq = s * 12 / 100
+            println(soliq)
+            println(s - soliq)
+        }

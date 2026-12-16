@@ -1,0 +1,83 @@
+id: 114
+slug: search-a-2d-matrix
+difficulty: medium
+tags: [array, binary-search, matrix]
+title:
+  uz: Matritsada qidirish
+  en: Search a 2D Matrix
+function:
+  name: searchMatrix
+  params:
+    - {name: matrix, type: "int[][]"}
+    - {name: target, type: int}
+  returns: bool
+statement:
+  uz: |
+    `m × n` o'lchamli butun sonlar matritsasi `matrix` berilgan va u quyidagi xossaga ega:
+    - har bir satr o'sish tartibida saralangan,
+    - har bir satrning birinchi soni oldingi satrning oxirgi sonidan katta.
+
+    `target` matritsada bo'lsa `true`, aks holda `false` qaytaring. O(log(m · n)) vaqtda yeching.
+
+    ![Matritsa qatorma-qator o'qilsa, bitta saralangan massiv hosil bo'ladi](img/matrix-search.webp)
+  en: |
+    You are given an `m × n` integer matrix `matrix` with these properties:
+    - every row is sorted in increasing order,
+    - the first number of every row is greater than the last number of the previous row.
+
+    Return `true` if `target` is in the matrix and `false` otherwise. Solve it in O(log(m · n)) time.
+
+    ![Read row by row, the matrix is one sorted array](img/matrix-search.webp)
+constraints:
+  - "1 <= m, n <= 100"
+  - "-10^4 <= matrix[i][j], target <= 10^4"
+examples:
+  - input: {matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target: 3}
+  - input: {matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target: 13}
+hints:
+  - uz: Satrlarni ketma-ket yozib chiqsangiz, bitta saralangan massiv hosil bo'ladi.
+    en: Written out row after row, the matrix is one sorted array.
+  - uz: Shu "virtual" massivning `k`-elementi — `matrix[k / n][k % n]`. Unda oddiy ikkilik qidiruv qiling.
+    en: Element `k` of that "virtual" array is `matrix[k / n][k % n]`. Run a plain binary search on it.
+complexity: {time: "O(log(m · n))", space: "O(1)"}
+editorial:
+  uz: |
+    ### Matritsa — bitta saralangan massiv
+    Ikkala xossa birga shuni anglatadi: satrlarni birin-ketin qo'yib chiqsak, `m · n` uzunlikdagi **saralangan** massiv hosil bo'ladi. Uni yaratish shart emas — `k`-element matritsada `matrix[k / n][k % n]` da turadi.
+
+    ### Ikkilik qidiruv
+    `lo = 0`, `hi = m · n − 1`. `mid` uchun `v = matrix[mid / n][mid % n]`:
+    - `v == target` → `true`,
+    - `v < target` → `lo = mid + 1`,
+    - aks holda → `hi = mid − 1`.
+
+    ### Misolda ko'rib chiqamiz
+    `target = 3`, `n = 4`, 12 ta element:
+    - `mid = 5` → `matrix[1][1] = 11 > 3` → `hi = 4`,
+    - `mid = 2` → `matrix[0][2] = 5 > 3` → `hi = 1`,
+    - `mid = 0` → `1 < 3` → `lo = 1`,
+    - `mid = 1` → `matrix[0][1] = 3` — topildi, **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(log(m · n))**.
+    - Xotira: **O(1)**.
+  en: |
+    ### The matrix is one sorted array
+    Together the two properties mean: put the rows one after another and you get a **sorted** array of length `m · n`. There is no need to build it — element `k` sits at `matrix[k / n][k % n]`.
+
+    ### Binary search
+    `lo = 0`, `hi = m · n − 1`. For `mid`, let `v = matrix[mid / n][mid % n]`:
+    - `v == target` → `true`,
+    - `v < target` → `lo = mid + 1`,
+    - otherwise → `hi = mid − 1`.
+
+    ### Walkthrough
+    `target = 3`, `n = 4`, 12 elements:
+    - `mid = 5` → `matrix[1][1] = 11 > 3` → `hi = 4`,
+    - `mid = 2` → `matrix[0][2] = 5 > 3` → `hi = 1`,
+    - `mid = 0` → `1 < 3` → `lo = 1`,
+    - `mid = 1` → `matrix[0][1] = 3` — found, **true**.
+
+    ### Complexity
+    - Time: **O(log(m · n))**.
+    - Space: **O(1)**.

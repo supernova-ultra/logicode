@@ -1,0 +1,92 @@
+id: 166
+slug: open-the-lock
+difficulty: medium
+tags: [string, bfs, hash-table, graph]
+title:
+  uz: Qulfni ochish
+  en: Open the Lock
+function:
+  name: openLock
+  params:
+    - {name: deadends, type: "string[]"}
+    - {name: target, type: string}
+  returns: int
+statement:
+  uz: |
+    ![To'rt g'ildirakli kombinatsion qulf](img/lock.webp)
+
+    Qulfda to'rtta aylanadigan g'ildirak bor, har birida `0` dan `9` gacha raqamlar. Bitta harakat — bitta g'ildirakni bir qadam aylantirish: raqam `1` ga oshadi yoki kamayadi, `9` dan keyin `0` keladi va aksincha.
+
+    Qulf `"0000"` holatida turibdi. `deadends` ro'yxatidagi holatlardan biriga tushsa, qulf qotib qoladi — bu holatlarga o'tib bo'lmaydi.
+
+    `target` holatiga yetish uchun eng kam harakatlar sonini qaytaring, iloji bo'lmasa — `-1`.
+  en: |
+    ![A combination lock with four wheels](img/lock.webp)
+
+    A lock has four rotating wheels, each with digits `0` to `9`. One move turns one wheel by one step: the digit goes up or down by `1`, and `9` wraps to `0` and back.
+
+    The lock starts at `"0000"`. If it lands on a state from the `deadends` list, it jams — those states may not be entered.
+
+    Return the least number of moves to reach `target`, or `-1` if it is impossible.
+constraints:
+  - "1 <= deadends.length <= 500"
+  - "deadends[i].length == 4, target.length == 4"
+  - "deadends[i] and target consist of digits; target is not in deadends."
+examples:
+  - input: {deadends: ["0201", "0101", "0102", "1212", "2002"], target: "0202"}
+    explanation:
+      uz: "0000 → 1000 → 1100 → 1200 → 1201 → 1202 → 0202: 6 ta harakat. 0101 orqali yo'l qisqaroq bo'lardi, lekin u — to'siq."
+      en: "0000 → 1000 → 1100 → 1200 → 1201 → 1202 → 0202: 6 moves. A path through 0101 would be shorter, but it is a dead end."
+  - input: {deadends: ["8888"], target: "0009"}
+    explanation:
+      uz: "Oxirgi g'ildirakni pastga aylantiramiz: 0 → 9."
+      en: "Turn the last wheel down: 0 → 9."
+  - input: {deadends: ["8887", "8889", "8878", "8898", "8788", "8988", "7888", "9888"], target: "8888"}
+    explanation:
+      uz: "8888 ning sakkizta qo'shnisi ham to'siq."
+      en: "All eight neighbours of 8888 are dead ends."
+hints:
+  - uz: Har bir holat — grafning uchi, har biridan 8 ta qo'shni. Eng qisqa yo'l — BFS.
+    en: Each state is a node of a graph with 8 neighbours. The shortest path is BFS.
+  - uz: "`\"0000\"` ning o'zi to'siq bo'lishi mumkin — unda javob darhol `-1`."
+    en: "`\"0000\"` itself may be a dead end — then the answer is `-1` at once."
+complexity: {time: "O(10^4 · 8)", space: "O(10^4)"}
+editorial:
+  uz: |
+    ### Holatlar grafi
+    Qulfning `10^4` holati bor. Har biridan 8 ta qo'shniga o'tiladi: to'rtta g'ildirakdan birini yuqoriga yoki pastga. Barcha harakatlar bir xil "narx"da, shuning uchun eng kam harakatlar — **BFS** bilan.
+
+    ### BFS
+    - `"0000"` to'siq bo'lsa — `-1`.
+    - Navbatga `"0000"` ni qo'yamiz, masofa 0. To'siqlarni boshidanoq "ko'rilgan" deb belgilaymiz — shunda ular navbatga tushmaydi.
+    - Navbatdan holat olamiz; `target` bo'lsa — masofasini qaytaramiz. Aks holda 8 qo'shnidan ko'rilmaganlarini navbatga qo'shamiz.
+    - Navbat bo'shasa — `-1`.
+
+    ### Aylanish
+    `9` dan yuqoriga — `0`, `0` dan pastga — `9`: `(d + 1) % 10` va `(d + 9) % 10`. Ikkinchi misolda `0009` ga bitta harakat — `0` ni pastga aylantirish.
+
+    ### Holatni son sifatida saqlash
+    Satr o'rniga `0 .. 9999` sonidan foydalanish tezroq: `seen` — 10 000 ta mantiqiy qiymat.
+
+    ### Murakkablik
+    - Vaqt: **O(10^4 · 8)** — har bir holat bir marta, 8 qo'shni.
+    - Xotira: **O(10^4)**.
+  en: |
+    ### A graph of states
+    The lock has `10^4` states. From each there are 8 moves: one of four wheels, up or down. Every move costs the same, so the fewest moves is **BFS**.
+
+    ### BFS
+    - If `"0000"` is a dead end — `-1`.
+    - Put `"0000"` in the queue at distance 0. Mark the dead ends as "seen" from the start — then they never enter the queue.
+    - Take a state from the queue; if it is `target`, return its distance. Otherwise push its unseen neighbours among the 8.
+    - If the queue empties — `-1`.
+
+    ### Wrapping around
+    Up from `9` is `0`, down from `0` is `9`: `(d + 1) % 10` and `(d + 9) % 10`. In the second example `0009` takes one move — turning the `0` down.
+
+    ### Storing a state as a number
+    Using a number `0 .. 9999` instead of a string is faster: `seen` is 10 000 booleans.
+
+    ### Complexity
+    - Time: **O(10^4 · 8)** — each state once, 8 neighbours.
+    - Space: **O(10^4)**.

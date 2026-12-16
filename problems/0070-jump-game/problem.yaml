@@ -1,0 +1,85 @@
+id: 70
+slug: jump-game
+difficulty: medium
+tags: [array, greedy, dp]
+title:
+  uz: Sakrash o'yini
+  en: Jump Game
+function:
+  name: canJump
+  params:
+    - {name: nums, type: "int[]"}
+  returns: bool
+statement:
+  uz: |
+    Siz massivning birinchi katagida turibsiz. `nums[i]` — `i`-katakdan bir sakrashda oldinga **ko'pi bilan** necha katak sakrash mumkinligi. Oxirgi katakka yetib bora olasizmi?
+
+    ![nums = [3, 2, 1, 0, 4]: qayerdan sakramang, hammasi 0 li katakka tushadi — oxirgi katakka yetib bo'lmaydi](img/jump.webp)
+  en: |
+    You stand on the first cell of an array. `nums[i]` is the **maximum** number of cells you can jump forward from cell `i`. Can you reach the last cell?
+
+    ![nums = [3, 2, 1, 0, 4]: wherever you jump from, you land on the cell with 0 — the last cell cannot be reached](img/jump.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "0 <= nums[i] <= 10^5"
+examples:
+  - input: {nums: [2, 3, 1, 1, 4]}
+    explanation:
+      uz: 0 → 1 (1 qadam), keyin 1 → 4 (3 qadam).
+      en: 0 → 1 (1 step), then 1 → 4 (3 steps).
+  - input: {nums: [3, 2, 1, 0, 4]}
+hints:
+  - uz: Har bir katakdan qaysi kataklarga yetish mumkinligini belgilash O(n · max(nums)) — juda sekin bo'lishi mumkin.
+    en: Marking every cell reachable from every cell is O(n · max(nums)) — that can be too slow.
+  - uz: Chapdan o'ngga yurib, **hozirgacha yetib boriladigan eng uzoq** indeksni saqlang.
+    en: Walk left to right and keep the **farthest index reachable so far**.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Agar `j` katakka yetib borish mumkin bo'lsa, undan oldingi **hamma** kataklarga ham yetish mumkin: `j` ga olib boruvchi sakrash ular ustidan o'tadi va kaltaroq sakrab ularga tushish ham mumkin. Demak, yetib boriladigan kataklar — `0` dan `far` gacha uzluksiz oraliq.
+
+    ### G'oya: ochko'z yondashuv
+    `far` — hozirgacha yetib boriladigan eng uzoq indeks. Kataklarni chapdan o'ngga ko'ramiz:
+    - `i > far` bo'lsa — `i` ga yetib bo'lmaydi, demak oxirgisiga ham: `false`;
+    - aks holda `far = max(far, i + nums[i])`;
+    - `far ≥ n − 1` bo'lishi bilan — `true`.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 2, 1, 0, 4]`:
+
+    | i | nums[i] | far |
+    |---|---|---|
+    | 0 | 3 | 3 |
+    | 1 | 2 | 3 |
+    | 2 | 1 | 3 |
+    | 3 | 0 | 3 |
+    | 4 | — | 4 > far → **false** |
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Observation
+    If cell `j` can be reached, then **every** cell before it can be reached too: the jump that lands on `j` passes over them, and a shorter jump lands on them. So the reachable cells form one unbroken range from `0` to `far`.
+
+    ### Idea: greedy
+    `far` — the farthest index reachable so far. Walk the cells from left to right:
+    - if `i > far`, cell `i` cannot be reached, so neither can the last one: `false`;
+    - otherwise `far = max(far, i + nums[i])`;
+    - as soon as `far ≥ n − 1`, return `true`.
+
+    ### Walkthrough
+    `nums = [3, 2, 1, 0, 4]`:
+
+    | i | nums[i] | far |
+    |---|---|---|
+    | 0 | 3 | 3 |
+    | 1 | 2 | 3 |
+    | 2 | 1 | 3 |
+    | 3 | 0 | 3 |
+    | 4 | — | 4 > far → **false** |
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

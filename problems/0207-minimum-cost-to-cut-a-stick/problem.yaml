@@ -1,0 +1,91 @@
+id: 207
+slug: minimum-cost-to-cut-a-stick
+difficulty: hard
+tags: [array, dp, sorting]
+title:
+  uz: Tayoqni kesishning eng kam narxi
+  en: Minimum Cost to Cut a Stick
+function:
+  name: minCost
+  params:
+    - {name: n, type: int}
+    - {name: cuts, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Uzunligi `n` bo'lgan yog'och tayoq `0` dan `n` gacha belgilangan. `cuts` massivida tayoqni kesish kerak bo'lgan nuqtalar berilgan.
+
+    Kesishlarni **istalgan tartibda** bajarish mumkin. Har bir kesishning narxi — shu paytda kesilayotgan bo'lakning uzunligi. Kesilgandan keyin bo'lak ikkiga ajraladi.
+
+    Barcha kesishlarning eng kam umumiy narxini qaytaring.
+
+    ![3, 5, 1, 4 tartibida kesish: 7 + 4 + 3 + 2 = 16](img/stick.webp)
+  en: |
+    A wooden stick of length `n` is marked from `0` to `n`. The array `cuts` gives the points where the stick must be cut.
+
+    The cuts can be done **in any order**. The cost of a cut is the length of the piece being cut at that moment. After a cut the piece splits in two.
+
+    Return the smallest total cost of all the cuts.
+
+    ![Cutting in the order 3, 5, 1, 4: 7 + 4 + 3 + 2 = 16](img/stick.webp)
+constraints:
+  - "2 <= n <= 10^6"
+  - "1 <= cuts.length <= min(n - 1, 100)"
+  - "1 <= cuts[i] <= n - 1"
+  - "all values in cuts are distinct"
+examples:
+  - input: {n: 7, cuts: [1, 3, 4, 5]}
+    explanation:
+      uz: "[3, 5, 1, 4] tartibda: 7 + 4 + 3 + 2 = 16. Berilgan tartibda esa 7 + 6 + 4 + 3 = 20."
+      en: "In the order [3, 5, 1, 4]: 7 + 4 + 3 + 2 = 16. In the given order it is 7 + 6 + 4 + 3 = 20."
+  - input: {n: 9, cuts: [5, 6, 1, 4, 2]}
+  - input: {n: 2, cuts: [1]}
+hints:
+  - uz: "Birinchi kesish tayoqni ikki mustaqil qismga ajratadi. Shuning uchun masalani kesish nuqtalari orasidagi oraliqlar uchun yechish mumkin."
+    en: "The first cut splits the stick into two independent parts. So the problem can be solved for ranges between cut points."
+  - uz: "Kesishlarni saralang va chetlariga `0` va `n` qo'shing: `c[0..m+1]`. `dp[i][j]` — `c[i]` dan `c[j]` gacha bo'lakdagi barcha kesishlar narxi. `dp[i][j] = c[j] − c[i] + min(dp[i][k] + dp[k][j])`, `i < k < j`."
+    en: "Sort the cuts and add `0` and `n` at the ends: `c[0..m+1]`. `dp[i][j]` — the cost of all cuts inside the piece from `c[i]` to `c[j]`. `dp[i][j] = c[j] − c[i] + min(dp[i][k] + dp[k][j])`, `i < k < j`."
+complexity: {time: "O(m³)", space: "O(m²)"}
+editorial:
+  uz: |
+    ### Ochko'z yondashuv ishlamaydi
+    "Har doim o'rtaga eng yaqin nuqtadan kes" yoki "berilgan tartibda kes" — ikkalasi ham ba'zan qimmatroq javob beradi. Barcha `m!` tartibni sinash esa imkonsiz.
+
+    ### Oraliqlar bo'yicha DP
+    Kesish nuqtalarini saralab, boshiga `0`, oxiriga `n` qo'shamiz: `c[0] = 0 < c[1] < ... < c[m] < c[m+1] = n`.
+
+    `dp[i][j]` — `c[i]` dan `c[j]` gacha bo'lgan bo'lakni uning ichidagi barcha nuqtalarda kesishning eng kam narxi. Bu bo'lakdagi **birinchi** kesish `c[k]` (`i < k < j`) bo'lsin:
+    - u `c[j] − c[i]` turadi (butun bo'lak uzunligi);
+    - keyin chap va o'ng qismlar mustaqil kesiladi.
+
+    `dp[i][j] = c[j] − c[i] + min over k (dp[i][k] + dp[k][j])`, va `dp[i][i+1] = 0` (ichida nuqta yo'q).
+
+    Oraliqlarni uzunlik bo'yicha o'sish tartibida hisoblaymiz. Javob — `dp[0][m+1]`.
+
+    ### Nega `n` ga bog'liq emas
+    Holatlar faqat kesish nuqtalari juftliklari — `(m + 2)²`. `n` ning o'zi faqat uzunliklarda qatnashadi, shuning uchun `n = 10^6` muammo emas.
+
+    ### Murakkablik
+    - Vaqt: **O(m³)** — `m = 100` da ~10^6 amal.
+    - Xotira: **O(m²)**.
+  en: |
+    ### Greedy does not work
+    "Always cut nearest the middle" or "cut in the given order" — both sometimes cost more. Trying all `m!` orders is impossible.
+
+    ### DP over ranges
+    Sort the cut points and add `0` at the front and `n` at the back: `c[0] = 0 < c[1] < ... < c[m] < c[m+1] = n`.
+
+    `dp[i][j]` — the smallest cost to make all cuts strictly inside the piece from `c[i]` to `c[j]`. Let the **first** cut in this piece be `c[k]` (`i < k < j`):
+    - it costs `c[j] − c[i]` (the whole piece);
+    - then the left and right parts are cut independently.
+
+    `dp[i][j] = c[j] − c[i] + min over k (dp[i][k] + dp[k][j])`, and `dp[i][i+1] = 0` (no points inside).
+
+    Compute ranges in increasing length. The answer is `dp[0][m+1]`.
+
+    ### Why it does not depend on `n`
+    The states are only pairs of cut points — `(m + 2)²`. `n` itself only appears in lengths, so `n = 10^6` is no problem.
+
+    ### Complexity
+    - Time: **O(m³)** — about 10^6 steps for `m = 100`.
+    - Space: **O(m²)**.

@@ -1,0 +1,91 @@
+id: 128
+slug: swim-in-rising-water
+difficulty: hard
+tags: [array, matrix, heap, binary-search, union-find, bfs]
+title:
+  uz: Ko'tarilayotgan suvda suzish
+  en: Swim in Rising Water
+function:
+  name: swimInWater
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    ![Turli balandlikdagi kataklar va ko'tarilayotgan suv](img/flood.webp)
+
+    `n × n` o'lchamli `grid` jadvali berilgan, `grid[i][j]` — `(i, j)` katakning balandligi. Yomg'ir yog'moqda: `t` vaqtda suv sathi hamma joyda `t` ga teng.
+
+    Siz bir katakdan qo'shni (yuqori, past, chap, o'ng) katakka suzib o'ta olasiz, agar **ikkala** katakning balandligi ham `t` dan oshmasa. Suzish bir zumda bo'ladi.
+
+    `t = 0` da `(0, 0)` katakdasiz. `(n − 1, n − 1)` katakka yetib borish mumkin bo'lgan eng kichik vaqt qancha?
+
+    ![Suv 16 ga ko'tarilganda yo'l ochiladi: yo'ldagi eng baland katak 16](img/swim.webp)
+  en: |
+    ![Cells of different heights and the rising water](img/flood.webp)
+
+    You are given an `n × n` `grid` where `grid[i][j]` is the height of cell `(i, j)`. It is raining: at time `t` the water level everywhere is `t`.
+
+    You can swim from a cell to a neighbouring one (up, down, left, right) if the heights of **both** cells are at most `t`. Swimming takes no time.
+
+    At `t = 0` you are at `(0, 0)`. What is the least time at which you can reach `(n − 1, n − 1)`?
+
+    ![The path opens when the water reaches 16: its highest cell is 16](img/swim.webp)
+constraints:
+  - "1 <= n <= 50"
+  - "0 <= grid[i][j] < n²"
+  - "All values of grid are distinct."
+examples:
+  - input: {grid: [[0, 2], [1, 3]]}
+    explanation:
+      uz: "t = 3 gacha (1, 1) katak suv ostida emas. t = 3 da istalgan yo'l ochiq."
+      en: "Until t = 3 the cell (1, 1) is above the water. At t = 3 any path is open."
+  - input: {grid: [[0, 1, 2, 3, 4], [24, 23, 22, 21, 5], [12, 13, 14, 15, 16], [11, 17, 18, 19, 20], [10, 9, 8, 7, 6]]}
+    explanation:
+      uz: "Eng yaxshi yo'l tashqi halqa bo'ylab ilon izi bilan yuradi va undagi eng baland katak 16."
+      en: "The best path snakes along the outer ring, and its highest cell is 16."
+hints:
+  - uz: Yo'lning "narxi" — undagi eng baland katak. Narxi eng kichik yo'lni toping.
+    en: The "cost" of a path is its highest cell. Find the path with the least cost.
+  - uz: Dijkstra kabi — ustuvor navbatdan har doim eng past katakni oling va yo'l bo'yicha hozirgacha bo'lgan eng katta balandlikni saqlang. Yoki javob bo'yicha ikkilik qidiruv + BFS.
+    en: Like Dijkstra — always take the lowest cell from a priority queue and keep the largest height seen along the way. Or binary search on the answer + BFS.
+complexity: {time: "O(n² log n)", space: "O(n²)"}
+editorial:
+  uz: |
+    ### Masalani qayta ifodalash
+    `t` vaqtda `(0, 0)` dan `(n−1, n−1)` gacha yo'l ochiq ⇔ yo'ldagi **barcha** kataklar balandligi `≤ t`. Demak, javob — barcha yo'llar orasida "yo'ldagi eng baland katak" ning eng kichik qiymati.
+
+    ### Dijkstra kabi
+    Ustuvor navbatda kataklarni balandlik bo'yicha saqlaymiz. Har qadamda eng **past** katakni olamiz va `best = max(best, grid[i][j])` ni yangilaymiz — bu hozirgacha suv qancha ko'tarilishi kerak bo'lganini bildiradi. Qo'shnilarini navbatga qo'shamiz. Oxirgi katakka yetganda `best` — javob.
+
+    Nega to'g'ri: navbatdan har doim eng pastini olganimiz uchun biz suv sathini asta-sekin ko'tarib, suv ostida qolgan hududni kengaytirib boryapmiz. Oxirgi katak birinchi marta suv ostida qolgan payt — eng kichik `t`.
+
+    ### Misolda ko'rib chiqamiz
+    `[[0, 2], [1, 3]]`: `0` → navbatda `2`, `1`. `1` olinadi (`best = 1`), keyin `2` (`best = 2`), keyin `3` (`best = 3`) — bu oxirgi katak. Javob **3**.
+
+    ### Boshqa usullar
+    - Javob bo'yicha ikkilik qidiruv: `t` berilgan bo'lsa, BFS bilan `≤ t` kataklar orqali yetib borish mumkinligini tekshiramiz — O(n² log n²).
+    - Kataklarni balandlik bo'yicha saralab, Union-Find bilan birlashtirish — boshlang'ich va oxirgi katak bitta to'plamga tushgan payt.
+
+    ### Murakkablik
+    - Vaqt: **O(n² log n)** — `n²` katak, har biri navbatdan bir marta o'tadi.
+    - Xotira: **O(n²)**.
+  en: |
+    ### Restating the problem
+    At time `t` a path from `(0, 0)` to `(n−1, n−1)` is open ⇔ **every** cell on it has height `≤ t`. So the answer is the least value, over all paths, of "the highest cell on the path".
+
+    ### Like Dijkstra
+    Keep cells in a priority queue by height. At every step take the **lowest** cell and update `best = max(best, grid[i][j])` — how high the water has had to rise so far. Push its neighbours. When the last cell is reached, `best` is the answer.
+
+    Why it is right: by always taking the lowest cell we raise the water level slowly and grow the flooded area step by step. The moment the last cell is first flooded is the least `t`.
+
+    ### Walkthrough
+    `[[0, 2], [1, 3]]`: `0` → the queue holds `2`, `1`. Take `1` (`best = 1`), then `2` (`best = 2`), then `3` (`best = 3`) — the last cell. The answer is **3**.
+
+    ### Other ways
+    - Binary search on the answer: for a given `t`, check with BFS whether the end can be reached through cells `≤ t` — O(n² log n²).
+    - Sort the cells by height and join them with Union-Find — until the start and the end are in one set.
+
+    ### Complexity
+    - Time: **O(n² log n)** — `n²` cells, each leaves the queue once.
+    - Space: **O(n²)**.

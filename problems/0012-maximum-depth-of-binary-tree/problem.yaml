@@ -1,0 +1,114 @@
+id: 12
+slug: maximum-depth-of-binary-tree
+difficulty: easy
+tags: [tree, binary-tree, dfs, recursion]
+title:
+  uz: Binar daraxtning chuqurligi
+  en: Maximum Depth of Binary Tree
+function:
+  name: maxDepth
+  params:
+    - {name: root, type: TreeNode}
+  returns: int
+statement:
+  uz: |
+    Binar daraxtning ildizi `root` berilgan. Uning **maksimal chuqurligini** qaytaring.
+
+    Maksimal chuqurlik — ildizdan eng uzoq bargacha (farzandi yo'q tugungacha) bo'lgan yo'ldagi **tugunlar soni**. Bo'sh daraxtning chuqurligi 0.
+
+    Daraxt kirishda qatlamma-qatlam (level order) yoziladi: `null` — o'sha joyda tugun yo'qligini bildiradi.
+
+    ![Eng uzun yo'l 3 → 20 → 15 — uchta daraja](img/depth.webp)
+  en: |
+    Given the `root` of a binary tree, return its **maximum depth**.
+
+    The maximum depth is the **number of nodes** on the longest path from the root down to the farthest leaf (a node with no children). An empty tree has depth 0.
+
+    Trees are written level by level in the input: `null` marks a missing node.
+
+    ![The longest path 3 → 20 → 15 spans three levels](img/depth.webp)
+constraints:
+  - "0 <= number of nodes <= 10^4"
+  - "-100 <= Node.val <= 100"
+examples:
+  - input: {root: [3, 9, 20, null, null, 15, 7]}
+    explanation:
+      uz: Eng uzun yo'l 3 → 20 → 15 (yoki 3 → 20 → 7), unda 3 ta tugun bor.
+      en: The longest path is 3 → 20 → 15 (or 3 → 20 → 7), it has 3 nodes.
+  - input: {root: [1, null, 2]}
+  - input: {root: []}
+hints:
+  - uz: Agar chap va o'ng qism daraxtlarning chuqurligini bilsangiz, butun daraxtning chuqurligini qanday topasiz?
+    en: If you knew the depths of the left and right subtrees, how would you get the depth of the whole tree?
+  - uz: Rekursiyaning to'xtash sharti — bo'sh daraxt (chuqurligi 0).
+    en: The base case of the recursion is an empty tree (depth 0).
+complexity: {time: "O(n)", space: "O(h), h — daraxt balandligi / tree height"}
+editorial:
+  uz: |
+    ### G'oya: muammoni kichiklariga bo'lish
+    Har qanday tugunga qarang: undan pastda **chap** va **o'ng** qism daraxtlar bor. Agar ularning chuqurligini bilsak, butun daraxtning chuqurligi:
+
+    > chuqurlik(tugun) = 1 + max(chuqurlik(chap), chuqurlik(o'ng))
+
+    `1` — tugunning o'zi. Qism daraxtlarning chuqurligini esa **xuddi shu qoida** bilan topamiz — bu rekursiya.
+
+    ### To'xtash sharti
+    Bo'sh daraxt (`null`) chuqurligi `0`. Busiz rekursiya cheksiz davom etadi.
+
+    ### Qadamlar
+    1. Agar `root` bo'sh bo'lsa, `0` qaytaring.
+    2. `left = maxDepth(root.left)`, `right = maxDepth(root.right)`.
+    3. `1 + max(left, right)` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    ```
+        3
+       / \
+      9   20
+         /  \
+        15   7
+    ```
+    - `9`, `15`, `7` — barglar: chuqurligi `1 + max(0, 0) = 1`;
+    - `20`: `1 + max(1, 1) = 2`;
+    - `3`: `1 + max(1, 2) = 3`. Javob: **3**.
+
+    ### Rekursiyasiz variant
+    Daraxtni qatlamma-qatlam aylanib (BFS, navbat yordamida) qatlamlar sonini sanash ham mumkin. Bu juda chuqur (zanjirga o'xshash) daraxtlarda stek to'lib ketishidan saqlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir tugunga bir marta kiramiz.
+    - Xotira: **O(h)** — rekursiya chuqurligi daraxt balandligiga teng (eng yomon holatda n).
+  en: |
+    ### Idea: split the problem into smaller ones
+    Look at any node: below it there are a **left** and a **right** subtree. If we knew their depths, the depth of the whole tree would be:
+
+    > depth(node) = 1 + max(depth(left), depth(right))
+
+    `1` is the node itself. The subtrees' depths are found with **the same rule** — that is recursion.
+
+    ### Base case
+    An empty tree (`null`) has depth `0`. Without it the recursion would never stop.
+
+    ### Steps
+    1. If `root` is empty, return `0`.
+    2. `left = maxDepth(root.left)`, `right = maxDepth(root.right)`.
+    3. Return `1 + max(left, right)`.
+
+    ### Walkthrough
+    ```
+        3
+       / \
+      9   20
+         /  \
+        15   7
+    ```
+    - `9`, `15`, `7` are leaves: depth `1 + max(0, 0) = 1`;
+    - `20`: `1 + max(1, 1) = 2`;
+    - `3`: `1 + max(1, 2) = 3`. Answer: **3**.
+
+    ### Without recursion
+    You can also walk the tree level by level (BFS with a queue) and count the levels. That avoids stack overflow on very deep, chain-like trees.
+
+    ### Complexity
+    - Time: **O(n)** — every node is visited once.
+    - Space: **O(h)** — the recursion depth equals the tree height (n in the worst case).

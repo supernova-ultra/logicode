@@ -1,0 +1,8 @@
+id: python
+order: 4
+title: Python
+language: python
+color: "#3776AB"
+available: false
+tagline: "O'rganish uchun eng oson til. Ma'lumotlar tahlili, sun'iy intellekt va avtomatlashtirish."
+modules: []

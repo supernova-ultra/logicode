@@ -1,0 +1,82 @@
+id: 158
+slug: house-robber-iii
+difficulty: medium
+tags: [tree, binary-tree, dp, dfs]
+title:
+  uz: Uy o'g'risi III
+  en: House Robber III
+function:
+  name: rob
+  params:
+    - {name: root, type: TreeNode}
+  returns: int
+statement:
+  uz: |
+    ![Daraxt kabi tarmoqlangan yo'llar bilan bog'langan uylar](img/hill.webp)
+
+    Uylar ikkilik daraxt ko'rinishida joylashgan: har bir tugun — uy, uning qiymati — undagi pul. Ikkita **bevosita bog'langan** uyni (ota va bola) bir kechada o'g'irlasa, signalizatsiya ishlaydi.
+
+    Signalizatsiyani ishga tushirmasdan o'g'irlash mumkin bo'lgan eng katta summani qaytaring.
+
+    ![4 va 5 uylari tanlanadi: jami 9](img/robber-tree.webp)
+  en: |
+    ![Houses linked by paths that branch like a tree](img/hill.webp)
+
+    The houses form a binary tree: each node is a house and its value is the money inside. If two **directly linked** houses (a parent and a child) are robbed on the same night, the alarm goes off.
+
+    Return the most money that can be robbed without setting off the alarm.
+
+    ![Houses 4 and 5 are chosen: 9 in total](img/robber-tree.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "0 <= Node.val <= 10^4"
+examples:
+  - input: {root: [3, 2, 3, null, 3, null, 1]}
+    explanation:
+      uz: "3 (ildiz) + 3 + 1 = 7."
+      en: "3 (the root) + 3 + 1 = 7."
+  - input: {root: [3, 4, 5, 1, 3, null, 1]}
+    explanation:
+      uz: "4 + 5 = 9."
+      en: "4 + 5 = 9."
+hints:
+  - uz: Har bir tugun uchun ikkita son hisoblang — shu uy o'g'irlangan va o'g'irlanmagan holda shoxchadan olinadigan eng katta summa.
+    en: For every node compute two numbers — the most money from its subtree when this house is robbed and when it is not.
+  - uz: Faqat juft yoki toq qavatlarni olish to'g'ri emas — `[4, 1, null, 2, null, 3]` da javob 4 + 3 = 7.
+    en: Taking only the even or only the odd levels is wrong — for `[4, 1, null, 2, null, 3]` the answer is 4 + 3 = 7.
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### Har bir tugun uchun ikki qiymat
+    `dfs(node)` juft qaytaradi:
+    - `take` — `node` o'g'irlanadi: bolalarini o'g'irlab bo'lmaydi, `take = node.val + skip(left) + skip(right)`,
+    - `skip` — `node` o'g'irlanmaydi: har bir bola uchun yaxshirog'ini tanlaymiz, `skip = max(take(left), skip(left)) + max(take(right), skip(right))`.
+
+    Bo'sh tugun — `(0, 0)`. Javob — ildiz uchun `max(take, skip)`.
+
+    ### Nega qavatlar bo'yicha yechim xato
+    "Juft qavatlar yig'indisi yoki toq qavatlar yig'indisi" — ko'p uchraydigan xato. `[4, 1, null, 2, null, 3]` (zanjir 4 → 1 → 2 → 3) da qavatlar 4 + 2 = 6 yoki 1 + 3 = 4, ammo 4 va 3 bir-biriga qo'shni emas: **7**. Ba'zan ikki qavatni ketma-ket o'tkazib yuborish foydali.
+
+    ### Misolda ko'rib chiqamiz
+    `[3, 4, 5, 1, 3, null, 1]`: barglar `1, 3, 1` → `(val, 0)`. Tugun 4: `take = 4`, `skip = 1 + 3 = 4`. Tugun 5: `take = 5`, `skip = 1`. Ildiz: `take = 3 + 4 + 1 = 8`, `skip = 4 + 5 = 9`. Javob **9**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir tugun bir marta.
+    - Xotira: **O(h)** — rekursiya.
+  en: |
+    ### Two values per node
+    `dfs(node)` returns a pair:
+    - `take` — `node` is robbed: its children cannot be, `take = node.val + skip(left) + skip(right)`,
+    - `skip` — `node` is not robbed: pick the better option for each child, `skip = max(take(left), skip(left)) + max(take(right), skip(right))`.
+
+    An empty node is `(0, 0)`. The answer is `max(take, skip)` at the root.
+
+    ### Why a level-based answer is wrong
+    "The sum of even levels or of odd levels" is a common mistake. In `[4, 1, null, 2, null, 3]` (the chain 4 → 1 → 2 → 3) the levels give 4 + 2 = 6 or 1 + 3 = 4, but 4 and 3 are not neighbours: **7**. Sometimes skipping two levels in a row pays off.
+
+    ### Walkthrough
+    `[3, 4, 5, 1, 3, null, 1]`: the leaves `1, 3, 1` → `(val, 0)`. Node 4: `take = 4`, `skip = 1 + 3 = 4`. Node 5: `take = 5`, `skip = 1`. The root: `take = 3 + 4 + 1 = 8`, `skip = 4 + 5 = 9`. The answer is **9**.
+
+    ### Complexity
+    - Time: **O(n)** — each node once.
+    - Space: **O(h)** — the recursion.

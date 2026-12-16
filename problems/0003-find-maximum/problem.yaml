@@ -1,0 +1,95 @@
+id: 3
+slug: find-maximum
+difficulty: beginner
+tags: [basics, array]
+title:
+  uz: Eng katta element
+  en: Find the Maximum
+function:
+  name: findMax
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlardan iborat `nums` massivi berilgan. Massivdagi eng katta sonni qaytaring.
+
+    Tayyor funksiyalardan (`max`, `Math.max` bilan butun massivni olish, `sort` va h.k.) foydalanmasdan, massivni bir marta aylanib chiqib yechishga harakat qiling.
+  en: |
+    Given an integer array `nums`, return the largest number in it.
+
+    Try to solve it with a single pass over the array, without built-ins that do the whole job (`max` of the whole array, `sort`, etc.).
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [3, 9, 2, 7]}
+    explanation:
+      uz: Sonlarni birma-bir ko'rib chiqamiz, eng kattasi — 9.
+      en: Looking at the numbers one by one, the largest is 9.
+  - input: {nums: [-5, -2, -11]}
+    explanation:
+      uz: Barcha sonlar manfiy. Javob -2, `0` emas!
+      en: All numbers are negative. The answer is -2, not `0`!
+  - input: {nums: [42]}
+hints:
+  - uz: Hozirgacha ko'rilgan eng katta sonni bitta o'zgaruvchida saqlang.
+    en: Keep the largest value seen so far in one variable.
+  - uz: Bu o'zgaruvchiga boshlang'ich qiymat sifatida `0` emas, massivning birinchi elementini bering.
+    en: Initialise that variable with the first element of the array, not with `0`.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    Qog'ozda eng katta sonni qanday topar edingiz? Sonlarni chapdan o'ngga o'qib, **hozirgacha ko'rgan eng kattasini** eslab borasiz. Yangi son undan katta bo'lsa, eslab qolganingizni yangilaysiz. Algoritm ham aynan shunday.
+
+    ### Qadamlar
+    1. `best = nums[0]` — birinchi son hozircha eng katta.
+    2. Qolgan har bir `x` son uchun: agar `x > best` bo'lsa, `best = x`.
+    3. Oxirida `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 9, 2, 7]`
+
+    | qadam | x | best |
+    |---|---|---|
+    | boshlanish | — | 3 |
+    | 1 | 9 | 9 |
+    | 2 | 2 | 9 |
+    | 3 | 7 | 9 |
+
+    Javob: **9**.
+
+    ### Ko'p uchraydigan xato
+    `best = 0` deb boshlash. Agar barcha sonlar manfiy bo'lsa (masalan `[-5, -2, -11]`), hech bir son 0 dan katta bo'lmaydi va javob noto'g'ri `0` chiqadi. Boshlang'ich qiymat har doim massivning o'zidan olinishi kerak.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir elementni bir marta ko'ramiz.
+    - Xotira: **O(1)** — faqat bitta o'zgaruvchi.
+  en: |
+    ### Idea
+    How would you find the largest number on paper? You read the numbers left to right and remember **the largest one so far**. When a new number is bigger, you update what you remember. The algorithm does exactly that.
+
+    ### Steps
+    1. `best = nums[0]` — the first number is the largest so far.
+    2. For every other number `x`: if `x > best`, set `best = x`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `nums = [3, 9, 2, 7]`
+
+    | step | x | best |
+    |---|---|---|
+    | start | — | 3 |
+    | 1 | 9 | 9 |
+    | 2 | 2 | 9 |
+    | 3 | 7 | 9 |
+
+    Answer: **9**.
+
+    ### Common mistake
+    Starting with `best = 0`. If every number is negative (e.g. `[-5, -2, -11]`), none of them is greater than 0 and the answer comes out as `0`, which is wrong. Always take the initial value from the array itself.
+
+    ### Complexity
+    - Time: **O(n)** — each element is looked at once.
+    - Space: **O(1)** — a single variable.

@@ -1,0 +1,80 @@
+id: 146
+slug: partition-labels
+difficulty: medium
+tags: [string, greedy, hash-table, two-pointers]
+title:
+  uz: Satrni bo'laklarga ajratish
+  en: Partition Labels
+function:
+  name: partitionLabels
+  params:
+    - {name: s, type: string}
+  returns: "int[]"
+statement:
+  uz: |
+    `s` satri berilgan. Uni iloji boricha **ko'p** bo'laklarga ajrating, shunda har bir harf faqat **bitta** bo'lakda uchrasin.
+
+    Bo'laklar ketma-ket olinadi va birlashtirilganda yana `s` hosil bo'ladi. Bo'laklar uzunliklarini tartib bilan qaytaring.
+
+    ![Satr 9, 7 va 8 uzunlikdagi uchta bo'lakka bo'linadi](img/partition.webp)
+  en: |
+    Given a string `s`, split it into as **many** parts as possible so that each letter appears in **one** part only.
+
+    The parts are consecutive and joined together give `s` back. Return the lengths of the parts in order.
+
+    ![The string splits into three parts of lengths 9, 7 and 8](img/partition.webp)
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s consists of lowercase English letters."
+examples:
+  - input: {s: "ababcbacadefegdehijhklij"}
+    explanation:
+      uz: "\"ababcbaca\", \"defegde\", \"hijhklij\" — har bir harf faqat bitta bo'lakda."
+      en: "\"ababcbaca\", \"defegde\", \"hijhklij\" — every letter is in one part only."
+  - input: {s: "eccbbbbdec"}
+    explanation:
+      uz: "e boshida ham, oxirida ham bor — butun satr bitta bo'lak."
+      en: "e is both at the start and the end — the whole string is one part."
+hints:
+  - uz: Har bir harfning **oxirgi** uchrash o'rnini oldindan toping.
+    en: Find the **last** position of every letter in advance.
+  - uz: Bo'lak `start` dan boshlansa, u kamida undagi harflarning eng uzoq oxirgi o'rnigacha cho'ziladi. Shu chegaraga yetganda bo'lakni yoping.
+    en: A part starting at `start` must stretch at least to the farthest last position of its letters. When you reach that border, close the part.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Har bir harfning oxirgi o'rni
+    `last[c]` — `c` harfi oxirgi marta uchragan indeks. Bir o'tishda hisoblanadi.
+
+    ### Bo'lak chegarasini cho'zish
+    Joriy bo'lak `start` dan boshlanadi, `end` — u kamida qayergacha cho'zilishi kerak. Har bir `i` da:
+    - `end = max(end, last[s[i]])` — `s[i]` shu bo'lakda bo'lsa, uning barcha nusxalari ham shu yerda bo'lishi kerak,
+    - `i == end` bo'lsa — bo'lakdagi hech bir harf undan keyin uchramaydi: bo'lakni yopamiz, uzunligi `end − start + 1`, keyingisi `i + 1` dan.
+
+    ### Nega bu eng ko'p bo'lak beradi
+    Har bir bo'lakni **imkon qadar erta** yopamiz — undan oldin yopish qoidani buzadi. Erta yopish keyingi bo'laklarga xalaqit bermaydi, shuning uchun bo'laklar soni eng ko'p.
+
+    ### Misolda ko'rib chiqamiz
+    `"eccbbbbdec"`: `last[e] = 8`, shuning uchun `i = 0` dayoq `end = 8`; `i = 9` da `c` → `end = 9`. Bitta bo'lak: **[10]**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 26 ta harf.
+  en: |
+    ### The last position of every letter
+    `last[c]` — the index where letter `c` appears last. One pass computes it.
+
+    ### Stretching the border of a part
+    The current part starts at `start`; `end` is how far it must reach at least. At every `i`:
+    - `end = max(end, last[s[i]])` — if `s[i]` is in this part, all its copies must be here too,
+    - if `i == end` — no letter of the part appears after it: close the part, its length is `end − start + 1`, the next starts at `i + 1`.
+
+    ### Why this gives the most parts
+    We close every part **as early as possible** — closing it earlier would break the rule. Closing early does not get in the way of the parts after it, so the number of parts is the largest.
+
+    ### Walkthrough
+    `"eccbbbbdec"`: `last[e] = 8`, so already at `i = 0` `end = 8`; at `i = 9` the `c` gives `end = 9`. One part: **[10]**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 26 letters.

@@ -1,0 +1,438 @@
+id: kt-types
+title: Ma'lumot turlari
+minutes: 20
+goals:
+  - "Asosiy turlarni bilib olasiz: `Int`, `Long`, `Double`, `Boolean`, `Char`, `String`"
+  - Kotlin turni o'zi qanday aniqlashini (type inference) tushunasiz
+  - "Bir turdan boshqasiga o'tkazishni o'rganasiz: `toInt()`, `toDouble()`, `toString()`"
+
+blocks:
+  - md: |
+      O'tgan darsda qutilarga turli narsalar joyladik: `"Dilnoza"` va `17`. Ular bir xilmi? Yo'q! Birinchisi — matn, ikkinchisi — son. Son bilan hisob-kitob qilish mumkin, matn bilan esa yo'q.
+
+      Har bir qiymatning **turi** bor. Tur kompyuterga ikki narsani aytadi: qiymat xotirada qancha joy egallaydi va u bilan qanday amallar bajarish mumkin.
+
+  - callout: life
+    title: Idishlar
+    text: |
+      Oshxonada har narsaning o'z idishi bor: sut — butilkada, tuxum — tuxum qutisida, un — qopda. Tuxumni sut butilkasiga solib bo'lmaydi, unni tuxum qutisiga ham.
+
+      Kotlin'da ham har bir qutining **turi** bor. `Int` turidagi qutiga faqat butun son sig'adi. Unga matn solishga urinsangiz, kompilyator ruxsat bermaydi.
+
+  - md: |
+      ### Asosiy turlar
+
+      | Tur | Nima saqlaydi | Misol |
+      |---|---|---|
+      | `Int` | butun son (≈ ±2 milliardgacha) | `42`, `-7`, `0` |
+      | `Long` | katta butun son | `8000000000L` |
+      | `Double` | kasr son | `3.14`, `-0.5`, `2.0` |
+      | `Boolean` | rost yoki yolg'on | `true`, `false` |
+      | `Char` | bitta belgi | `'A'`, `'7'`, `'!'` |
+      | `String` | matn (belgilar ketma-ketligi) | `"Salom"`, `""` |
+
+  - callout: warn
+    title: "'A' va \"A\" — har xil narsa"
+    text: |
+      **Bittalik** qo'shtirnoq `'A'` — `Char` (bitta belgi). **Ikkitalik** qo'shtirnoq `"A"` — `String` (bitta belgidan iborat matn). Kotlin ularni farqlaydi.
+
+  - md: |
+      ### Kotlin turni o'zi aniqlaydi
+
+      O'tgan darsda biz turni hech qayerda yozmadik — Kotlin uni qiymatga qarab **o'zi topdi**. Bu *type inference* (turni chiqarish) deyiladi. Lekin turni ochiq yozish ham mumkin: nomdan keyin ikki nuqta va tur.
+
+  - code: |
+      fun main() {
+          val yosh: Int = 16
+          val boy: Double = 1.75
+          val talaba: Boolean = true
+          val harf: Char = 'K'
+          val ism: String = "Kamola"
+          val aholi: Long = 8100000000L
+
+          println(yosh)
+          println(boy)
+          println(talaba)
+          println(harf)
+          println(ism)
+          println(aholi)
+      }
+
+  - md: |
+      `val yosh = 16` va `val yosh: Int = 16` — mutlaqo bir xil. Ko'pincha qisqa variant yoziladi. Turni ochiq yozish qachon kerak bo'ladi? Masalan, qiymatni keyinroq berganda, yoki qiymat `16` bo'lsa ham `Double` kerak bo'lganda: `val narx: Double = 16.0`.
+
+  - check:
+      choice: "`val x = 3.0` — `x` ning turi qanday?"
+      options: ["`Int`", "`Double`", "`String`", "`Char`"]
+      answer: 1
+      why: "Nuqtasi bor son — `Double`. Qiymati butun bo'lsa ham (`3.0`), nuqta tufayli u `Double` bo'ladi."
+
+  - md: |
+      ### Tur mos kelmasa
+
+      Turi `Int` bo'lgan qutiga matn sola olmaysiz. Kompilyator buni dastur ishga tushmasidan **oldin** aniqlaydi:
+
+  - code: |
+      fun main() {
+          var ball: Int = 10
+          ball = "yuz"
+      }
+    error: true
+
+  - md: |
+      `type mismatch` — "tur mos kelmadi": `String` keldi, lekin `Int` kutilgan edi. Bu Kotlin'ning katta afzalligi. Ko'p xatolar foydalanuvchiga yetib bormasdan, kod yozish paytidayoq ushlanadi.
+
+  - md: |
+      ### Int chegarasi
+
+      `Int` qutisi cheksiz emas: eng katta qiymati — `2147483647` (taxminan 2 milliard). Undan oshsa nima bo'ladi? Son **aylanib**, eng kichik manfiy songa (`Int.MIN_VALUE` = −2147483648) o'tadi. Bu *overflow* (to'lib ketish) deyiladi. Eng xavflisi — dastur **to'xtamaydi va hech narsa demaydi**: natija shunchaki jimgina noto'g'ri bo'lib qoladi. (Kompilyator faqat koddagi tayyor sonlar uchun ogohlantirishi mumkin; foydalanuvchi kiritgan sonlarda esa hech qanday ogohlantirish bo'lmaydi.)
+
+  - code: |
+      fun main() {
+          val katta = Int.MAX_VALUE
+          println(katta)
+          println(katta + 1)
+
+          val kattaLong = 2147483647L
+          println(kattaLong + 1)
+      }
+
+  - callout: life
+    title: Mashinaning spidometri
+    text: |
+      Eski mashinalarda masofa hisoblagichi 6 xonali bo'lardi: 999999 km dan keyin u yana 000000 ga qaytardi. `Int` ham xuddi shunday — joyi tugasa, "aylanib" ketadi. Aholi soni, pul (tiyinlarda) yoki vaqt (millisekundlarda) kabi katta sonlar uchun `Long` ishlating.
+
+  - md: |
+      ### Bir turdan boshqasiga o'tkazish
+
+      Ba'zan bir turdagi qiymatni boshqa turga aylantirish kerak bo'ladi. Masalan, foydalanuvchi kiritgan `"25"` matnini songa aylantirish. Kotlin'da buning uchun `to...()` funksiyalari bor:
+
+  - code: |
+      fun main() {
+          val matn = "25"
+          val son = matn.toInt()
+          println(son + 5)
+
+          println(matn + 5)
+
+          val kasr = 9.99
+          println(kasr.toInt())
+
+          val butun = 7
+          println(butun.toDouble())
+
+          println(butun.toString() + "!")
+      }
+
+  - md: |
+      Diqqat qiling:
+
+      - `matn.toInt() + 5` → `30`: son qo'shildi.
+      - `matn + 5` → `255`: matnga **yopishtirildi**! Matnga biror narsa `+` qilinsa, u matnning oxiriga qo'shiladi.
+      - `9.99.toInt()` → `9`: kasr qismi **yaxlitlanmaydi**, shunchaki **kesib tashlanadi**.
+
+  - md: |
+      ### Matn va sonni qo'shish: tartib muhim!
+
+      `+` ning ma'nosi **chap tomondagi** qiymatga bog'liq:
+
+      - chapda **matn** bo'lsa — yopishtirish: `"Natija: " + 5` → `"Natija: 5"`. Har qanday qiymat matnga qo'shilaveradi.
+      - chapda **son** bo'lsa — qo'shish. Songa matnni qo'shib bo'lmaydi: `5 + " so'm"` — kompilyatsiya xatosi!
+
+  - code: |
+      fun main() {
+          val soat = 2
+          val daqiqa = 15
+          println(soat + " " + daqiqa)
+      }
+    error: true
+
+  - md: |
+      Kompilyator `+` ni son uchun qidirdi va matn qabul qiladigan variantini topa olmadi. Yechimlar:
+
+  - code: |
+      fun main() {
+          val soat = 2
+          val daqiqa = 15
+          println(soat.toString() + " " + daqiqa)
+          println("" + soat + " " + daqiqa)
+          print(soat)
+          print(" ")
+          println(daqiqa)
+      }
+
+  - callout: tip
+    text: |
+      Yana bir, eng qulay usul bor — **satr shablonlari**: `"$soat $daqiqa"`. Ularni satrlar darsida o'rganamiz. Shu paytgacha ikki sonni bitta qatorda chiqarish uchun yuqoridagi usullardan birini ishlating.
+
+  - callout: java
+    text: |
+      Ko'p tillarda (Java, C++) `Int` avtomatik ravishda `Double` ga yoki `Long` ga o'tib ketadi. Kotlin bunday qilmaydi. Turni o'zgartirish uchun doim `toDouble()`, `toLong()` kabi funksiyalarni **ochiq** chaqirasiz. Bu ataylab qilingan: yashirin o'zgarishlar ko'p xatolarga sabab bo'ladi.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = "4"
+            val b = 4
+            println(a + b)
+            println(a.toInt() + b)
+        }
+      options:
+        - "8\n8"
+        - "44\n8"
+        - "44\n44"
+        - "8\n44"
+      why: "`a` — matn, shuning uchun `a + b` matnlarni yopishtiradi: `\"44\"`. `a.toInt()` esa son, `4 + 4 = 8`."
+
+  - callout: mistake
+    text: |
+      `"abc".toInt()` — raqam bo'lmagan matnni songa aylantirib bo'lmaydi. Dastur ishlash paytida **xato bilan to'xtaydi** (`NumberFormatException`). Bunday holatni xavfsiz tekshirishni keyingi bo'limlarda o'rganamiz.
+
+  - md: |
+      ### Xulosa
+
+      - Har bir qiymatning turi bor: `Int`, `Long`, `Double`, `Boolean`, `Char`, `String`.
+      - Kotlin turni qiymatdan o'zi aniqlaydi. Uni ochiq ham yozish mumkin: `val x: Int = 5`.
+      - Turga mos kelmaydigan qiymat berilsa — kompilyatsiya xatosi.
+      - `Int` ≈ 2 milliardgacha, undan kattasi uchun `Long` (`L` qo'shimchasi bilan).
+      - O'tkazish: `toInt()`, `toLong()`, `toDouble()`, `toString()`. `toInt()` kasrni kesadi.
+
+quiz:
+  - choice: "`'7'` qiymatining turi qanday?"
+    options: ["`Int`", "`String`", "`Char`", "`Double`"]
+    answer: 2
+    why: "Bittalik qo'shtirnoq ichidagi bitta belgi — `Char`. `7` — `Int`, `\"7\"` — `String`."
+
+  - choice: Yer yuzidagi odamlar sonini (≈ 8 milliard) saqlash uchun qaysi tur to'g'ri keladi?
+    options: ["`Int`", "`Long`", "`Char`", "`Boolean`"]
+    answer: 1
+    why: "`Int` taxminan 2 milliardgacha sig'diradi. 8 milliard uchun `Long` kerak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(5.8.toInt())
+      }
+    options: ["5", "6", "5.8", "5.0"]
+    why: "`toInt()` kasr qismini yaxlitlamaydi, shunchaki tashlab yuboradi: 5.8 → 5."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = "10"
+          println(x + 1)
+      }
+    options: ["11", "101", "10", "x1"]
+    why: "`x` — `String`. Matnga `+` qilinsa, qo'shilayotgan qiymat matn oxiriga yopishtiriladi: `\"10\" + 1 = \"101\"`."
+
+  - choice: Qaysi qator kompilyatsiya xatosi beradi?
+    options:
+      - "`val a: Double = 2.5`"
+      - "`val b: String = \"5\"`"
+      - "`val c: Int = \"5\"`"
+      - "`val d: Boolean = false`"
+    answer: 2
+    why: "`\"5\"` — `String`, uni `Int` turidagi qutiga joylab bo'lmaydi (type mismatch)."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val n = 3
+          println(n.toDouble())
+      }
+    options: ["3", "3.0", "3.00", "\"3\""]
+    why: "`Double` qiymat doim nuqta bilan chiqadi: `3.0`."
+
+  - fill: "Matnni songa aylantiring, shunda natija `15` bo'ladi."
+    code: |
+      fun main() {
+          val s = "12"
+          println(s.___() + 3)
+      }
+    answer: [toInt, toLong]
+    why: "`s.toInt()` → 12, keyin 12 + 3 = 15."
+
+  - choice: Kotlin'da `val x = 5` yozilganda nima bo'ladi?
+    options:
+      - Xato — tur ko'rsatilmagan
+      - "Kotlin `x` ning turini `Int` deb o'zi aniqlaydi"
+      - "`x` ning turi `String` bo'ladi"
+      - "`x` ning turi keyinroq, birinchi ishlatilganda aniqlanadi"
+    answer: 1
+    why: "Bu *type inference*: tur qiymatdan aniqlanadi va **shu zahoti** qat'iy belgilanadi. Keyin `x` ga matn solib bo'lmaydi."
+
+tasks:
+  - id: explicit
+    title: Turlarni ochiq yozing
+    level: 1
+    text: |
+      Har bir o'zgaruvchini **turini ochiq ko'rsatib** e'lon qiling va chiqaring:
+
+      - `kitoblar` — `Int`, qiymati `12`
+      - `narx` — `Double`, qiymati `24.5`
+      - `bor` — `Boolean`, qiymati `true`
+      - `belgi` — `Char`, qiymati `'Z'`
+
+      Natija:
+
+      ```
+      12
+      24.5
+      true
+      Z
+      ```
+    solution: |
+      fun main() {
+          val kitoblar: Int = 12
+          val narx: Double = 24.5
+          val bor: Boolean = true
+          val belgi: Char = 'Z'
+          println(kitoblar)
+          println(narx)
+          println(bor)
+          println(belgi)
+      }
+    rules:
+      - re: 'kitoblar\s*:\s*Int\b'
+        must: true
+        msg: "`kitoblar: Int` deb turini ko'rsating."
+      - re: 'narx\s*:\s*Double\b'
+        must: true
+        msg: "`narx: Double` deb turini ko'rsating."
+      - re: 'bor\s*:\s*Boolean\b'
+        must: true
+        msg: "`bor: Boolean` deb turini ko'rsating."
+      - re: 'belgi\s*:\s*Char\b'
+        must: true
+        msg: "`belgi: Char` deb turini ko'rsating."
+    hints:
+      - "Namuna: `val kitoblar: Int = 12`."
+      - "`Char` qiymati bittalik qo'shtirnoqda: `'Z'`."
+
+  - id: convert
+    title: Matndan songa
+    level: 1
+    text: |
+      Kodda ikkita matn bor: `val a = "17"` va `val b = "25"`. Ularni **sonlarga aylantirib**, yig'indisini chiqaring:
+
+      ```
+      42
+      ```
+    starter: |
+      fun main() {
+          val a = "17"
+          val b = "25"
+          println(a + b)
+      }
+    solution: |
+      fun main() {
+          val a = "17"
+          val b = "25"
+          println(a.toInt() + b.toInt())
+      }
+    rules:
+      - re: '\b42\b'
+        must: false
+        msg: Javobni qo'lda yozmang — matnlarni songa aylantiring.
+    hints:
+      - "Hozir `a + b` matnlarni yopishtiryapti: `\"1725\"`."
+      - "`a.toInt() + b.toInt()`"
+
+  - id: overflow
+    title: To'lib ketishni tuzating
+    level: 2
+    text: |
+      Dastur bir yildagi soniyalar sonini 100 ga ko'paytirmoqchi (100 yil). Lekin natija noto'g'ri — manfiy son chiqyapti! Sababini tushunib, tuzating. Kutilgan natija:
+
+      ```
+      3153600000
+      ```
+    starter: |
+      fun main() {
+          val yildagiSoniya = 31536000
+          val yuzYil = yildagiSoniya * 100
+          println(yuzYil)
+      }
+    solution: |
+      fun main() {
+          val yildagiSoniya = 31536000L
+          val yuzYil = yildagiSoniya * 100
+          println(yuzYil)
+      }
+    rules:
+      - re: '3153600000'
+        must: false
+        msg: Javobni qo'lda yozmang — turni to'g'rilang.
+    hints:
+      - "`Int` ga ≈ 2 milliardgacha sig'adi. Natija esa 3 milliarddan katta."
+      - "Sonning oxiriga `L` qo'shsangiz, u `Long` bo'ladi: `31536000L`."
+
+  - id: chars
+    title: Belgi va matn
+    level: 2
+    text: |
+      `val bosh: Char = 'K'` va `val qolgan: String = "otlin"` berilgan. Ularni birlashtirib `Kotlin` so'zini chiqaring, keyin oxiriga undov belgisini qo'shib `Kotlin!` ni chiqaring:
+
+      ```
+      Kotlin
+      Kotlin!
+      ```
+    starter: |
+      fun main() {
+          val bosh: Char = 'K'
+          val qolgan: String = "otlin"
+
+      }
+    solution: |
+      fun main() {
+          val bosh: Char = 'K'
+          val qolgan: String = "otlin"
+          val soz = bosh.toString() + qolgan
+          println(soz)
+          println(soz + "!")
+      }
+    rules:
+      - re: '\bbosh\b[\s\S]*\bbosh\b'
+        must: true
+        msg: "`Kotlin` so'zini to'g'ridan-to'g'ri yozmang — `bosh` va `qolgan` ni birlashtiring."
+      - re: '\bqolgan\b[\s\S]*\bqolgan\b'
+        must: true
+        msg: "`Kotlin` so'zini to'g'ridan-to'g'ri yozmang — `bosh` va `qolgan` ni birlashtiring."
+    hints:
+      - "`Char` ni matnga aylantirish: `bosh.toString()`."
+      - "`bosh.toString() + qolgan` — `\"Kotlin\"`."
+
+  - id: average
+    title: O'rtacha baho
+    level: 3
+    bonus: true
+    text: |
+      O'quvchining uch bahosi bor: `val a = 5`, `val b = 4`, `val c = 4` (hammasi `Int`). Ularning o'rtachasini **kasr son** sifatida chiqaring:
+
+      ```
+      4.333333333333333
+      ```
+
+      Ehtiyot bo'ling: `(a + b + c) / 3` butun son bo'linmasini beradi — `4`.
+    starter: |
+      fun main() {
+          val a = 5
+          val b = 4
+          val c = 4
+          println((a + b + c) / 3)
+      }
+    solution: |
+      fun main() {
+          val a = 5
+          val b = 4
+          val c = 4
+          println((a + b + c).toDouble() / 3)
+      }
+    rules:
+      - re: '4\.3'
+        must: false
+        msg: Javobni qo'lda yozmang.
+    hints:
+      - "Ikki `Int` ning bo'linmasi — `Int`. Kasr natija olish uchun kamida bittasi `Double` bo'lishi kerak."
+      - "`(a + b + c).toDouble() / 3`"

@@ -1,0 +1,91 @@
+id: 177
+slug: remove-k-digits
+difficulty: medium
+tags: [string, stack, monotonic-stack, greedy]
+title:
+  uz: K ta raqamni o'chirish
+  en: Remove K Digits
+function:
+  name: removeKdigits
+  params:
+    - {name: num, type: string}
+    - {name: k, type: int}
+  returns: string
+statement:
+  uz: |
+    Manfiy bo'lmagan butun son satr ko'rinishida `num` va butun son `k` berilgan. `num` dan roppa-rosa `k` ta raqamni o'chirib, hosil bo'ladigan **eng kichik** sonni qaytaring.
+
+    Qolgan raqamlar tartibi o'zgarmaydi. Javobda boshidagi nollar bo'lmasligi kerak; hamma raqamlar o'chsa yoki faqat nollar qolsa, `"0"` qaytaring.
+  en: |
+    You are given a non-negative integer `num` as a string and an integer `k`. Remove exactly `k` digits from `num` and return the **smallest** number that remains.
+
+    The remaining digits keep their order. The answer must have no leading zeros; if all digits are removed or only zeros remain, return `"0"`.
+constraints:
+  - "1 <= k <= num.length <= 10^5"
+  - "num consists of digits only"
+  - "num has no leading zeros except the number 0 itself"
+examples:
+  - input: {num: "1432219", k: 3}
+    explanation:
+      uz: "4, 3 va bitta 2 ni o'chirsak, \"1219\" qoladi."
+      en: "Removing 4, 3 and one 2 leaves \"1219\"."
+  - input: {num: "10200", k: 1}
+    explanation:
+      uz: "1 o'chirilsa, \"0200\" qoladi; boshidagi nol tashlanadi — \"200\"."
+      en: "Removing 1 leaves \"0200\"; the leading zero is dropped — \"200\"."
+  - input: {num: "10", k: 2}
+hints:
+  - uz: "Faqat bitta raqam o'chirish kerak bo'lsa, qaysi birini o'chirish foydali? Chapdan qarab chiqing: qaysi joyda raqam keyingisidan katta?"
+    en: "If you had to remove just one digit, which one should go? Look from the left: where is a digit bigger than the next one?"
+  - uz: "Raqamlarni stekka qo'ying. Yangi raqam stek tepasidagidan kichik bo'lsa va hali o'chirish huquqi bo'lsa, tepadagini olib tashlang."
+    en: "Push the digits onto a stack. While the new digit is smaller than the top and removals are left, pop the top."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Bitta raqamni o'chirish
+    Uzunligi bir xil sonlardan qaysi biri kichik ekanini **chapdan birinchi farq qiladigan** raqam hal qiladi. Shuning uchun bitta raqam o'chirishda chapdan boshlab birinchi "cho'qqini" — o'zidan keyingi raqamdan **katta** bo'lgan birinchi raqamni o'chiramiz. Masalan, `1432219` da bu 4: `132219`. Agar raqamlar o'smaydigan joy bo'lmasa (`12345`), oxirgi raqam o'chiriladi.
+
+    ### `k` marta — monoton stek bilan
+    Bu qadamni `k` marta qayta-qayta bajarish O(n·k) bo'ladi. Uni bitta o'tishda qilish mumkin: raqamlarni chapdan o'ngga stekka qo'yamiz va stekni **kamaymaydigan** holda saqlaymiz.
+
+    Har bir yangi raqam `d` uchun: stek tepasi `d` dan **katta** bo'lsa va `k > 0` bo'lsa, tepadagini olib tashlaymiz (`k--`). Shuni takrorlaymiz, keyin `d` ni qo'yamiz.
+
+    ### Oxirgi tozalash
+    - Agar `k` hali tugamagan bo'lsa (raqamlar o'sib borgan), stek oxiridan yana `k` ta raqamni olib tashlaymiz — eng kattalari oxirida.
+    - Boshidagi nollarni tashlaymiz.
+    - Hech narsa qolmasa — `"0"`.
+
+    ### Misolda
+    `"1432219"`, `k = 3`:
+    - 1 → `[1]`; 4 → `[1, 4]`; 3 < 4 → 4 o'chadi → `[1, 3]`; 2 < 3 → 3 o'chadi → `[1, 2]`;
+    - 2 → `[1, 2, 2]`; 1 < 2 → 2 o'chadi (`k = 0`) → `[1, 2, 1]`; 9 → `[1, 2, 1, 9]`.
+
+    Javob **"1219"**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir raqam stekka bir marta kiradi va ko'pi bilan bir marta chiqadi.
+    - Xotira: **O(n)**.
+  en: |
+    ### Removing one digit
+    Of two numbers with the same length, the smaller one is decided by the **first digit from the left where they differ**. So to remove one digit, we remove the first "peak" from the left — the first digit that is **bigger** than the digit after it. In `1432219` that is 4: `132219`. If there is no such place (`12345`), the last digit goes.
+
+    ### `k` times — with a monotonic stack
+    Repeating that step `k` times costs O(n·k). It can be done in one pass: push the digits from left to right onto a stack and keep the stack **non-decreasing**.
+
+    For each new digit `d`: while the top of the stack is **bigger** than `d` and `k > 0`, pop the top (`k--`). Then push `d`.
+
+    ### Final clean-up
+    - If `k` is not used up (the digits kept growing), remove `k` more digits from the end of the stack — the biggest ones are there.
+    - Drop the leading zeros.
+    - If nothing is left — `"0"`.
+
+    ### Walkthrough
+    `"1432219"`, `k = 3`:
+    - 1 → `[1]`; 4 → `[1, 4]`; 3 < 4 → pop 4 → `[1, 3]`; 2 < 3 → pop 3 → `[1, 2]`;
+    - 2 → `[1, 2, 2]`; 1 < 2 → pop 2 (`k = 0`) → `[1, 2, 1]`; 9 → `[1, 2, 1, 9]`.
+
+    The answer is **"1219"**.
+
+    ### Complexity
+    - Time: **O(n)** — every digit is pushed once and popped at most once.
+    - Space: **O(n)**.

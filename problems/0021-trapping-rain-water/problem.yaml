@@ -1,0 +1,131 @@
+id: 21
+slug: trapping-rain-water
+difficulty: hard
+tags: [array, two-pointers, monotonic-stack, dp]
+title:
+  uz: Yomg'ir suvini yig'ish
+  en: Trapping Rain Water
+function:
+  name: trap
+  params:
+    - {name: height, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    `n` ta manfiy bo'lmagan son berilgan — ular kengligi `1` bo'lgan ustunlar balandligi. Yomg'irdan keyin ustunlar orasida **qancha suv to'planib qoladi**?
+
+    Suv faqat ikki tomondan balandroq ustunlar bilan o'ralgan joylarda turadi; massivning chetlaridan tashqariga oqib ketadi.
+
+    ![height = [0,1,0,2,1,0,1,3,2,1,2,1]: kulrang — ustunlar, ko'k — to'plangan suv (6 birlik)](img/trap.webp)
+  en: |
+    Given `n` non-negative integers — the heights of bars of width `1` — compute **how much water is trapped** between the bars after it rains.
+
+    Water only stays where it is enclosed by taller bars on both sides; it flows off past the ends of the array.
+
+    ![height = [0,1,0,2,1,0,1,3,2,1,2,1]: grey — bars, blue — trapped water (6 units)](img/trap.webp)
+constraints:
+  - "1 <= height.length <= 10^5"
+  - "0 <= height[i] <= 2 * 10^4"
+examples:
+  - input: {height: [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]}
+    explanation:
+      uz: 'Suv indeks 2 (1 birlik), indeks 4 (1), indeks 5 (2), indeks 6 (1) va indeks 9 (1) ustida turadi — jami 6.'
+      en: 'Water sits above index 2 (1 unit), index 4 (1), index 5 (2), index 6 (1) and index 9 (1) — 6 in total.'
+  - input: {height: [4, 2, 0, 3, 2, 5]}
+hints:
+  - uz: Bitta ustunga qarang. Uning ustida qancha suv turadi? Bu nimaga bog'liq?
+    en: Look at a single bar. How much water stands above it? What does it depend on?
+  - uz: 'Suv sathi = min(chapdagi eng baland, o''ngdagi eng baland). Ustun ustidagi suv = suv sathi − ustun balandligi.'
+    en: 'Water level = min(tallest on the left, tallest on the right). Water above a bar = level − bar height.'
+  - uz: Ikki ko'rsatkich bilan ikki chetdan yursangiz, qo'shimcha massivlarsiz ham bo'ladi. Qaysi tomonni siljitish kerak?
+    en: With two pointers walking in from both ends you need no extra arrays. Which side should move?
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Bitta ustunga e'tibor bering
+    `i`-ustun ustida suv qancha balandlikkacha ko'tariladi? Suv chap tomondagi **eng baland** ustun va o'ng tomondagi **eng baland** ustundan qaysi biri **pastroq** bo'lsa, shu sathgacha turadi (pastroq devordan oqib ketadi):
+
+    > suv[i] = min(maxChap[i], maxO'ng[i]) − height[i]
+
+    Bu yerda `maxChap[i]` — `0..i` dagi eng baland ustun (ustunning o'zi ham kiradi, shuning uchun natija hech qachon manfiy bo'lmaydi).
+
+    ### 1-yechim: ikkita yordamchi massiv — O(n) xotira
+    `maxChap` ni chapdan o'ngga, `maxO'ng` ni o'ngdan chapga bir marta o'tib hisoblaymiz, keyin formulani yig'amiz. Bu allaqachon tez yechim.
+
+    ### 2-yechim: ikki ko'rsatkich — O(1) xotira
+    `left = 0`, `right = n - 1` dan boshlaymiz va `leftMax`, `rightMax` ni yuritamiz.
+
+    Asosiy kuzatish: agar `height[left] < height[right]` bo'lsa, `left` uchun o'ng tomonda **kamida** `height[right]` balandlikdagi devor bor. Demak, `left` ustidagi suv faqat `leftMax` ga bog'liq — `rightMax` aniq undan kichik emas. Shuning uchun `left` ni hisoblab, oldinga suramiz. Teskari holatda — `right` ni.
+
+    ### Qadamlar
+    1. `left = 0`, `right = n - 1`, `leftMax = rightMax = 0`, `water = 0`.
+    2. `left < right` ekan:
+       - agar `height[left] < height[right]`:
+         - `leftMax = max(leftMax, height[left])`;
+         - `water += leftMax - height[left]`; `left++`;
+       - aks holda:
+         - `rightMax = max(rightMax, height[right])`;
+         - `water += rightMax - height[right]`; `right--`.
+    3. `water` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `height = [4, 2, 0, 3, 2, 5]`
+
+    | left | right | taqqoslash | yangilangan max | qo'shildi | water |
+    |---|---|---|---|---|---|
+    | 0 | 5 | 4 < 5 | leftMax = 4 | 0 | 0 |
+    | 1 | 5 | 2 < 5 | leftMax = 4 | 2 | 2 |
+    | 2 | 5 | 0 < 5 | leftMax = 4 | 4 | 6 |
+    | 3 | 5 | 3 < 5 | leftMax = 4 | 1 | 7 |
+    | 4 | 5 | 2 < 5 | leftMax = 4 | 2 | **9** |
+
+    ### Ko'p uchraydigan xato
+    Har bir ustun uchun chap va o'ngdagi maksimumni **har safar qaytadan** qidirish — **O(n²)**. Maksimumlarni bir marta hisoblab saqlang (1-yechim) yoki ikki ko'rsatkichdan foydalaning (2-yechim).
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Focus on one bar
+    How high does water rise above bar `i`? It rises up to whichever is **lower** of the **tallest** bar on its left and the **tallest** bar on its right (it spills over the lower wall):
+
+    > water[i] = min(maxLeft[i], maxRight[i]) − height[i]
+
+    Here `maxLeft[i]` is the tallest bar in `0..i` (the bar itself included, so the result is never negative).
+
+    ### Solution 1: two helper arrays — O(n) space
+    Compute `maxLeft` in one pass left to right and `maxRight` right to left, then sum the formula. This is already fast.
+
+    ### Solution 2: two pointers — O(1) space
+    Start with `left = 0`, `right = n - 1` and keep `leftMax`, `rightMax`.
+
+    The key observation: if `height[left] < height[right]`, there is a wall of **at least** `height[right]` on the right of `left`. So the water above `left` depends only on `leftMax` — `rightMax` is surely not smaller. So we settle `left` and move it forward. Otherwise we settle `right`.
+
+    ### Steps
+    1. `left = 0`, `right = n - 1`, `leftMax = rightMax = 0`, `water = 0`.
+    2. While `left < right`:
+       - if `height[left] < height[right]`:
+         - `leftMax = max(leftMax, height[left])`;
+         - `water += leftMax - height[left]`; `left++`;
+       - else:
+         - `rightMax = max(rightMax, height[right])`;
+         - `water += rightMax - height[right]`; `right--`.
+    3. Return `water`.
+
+    ### Walkthrough
+    `height = [4, 2, 0, 3, 2, 5]`
+
+    | left | right | compare | updated max | added | water |
+    |---|---|---|---|---|---|
+    | 0 | 5 | 4 < 5 | leftMax = 4 | 0 | 0 |
+    | 1 | 5 | 2 < 5 | leftMax = 4 | 2 | 2 |
+    | 2 | 5 | 0 < 5 | leftMax = 4 | 4 | 6 |
+    | 3 | 5 | 3 < 5 | leftMax = 4 | 1 | 7 |
+    | 4 | 5 | 2 < 5 | leftMax = 4 | 2 | **9** |
+
+    ### A common mistake
+    Searching for the left and right maximum **again for every bar** is **O(n²)**. Compute the maxima once (solution 1) or use two pointers (solution 2).
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

@@ -1,0 +1,117 @@
+id: 25
+slug: container-with-most-water
+difficulty: medium
+tags: [array, two-pointers, greedy]
+title:
+  uz: Eng ko'p suv sig'adigan idish
+  en: Container With Most Water
+function:
+  name: maxArea
+  params:
+    - {name: height, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    `n` ta vertikal chiziq berilgan: `i`-chiziq `(i, 0)` nuqtadan `(i, height[i])` nuqtagacha boradi.
+
+    Ikkita chiziqni tanlang — ular yerdagi (x o'qi) bilan birga **idish** hosil qiladi. Idishga sig'adigan **eng ko'p suv** miqdorini qaytaring.
+
+    Idishni qiyshaytirib bo'lmaydi: suv sathi ikki chiziqning **pastrog'i**gacha ko'tariladi. Suv miqdori = kenglik × balandlik.
+
+    ![height = [1,8,6,2,5,4,8,3,7] uchun eng yaxshi idish: 1- va 8-chiziqlar, suv 7 × 7 = 49](img/container.webp)
+  en: |
+    You are given `n` vertical lines: line `i` goes from `(i, 0)` to `(i, height[i])`.
+
+    Pick two lines — together with the ground (the x-axis) they form a **container**. Return the **largest amount of water** a container can hold.
+
+    The container cannot be tilted: water rises up to the **lower** of the two lines. Water = width × height.
+
+    ![The best container for height = [1,8,6,2,5,4,8,3,7]: lines 1 and 8, water 7 × 7 = 49](img/container.webp)
+constraints:
+  - "2 <= height.length <= 10^5"
+  - "0 <= height[i] <= 10^4"
+examples:
+  - input: {height: [1, 8, 6, 2, 5, 4, 8, 3, 7]}
+    explanation:
+      uz: 1- va 8-indeksdagi chiziqlar (balandligi 8 va 7). Kenglik 8 − 1 = 7, balandlik min(8, 7) = 7, suv 49.
+      en: Lines at indices 1 and 8 (heights 8 and 7). Width 8 − 1 = 7, height min(8, 7) = 7, water 49.
+  - input: {height: [1, 1]}
+hints:
+  - uz: Barcha juftliklarni tekshirish O(n²) — juda sekin. Eng keng idishdan (ikki chetdagi chiziqlar) boshlang.
+    en: Checking all pairs is O(n²) — too slow. Start with the widest container (the two outermost lines).
+  - uz: 'Qaysi chiziqni ichkariga surish kerak: balandinimi yoki pastinimi? Pastini qoldirsangiz, idish kattalashishi mumkinmi?'
+    en: 'Which line should move inward: the taller or the shorter one? Can the container ever grow if you keep the shorter one?'
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Sekin yechim
+    Barcha `(i, j)` juftliklarni tekshirish — **O(n²)**. `n = 10⁵` uchun 5·10⁹ juftlik — juda ko'p.
+
+    ### G'oya: ikki chetdan boshlab, pastini suring
+    `left = 0`, `right = n − 1` — eng **keng** idish. Uning suvi: `(right − left) × min(height[left], height[right])`.
+
+    Endi bitta chiziqni ichkariga surishimiz kerak. Qaysi birini?
+
+    Faraz qiling, `height[left] < height[right]`. `left` ni **joyida qoldirib**, `right` ni qayerga surmaylik, idish:
+    - **torroq** bo'ladi (kenglik kamayadi);
+    - **balandroq bo'la olmaydi** — suv sathi baribir `height[left]` dan oshmaydi.
+
+    Demak, `left` chizig'i bilan bundan yaxshi idish **yo'q** — uni tashlab, `left++` qilamiz. Har qadamda bitta chiziq "yopiladi", shuning uchun `n − 1` qadamda tugaydi.
+
+    ### Qadamlar
+    1. `left = 0`, `right = n − 1`, `best = 0`.
+    2. `left < right` ekan:
+       - `best = max(best, (right − left) × min(height[left], height[right]))`;
+       - agar `height[left] < height[right]` — `left++`, aks holda `right--`.
+    3. `best` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`
+
+    | left | right | suv | qaysi suriladi | best |
+    |---|---|---|---|---|
+    | 0 (1) | 8 (7) | 8 × 1 = 8 | left | 8 |
+    | 1 (8) | 8 (7) | 7 × 7 = 49 | right | **49** |
+    | 1 (8) | 7 (3) | 6 × 3 = 18 | right | 49 |
+    | 1 (8) | 6 (8) | 5 × 8 = 40 | right | 49 |
+    | ... | | | | 49 |
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har qadamda ko'rsatkichlardan biri siljiydi.
+    - Xotira: **O(1)**.
+  en: |
+    ### Slow solution
+    Checking every pair `(i, j)` is **O(n²)** — 5·10⁹ pairs for `n = 10⁵`. Far too many.
+
+    ### Idea: start at the ends, move the shorter line
+    `left = 0`, `right = n − 1` is the **widest** container. Its water: `(right − left) × min(height[left], height[right])`.
+
+    Now one line has to move inward. Which one?
+
+    Suppose `height[left] < height[right]`. If we **keep** `left`, wherever `right` moves the container:
+    - gets **narrower** (the width shrinks);
+    - **cannot get taller** — the water level never exceeds `height[left]`.
+
+    So there is **no** better container that uses the `left` line — we drop it with `left++`. Each step "closes" one line, so it ends after `n − 1` steps.
+
+    ### Steps
+    1. `left = 0`, `right = n − 1`, `best = 0`.
+    2. While `left < right`:
+       - `best = max(best, (right − left) × min(height[left], height[right]))`;
+       - if `height[left] < height[right]`, `left++`, otherwise `right--`.
+    3. Return `best`.
+
+    ### Walkthrough
+    `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`
+
+    | left | right | water | moves | best |
+    |---|---|---|---|---|
+    | 0 (1) | 8 (7) | 8 × 1 = 8 | left | 8 |
+    | 1 (8) | 8 (7) | 7 × 7 = 49 | right | **49** |
+    | 1 (8) | 7 (3) | 6 × 3 = 18 | right | 49 |
+    | 1 (8) | 6 (8) | 5 × 8 = 40 | right | 49 |
+    | ... | | | | 49 |
+
+    ### Complexity
+    - Time: **O(n)** — one pointer moves at every step.
+    - Space: **O(1)**.

@@ -1,0 +1,107 @@
+id: 24
+slug: climbing-stairs
+difficulty: easy
+tags: [dp, math, recursion]
+title:
+  uz: Zinapoyaga chiqish
+  en: Climbing Stairs
+function:
+  name: climbStairs
+  params:
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    ![Bola zinapoyadan bir yoki ikki pog'onadan chiqmoqda](img/stairs.webp)
+
+    Siz `n` ta pog'onali zinapoyaning pastida turibsiz. Har bir qadamda **1 ta** yoki **2 ta** pog'ona yuqoriga chiqishingiz mumkin.
+
+    Eng yuqori pog'onaga necha **xil usulda** chiqish mumkin? Usullar qadamlar ketma-ketligi bilan farqlanadi: `1 + 2` va `2 + 1` — ikki xil usul.
+  en: |
+    ![A child climbing stairs one or two steps at a time](img/stairs.webp)
+
+    You are at the bottom of a staircase with `n` steps. Each move takes you up **1** or **2** steps.
+
+    In how many **distinct ways** can you reach the top? Ways differ by the order of moves: `1 + 2` and `2 + 1` are two different ways.
+constraints:
+  - "1 <= n <= 45"
+examples:
+  - input: {n: 2}
+    explanation:
+      uz: 'Ikki usul: 1 + 1 yoki 2.'
+      en: 'Two ways: 1 + 1 or 2.'
+  - input: {n: 3}
+    explanation:
+      uz: 'Uch usul: 1 + 1 + 1, 1 + 2, 2 + 1.'
+      en: 'Three ways: 1 + 1 + 1, 1 + 2, 2 + 1.'
+hints:
+  - uz: '`n`-pog''onaga oxirgi qadam qayerdan qo''yiladi? Faqat ikki variant bor.'
+    en: Where does the last move to step `n` start from? There are only two options.
+  - uz: 'usullar(n) = usullar(n − 1) + usullar(n − 2). Bu qaysi mashhur ketma-ketlik?'
+    en: 'ways(n) = ways(n − 1) + ways(n − 2). Which famous sequence is this?'
+  - uz: Oddiy rekursiya bir xil qiymatlarni qayta-qayta hisoblaydi. Natijalarni eslab qoling yoki pastdan yuqoriga hisoblang.
+    en: Plain recursion recomputes the same values again and again. Remember results or compute bottom-up.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: oxirgi qadamga qarang
+    `n`-pog'onaga chiqishning har qanday usuli **oxirgi qadam** bilan tugaydi. U faqat ikki xil bo'lishi mumkin:
+    - `n − 1`-pog'onadan **1 qadam** — bunday usullar soni `usullar(n − 1)`;
+    - `n − 2`-pog'onadan **2 qadam** — bunday usullar soni `usullar(n − 2)`.
+
+    Bu ikki guruh kesishmaydi va birgalikda barcha usullarni qamraydi. Demak:
+
+    > usullar(n) = usullar(n − 1) + usullar(n − 2)
+
+    Boshlang'ich qiymatlar: `usullar(1) = 1`, `usullar(2) = 2`. Bu — Fibonachchi ketma-ketligi!
+
+    ### Nega oddiy rekursiya sekin?
+    `f(n)` ni hisoblash uchun `f(n−1)` va `f(n−2)` chaqiriladi, ular esa yana ikkitadan... Chaqiruvlar soni har qadamda deyarli ikki baravar o'sadi — `n = 45` da milliardlab chaqiruv. Holbuki turli qiymatlar atigi 45 ta! Har birini **bir marta** hisoblash kifoya.
+
+    ### Qadamlar (pastdan yuqoriga)
+    1. Agar `n <= 2` — `n` ni qaytaring.
+    2. `a = 1` (1-pog'ona), `b = 2` (2-pog'ona).
+    3. `i = 3 .. n` uchun: `c = a + b`, keyin `a = b`, `b = c`.
+    4. `b` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    | n | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|
+    | usullar | 1 | 2 | 3 | 5 | 8 | 13 |
+
+    Masalan, `usullar(5) = usullar(4) + usullar(3) = 5 + 3 = 8`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — faqat oxirgi ikki qiymat saqlanadi.
+  en: |
+    ### Idea: look at the last move
+    Every way to reach step `n` ends with a **last move**. It can only be one of two kinds:
+    - **1 step** from step `n − 1` — there are `ways(n − 1)` such ways;
+    - **2 steps** from step `n − 2` — there are `ways(n − 2)` such ways.
+
+    The two groups do not overlap and together cover every way. So:
+
+    > ways(n) = ways(n − 1) + ways(n − 2)
+
+    Starting values: `ways(1) = 1`, `ways(2) = 2`. It is the Fibonacci sequence!
+
+    ### Why is plain recursion slow?
+    Computing `f(n)` calls `f(n−1)` and `f(n−2)`, each of which calls two more... The number of calls almost doubles at every level — billions of calls for `n = 45`. Yet there are only 45 different values! Computing each **once** is enough.
+
+    ### Steps (bottom-up)
+    1. If `n <= 2`, return `n`.
+    2. `a = 1` (step 1), `b = 2` (step 2).
+    3. For `i = 3 .. n`: `c = a + b`, then `a = b`, `b = c`.
+    4. Return `b`.
+
+    ### Walkthrough
+    | n | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|
+    | ways | 1 | 2 | 3 | 5 | 8 | 13 |
+
+    For example, `ways(5) = ways(4) + ways(3) = 5 + 3 = 8`.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — only the last two values are kept.

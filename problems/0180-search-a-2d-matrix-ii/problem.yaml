@@ -1,0 +1,90 @@
+id: 180
+slug: search-a-2d-matrix-ii
+difficulty: medium
+tags: [array, binary-search, matrix, divide-and-conquer]
+title:
+  uz: Matritsada qidirish II
+  en: Search a 2D Matrix II
+function:
+  name: searchMatrix
+  params:
+    - {name: matrix, type: "int[][]"}
+    - {name: target, type: int}
+  returns: bool
+statement:
+  uz: |
+    `m × n` o'lchamli `matrix` berilgan:
+    - har bir qator chapdan o'ngga **o'sib** boradi,
+    - har bir ustun yuqoridan pastga **o'sib** boradi.
+
+    `target` soni matritsada bormi? Bor bo'lsa `true`, aks holda `false` qaytaring.
+
+    Diqqat: "Matritsada qidirish" masalasidan farqli, keyingi qator oldingisidan keyin boshlanishi shart emas — matritsani bitta saralangan massiv deb o'qib bo'lmaydi.
+
+    ![O'ng yuqori burchakdan: 15, 11, 7 — chapga; 4 — pastga; 5 topildi](img/staircase.webp)
+  en: |
+    You are given an `m × n` `matrix`:
+    - every row **increases** from left to right,
+    - every column **increases** from top to bottom.
+
+    Is the number `target` in the matrix? Return `true` if it is, otherwise `false`.
+
+    Note: unlike "Search a 2D Matrix", a row does not have to start after the previous one ends — the matrix cannot be read as one sorted array.
+
+    ![From the top-right corner: 15, 11, 7 — left; 4 — down; 5 is found](img/staircase.webp)
+constraints:
+  - "1 <= m, n <= 300"
+  - "-10^9 <= matrix[i][j], target <= 10^9"
+  - "all values in a row are distinct and increasing; the same for every column"
+examples:
+  - input: {matrix: [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target: 5}
+  - input: {matrix: [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target: 20}
+hints:
+  - uz: "Qaysi burchakdan boshlash qulay? Chap yuqori burchakda ikkala yo'nalish ham o'sadi — tanlab bo'lmaydi."
+    en: "Which corner is a good start? In the top-left corner both directions grow — there is no choice to make."
+  - uz: "O'ng yuqori burchakdan boshlang: chapga yurish kamaytiradi, pastga yurish oshiradi. Har bir taqqoslash bitta qator yoki ustunni chiqarib tashlaydi."
+    en: "Start in the top-right corner: going left makes values smaller, going down makes them bigger. Every comparison drops one row or one column."
+complexity: {time: "O(m + n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Nega oddiy ikkilik qidiruv yetmaydi
+    Har bir qatorda ikkilik qidiruv qilish mumkin — O(m log n). Bu yaxshi, lekin matritsaning ikkala yo'nalishda saralanganidan to'liq foydalanmaydi.
+
+    ### O'ng yuqori burchakdan "zinapoya"
+    `(0, n − 1)` katakdan boshlaymiz. Bu katak — o'z qatorining eng kattasi va o'z ustunining eng kichigi. Uni `target` bilan taqqoslaymiz:
+    - teng — topildi, `true`;
+    - `target` dan **katta** — bu ustunning qolgan hamma elementlari undan ham katta, ustunni tashlaymiz: chapga o'tamiz;
+    - `target` dan **kichik** — bu qatorning chapdagi hamma elementlari undan ham kichik, qatorni tashlaymiz: pastga o'tamiz.
+
+    Matritsadan chiqib ketsak — `target` yo'q.
+
+    ### Nega to'g'ri?
+    Har bir qadamda biz faqat `target` bo'la olmaydigan qator yoki ustunni tashlaymiz. Shuning uchun `target` bor bo'lsa, u doim qolgan "to'rtburchak" ichida qoladi va yo'l albatta unga yetib keladi.
+
+    ### Misolda
+    `target = 5`: 15 > 5 → chapga; 11 → chapga; 7 → chapga; 4 < 5 → pastga; 5 — topildi.
+
+    ### Murakkablik
+    - Vaqt: **O(m + n)** — har qadamda qator yoki ustun kamayadi.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why plain binary search is not enough
+    Binary search in every row works — O(m log n). It is fine, but it does not fully use that the matrix is sorted in both directions.
+
+    ### A "staircase" from the top-right corner
+    Start at cell `(0, n − 1)`. This cell is the largest in its row and the smallest in its column. Compare it with `target`:
+    - equal — found, `true`;
+    - **bigger** than `target` — every other element of this column is bigger still, drop the column: move left;
+    - **smaller** than `target` — every element to its left in this row is smaller still, drop the row: move down.
+
+    If we leave the matrix — `target` is not there.
+
+    ### Why it is correct
+    Each step drops only a row or a column that cannot contain `target`. So if `target` exists, it always stays in the remaining "rectangle", and the walk is sure to reach it.
+
+    ### Walkthrough
+    `target = 5`: 15 > 5 → left; 11 → left; 7 → left; 4 < 5 → down; 5 — found.
+
+    ### Complexity
+    - Time: **O(m + n)** — each step removes a row or a column.
+    - Space: **O(1)**.

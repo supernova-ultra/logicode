@@ -1,0 +1,83 @@
+id: 91
+slug: burst-balloons
+difficulty: hard
+tags: [array, dp]
+title:
+  uz: Sharlarni yorish
+  en: Burst Balloons
+function:
+  name: maxCoins
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Qatorda `n` ta shar turibdi, `i`-sharda `nums[i]` soni yozilgan. Sharlarni birma-bir yorasiz. `i`-sharni yorganingizda `left · nums[i] · right` tanga olasiz, bu yerda `left` va `right` — shu paytda undan chapda va o'ngda turgan **eng yaqin** yorilmagan sharlarning sonlari. Qo'shni shar bo'lmasa, uning o'rniga `1` olinadi.
+
+    Hamma sharlarni yorib, ko'pi bilan nechta tanga yig'ish mumkin?
+
+    ![Oxirgi yoriladigan shar k ni tanlasak, chap va o'ng qismlar bir-biriga ta'sir qilmaydi](img/balloons.webp)
+  en: |
+    `n` balloons stand in a row, balloon `i` showing the number `nums[i]`. You burst them one by one. Bursting balloon `i` gives `left · nums[i] · right` coins, where `left` and `right` are the numbers on the **nearest** unburst balloons to its left and right at that moment. A missing neighbour counts as `1`.
+
+    What is the largest number of coins you can collect by bursting all of them?
+
+    ![If we choose the balloon k that bursts last, the left and right parts do not affect each other](img/balloons.webp)
+constraints:
+  - "1 <= nums.length <= 300"
+  - "0 <= nums[i] <= 100"
+examples:
+  - input: {nums: [3, 1, 5, 8]}
+    explanation:
+      uz: "[3,1,5,8] → [3,5,8] → [3,8] → [8] → []: 3·1·5 + 3·5·8 + 1·3·8 + 1·8·1 = 15 + 120 + 24 + 8 = 167."
+      en: "[3,1,5,8] → [3,5,8] → [3,8] → [8] → []: 3·1·5 + 3·5·8 + 1·3·8 + 1·8·1 = 15 + 120 + 24 + 8 = 167."
+  - input: {nums: [1, 5]}
+hints:
+  - uz: Qaysi sharni **birinchi** yorishni tanlash qiyin — qo'shnilar o'zgarib boradi. Qaysi shar **oxirgi** yorilishini tanlab ko'ring.
+    en: Choosing which balloon bursts **first** is hard — the neighbours keep changing. Try choosing which balloon bursts **last**.
+  - uz: Massivning ikki chetiga `1` qo'shing. `dp[l][r]` — `l` va `r` orasidagi (ikkalasini qo'shmagan holda) sharlarni yorishdan eng ko'p tanga.
+    en: Add `1` at both ends of the array. `dp[l][r]` — the most coins for bursting the balloons strictly between `l` and `r`.
+complexity: {time: "O(n³)", space: "O(n²)"}
+editorial:
+  uz: |
+    ### Nega "birinchi yorilgan" yondashuvi qiyin?
+    Sharni yorgandan keyin uning qo'shnilari bir-biriga qo'shni bo'lib qoladi — chap va o'ng qismlar aralashib ketadi, kichik masalalarga ajratib bo'lmaydi.
+
+    ### G'oya: oxirgi yorilgan shar
+    Chetlarga `1` qo'shamiz: `a = [1] + nums + [1]`. `dp[l][r]` — `l` va `r` orasidagi sharlarni (`l` va `r` ning o'zi yorilmaydi) yorib olinadigan eng ko'p tanga.
+
+    Oraliqda **oxirgi** yoriladigan shar `k` bo'lsin. U yorilganda qo'shnilari aynan `l` va `r` — chunki oraliqdagi boshqa hamma shar allaqachon yorilgan. Shuning uchun:
+
+    `dp[l][r] = max over k (dp[l][k] + a[l] · a[k] · a[r] + dp[k][r])`
+
+    `k` dan chapdagi va o'ngdagi qismlar bir-biriga ta'sir qilmaydi — `k` ular orasida "devor" bo'lib turadi.
+
+    Oraliqlarni **qisqasidan uzuniga** qarab hisoblaymiz. Javob — `dp[0][n + 1]`.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [3, 1, 5, 8]` → `a = [1, 3, 1, 5, 8, 1]`. Eng yaxshisi — oxirida `8` ni yorish: `dp[0][4] + 1 · 8 · 1 + dp[4][5]`, bu yerda `dp[0][4] = 159` (`[3, 1, 5]` ni `8` va chetdagi `1` orasida yorish). Jami **167**.
+
+    ### Murakkablik
+    - Vaqt: **O(n³)** — `n = 300` da taxminan 4.5·10^6 amal.
+    - Xotira: **O(n²)**.
+  en: |
+    ### Why is "burst first" hard?
+    After a balloon bursts, its neighbours become neighbours of each other — the left and right parts get mixed and cannot be split into smaller problems.
+
+    ### Idea: the balloon that bursts last
+    Add `1` at both ends: `a = [1] + nums + [1]`. `dp[l][r]` — the most coins for bursting the balloons between `l` and `r` (`l` and `r` themselves stay).
+
+    Let `k` be the **last** balloon to burst in the range. When it bursts, its neighbours are exactly `l` and `r` — every other balloon in the range is already gone. So:
+
+    `dp[l][r] = max over k (dp[l][k] + a[l] · a[k] · a[r] + dp[k][r])`
+
+    The parts to the left and right of `k` do not affect each other — `k` stands between them like a wall.
+
+    Compute the ranges from **shortest to longest**. The answer is `dp[0][n + 1]`.
+
+    ### Walkthrough
+    `nums = [3, 1, 5, 8]` → `a = [1, 3, 1, 5, 8, 1]`. The best is to burst `8` last: `dp[0][4] + 1 · 8 · 1 + dp[4][5]`, where `dp[0][4] = 159` (bursting `[3, 1, 5]` between `8` and the border `1`). In total **167**.
+
+    ### Complexity
+    - Time: **O(n³)** — about 4.5·10^6 steps for `n = 300`.
+    - Space: **O(n²)**.

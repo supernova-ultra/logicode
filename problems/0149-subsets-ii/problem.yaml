@@ -1,0 +1,80 @@
+id: 149
+slug: subsets-ii
+difficulty: medium
+tags: [array, backtracking, sorting]
+title:
+  uz: Qism to'plamlar II
+  en: Subsets II
+function:
+  name: subsetsWithDup
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "list<list<int>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan, unda **takrorlanuvchi** elementlar bo'lishi mumkin. Uning barcha qism to'plamlarini qaytaring.
+
+    Javobda bir xil qism to'plam **ikki marta bo'lmasligi** kerak: `[1, 2]` va `[2, 1]` — bitta to'plam. Qism to'plamlarni ham, ulardagi sonlarni ham istalgan tartibda qaytarish mumkin.
+  en: |
+    Given an integer array `nums` that may contain **duplicates**, return all its subsets.
+
+    The answer must **not contain the same subset twice**: `[1, 2]` and `[2, 1]` are one subset. The subsets, and the numbers inside them, may be in any order.
+constraints:
+  - "1 <= nums.length <= 12"
+  - "-10 <= nums[i] <= 10"
+examples:
+  - input: {nums: [1, 2, 2]}
+    explanation:
+      uz: "Ikkita 2 dan bittasini olgan [1, 2] faqat bir marta yoziladi."
+      en: "[1, 2], taking either of the two 2s, is written only once."
+  - input: {nums: [0]}
+hints:
+  - uz: Massivni saralang — shunda bir xil sonlar yonma-yon turadi.
+    en: Sort the array — then equal numbers stand next to each other.
+  - uz: Bir xil sonlar guruhidan nechtasini olishni tanlang (0, 1, …, hammasi) — qaysilarini emas.
+    en: For a group of equal numbers choose how many to take (0, 1, …, all) — not which ones.
+complexity: {time: "O(n · 2^n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Takrorlanish qayerdan keladi
+    Oddiy "Qism to'plamlar" usuli har bir elementni olish/olmaslikni tanlaydi. `[1, 2, 2]` da "birinchi 2 ni olib, ikkinchisini olmaslik" va "birinchisini olmay, ikkinchisini olish" — bir xil `[1, 2]` beradi.
+
+    ### Guruh bo'yicha tanlash
+    Massivni saralaymiz, bir xil sonlar yonma-yon turadi. Har bir **guruh** uchun (masalan, `c` marta uchraydigan `x`) — `x` dan `0, 1, …, c` tasini olamiz. Har xil "nechta" har xil to'plam beradi, shuning uchun takrorlanish yo'q.
+
+    ### Klassik ko'rinish
+    Xuddi shuni orqaga qaytish bilan:
+    ```
+    dfs(start):
+        javobga path ni qo'sh
+        i = start .. n − 1:
+            agar i > start va nums[i] == nums[i − 1]: o'tkazib yubor
+            path ga nums[i]; dfs(i + 1); olib tashla
+    ```
+    `i > start` sharti: shu darajada bir xil sondan faqat **birinchisi** bilan boshlaymiz.
+
+    ### Murakkablik
+    - Vaqt: **O(n · 2^n)** — eng ko'pi bilan `2^n` to'plam, har birini nusxalash O(n).
+    - Xotira: **O(n)** — javobdan tashqari.
+  en: |
+    ### Where the repeats come from
+    The plain "Subsets" method chooses to take or skip each element. In `[1, 2, 2]`, "take the first 2, skip the second" and "skip the first, take the second" give the same `[1, 2]`.
+
+    ### Choosing by group
+    Sort the array, so equal numbers stand together. For each **group** (say `x` appearing `c` times) take `0, 1, …, c` copies of `x`. A different "how many" gives a different subset, so there are no repeats.
+
+    ### The classic form
+    The same thing with backtracking:
+    ```
+    dfs(start):
+        add path to the answer
+        for i = start .. n − 1:
+            if i > start and nums[i] == nums[i − 1]: skip
+            push nums[i]; dfs(i + 1); pop
+    ```
+    The `i > start` test: at one level we start only from the **first** of equal numbers.
+
+    ### Complexity
+    - Time: **O(n · 2^n)** — at most `2^n` subsets, each copied in O(n).
+    - Space: **O(n)** — apart from the answer.

@@ -1,0 +1,91 @@
+id: 199
+slug: can-i-win
+difficulty: medium
+tags: [math, dp, bit-manipulation, game-theory, recursion]
+title:
+  uz: Men yuta olamanmi?
+  en: Can I Win
+function:
+  name: canIWin
+  params:
+    - {name: maxChoosableInteger, type: int}
+    - {name: desiredTotal, type: int}
+  returns: bool
+statement:
+  uz: |
+    ![Ikki do'st navbat bilan bitta idishni to'ldirmoqda](img/jar.webp)
+
+    Ikki o'yinchi navbat bilan `1` dan `maxChoosableInteger` gacha bo'lgan sonlardan birini tanlab, umumiy yig'indiga qo'shadi. Har bir sonni **faqat bir marta** tanlash mumkin (kim tanlaganidan qat'i nazar). Umumiy yig'indini birinchi bo'lib **`desiredTotal` yoki undan ko'p**ga yetkazgan o'yinchi yutadi.
+
+    Birinchi o'yinchi boshlaydi. Ikkala o'yinchi ham **eng yaxshi** o'ynasa, birinchi o'yinchi yuta oladimi?
+
+    Agar sonlar tugab qolsa-yu, yig'indi `desiredTotal` ga yetmasa, hech kim yutmaydi — bu birinchi o'yinchi uchun ham yutuq emas.
+  en: |
+    ![Two friends take turns filling one jar](img/jar.webp)
+
+    Two players take turns choosing a number from `1` to `maxChoosableInteger` and adding it to a running total. Each number can be chosen **only once** (no matter who chose it). The player who first makes the total **reach or exceed `desiredTotal`** wins.
+
+    The first player moves first. If both players play **optimally**, can the first player force a win?
+
+    If the numbers run out before the total reaches `desiredTotal`, nobody wins — that is not a win for the first player either.
+constraints:
+  - "1 <= maxChoosableInteger <= 20"
+  - "0 <= desiredTotal <= 300"
+examples:
+  - input: {maxChoosableInteger: 10, desiredTotal: 11}
+    explanation:
+      uz: "Birinchi o'yinchi qaysi sonni tanlamasin (masalan, x), ikkinchisi 11 − x ni tanlab yutadi — u 10 dan oshmaydi. Javob false."
+      en: "Whatever x the first player takes, the second takes 11 − x and wins — it is at most 10. The answer is false."
+  - input: {maxChoosableInteger: 10, desiredTotal: 0}
+  - input: {maxChoosableInteger: 10, desiredTotal: 1}
+hints:
+  - uz: "O'yin holatini nima to'liq aniqlaydi? Faqat qaysi sonlar ishlatilgani — yig'indi shundan kelib chiqadi. Ishlatilgan sonlarni `2^20` lik bitmask bilan saqlang."
+    en: "What fully describes a game state? Only which numbers have been used — the total follows from that. Keep the used numbers as a bitmask with `2^20` values."
+  - uz: "Holat yutuqli, agar shunday son bo'lsaki, u bilan darhol yutiladi yoki raqib uchun **yutqazuvchi** holat qoladi. Natijalarni eslab qoling (memoizatsiya)."
+    en: "A state is winning if some number either wins at once or leaves the opponent in a **losing** state. Remember the results (memoization)."
+complexity: {time: "O(2^m · m)", space: "O(2^m)"}
+editorial:
+  uz: |
+    ### Oddiy holatlar
+    - `desiredTotal <= 0` — birinchi o'yinchi hech narsa qilmay yutgan: `true`.
+    - `1 + 2 + ... + m < desiredTotal` — hamma sonlar tanlansa ham yig'indiga yetmaydi, hech kim yutmaydi: `false`.
+
+    ### Holat — ishlatilgan sonlar to'plami
+    Navbatdagi o'yinchi kim ekani va qolgan yig'indi faqat ishlatilgan sonlarga bog'liq. Shuning uchun holat — `m` bitli maska: `i`-bit 1 bo'lsa, `i + 1` soni ishlatilgan.
+
+    ### Yutuqli va yutqazuvchi holatlar
+    `win(mask, rem)` — navbatdagi o'yinchi (qolgan maqsad `rem`) yuta oladimi:
+    - biror ishlatilmagan `x` uchun `x >= rem` bo'lsa — darhol yutadi;
+    - yoki `win(mask | x, rem − x)` yolg'on bo'lsa (raqib yutqazadi) — yutadi;
+    - hech bir `x` ishlamasa — yutqazadi.
+
+    Natijalarni maska bo'yicha eslab qolamiz: har bir holat bir marta hisoblanadi.
+
+    ### Nega memoizatsiyasiz bo'lmaydi
+    Tanlash tartiblari soni `20!` ga yaqin, lekin har xil maskalar faqat `2^20 ≈ 10^6`. Bir xil to'plamga turli tartibda kelish ko'p uchraydi.
+
+    ### Murakkablik
+    - Vaqt: **O(2^m · m)**.
+    - Xotira: **O(2^m)**.
+  en: |
+    ### Easy cases
+    - `desiredTotal <= 0` — the first player has already won: `true`.
+    - `1 + 2 + ... + m < desiredTotal` — even all numbers together fall short, nobody wins: `false`.
+
+    ### A state is the set of used numbers
+    Whose turn it is and the remaining target depend only on the used numbers. So a state is an `m`-bit mask: bit `i` set means number `i + 1` is used.
+
+    ### Winning and losing states
+    `win(mask, rem)` — can the player to move (remaining target `rem`) win:
+    - if some unused `x` has `x >= rem` — they win at once;
+    - or if `win(mask | x, rem − x)` is false (the opponent loses) — they win;
+    - if no `x` works — they lose.
+
+    Remember the results by mask: each state is computed once.
+
+    ### Why memoization is needed
+    The number of picking orders is near `20!`, but there are only `2^20 ≈ 10^6` different masks. Reaching the same set in different orders happens all the time.
+
+    ### Complexity
+    - Time: **O(2^m · m)**.
+    - Space: **O(2^m)**.

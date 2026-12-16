@@ -1,0 +1,87 @@
+id: 188
+slug: find-eventual-safe-states
+difficulty: medium
+tags: [graph, dfs, topological-sort]
+title:
+  uz: Oxir-oqibat xavfsiz uchlar
+  en: Find Eventual Safe States
+function:
+  name: eventualSafeNodes
+  params:
+    - {name: graph, type: "int[][]"}
+  returns: "int[]"
+statement:
+  uz: |
+    `0` dan `n − 1` gacha raqamlangan `n` ta uchli yo'naltirilgan graf berilgan: `graph[i]` — `i` uchdan chiquvchi qirralar boradigan uchlar ro'yxati.
+
+    Chiquvchi qirrasi yo'q uch — **terminal** uch. Agar `i` uchdan boshlangan **har qanday** yo'l oxir-oqibat terminal uchda tugasa, `i` — **xavfsiz** uch.
+
+    Barcha xavfsiz uchlarni **o'sish tartibida** qaytaring.
+
+    ![Xavfsiz uchlar (yashil) va 0 → 1 → 3 → 0 aylanasi (qizil)](img/safe-states.webp)
+  en: |
+    You are given a directed graph with `n` nodes numbered from `0` to `n − 1`: `graph[i]` is the list of nodes that the edges leaving `i` go to.
+
+    A node with no outgoing edges is a **terminal** node. A node `i` is **safe** if **every** path starting at `i` ends at a terminal node sooner or later.
+
+    Return all safe nodes in **increasing order**.
+
+    ![Safe nodes (green) and the cycle 0 → 1 → 3 → 0 (red)](img/safe-states.webp)
+constraints:
+  - "1 <= n <= 10^4"
+  - "0 <= graph[i].length <= n"
+  - "the total number of edges is at most 4 · 10^4"
+  - "graph[i] has no repeated nodes; self-loops are possible"
+examples:
+  - input: {graph: [[1, 2], [2, 3], [5], [0], [5], [], []]}
+    explanation:
+      uz: "5 va 6 — terminal. 2 va 4 faqat 5 ga boradi. 0, 1, 3 esa 0 → 1 → 3 → 0 halqasida aylanib qolishi mumkin."
+      en: "5 and 6 are terminal. 2 and 4 only lead to 5. 0, 1 and 3 can keep going around the cycle 0 → 1 → 3 → 0."
+  - input: {graph: [[1, 2, 3, 4], [1, 2], [3, 4], [0, 4], []]}
+hints:
+  - uz: "Uch xavfli bo'lishi uchun undan halqaga (sikl) yetib borish mumkin bo'lishi kerak. Qaysi uchlardan halqaga yetib bo'lmaydi?"
+    en: "A node is unsafe exactly when a cycle can be reached from it. From which nodes can no cycle be reached?"
+  - uz: "Qirralarni teskari qilib, terminal uchlardan Kan algoritmini ishlating: uchning hamma chiquvchi qirralari xavfsiz uchlarga borsa, u ham xavfsiz."
+    en: "Reverse the edges and run Kahn's algorithm from the terminal nodes: a node whose outgoing edges all go to safe nodes is safe too."
+complexity: {time: "O(n + e)", space: "O(n + e)"}
+editorial:
+  uz: |
+    ### Xavfsizlikni tushunish
+    Uchdan chiqadigan har bir yo'l tugashi kerak. Yo'l tugamasligining yagona sababi — halqa. Demak uch **xavfli**, agar undan biror halqaga yetib borish mumkin bo'lsa; aks holda xavfsiz.
+
+    ### Teskari graf va Kan algoritmi
+    Uch xavfsiz ⇔ uning **hamma** chiquvchi qirralari xavfsiz uchlarga boradi. Terminal uchlar (chiquvchi qirra yo'q) — albatta xavfsiz.
+
+    1. Har bir uchning chiquvchi qirralar sonini `out[i]` da saqlaymiz.
+    2. Teskari graf quramiz: `i → j` qirra uchun `j` ning ro'yxatiga `i` ni qo'shamiz.
+    3. `out[i] == 0` bo'lgan uchlarni navbatga qo'yamiz.
+    4. Navbatdan `j` olinganda u xavfsiz. Teskari graf bo'yicha `j` ga kiruvchi har bir `i` uchun `out[i]--`; nolga tushsa — `i` ning hamma qirralari xavfsiz uchlarga ketadi, uni navbatga qo'shamiz.
+
+    Navbatdan o'tgan uchlar — aynan xavfsiz uchlar. Halqadagi uchlarning `out` qiymati hech qachon nolga tushmaydi.
+
+    ### Boshqa yo'l — uch rangli DFS
+    Oq (ko'rilmagan), kulrang (stekda), qora (xavfsiz). DFS kulrang uchga duch kelsa — halqa topildi va yo'ldagi hamma uchlar xavfli. Bu ham O(n + e), lekin chuqur rekursiya (10^4) xavfli bo'lishi mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(n + e)**.
+    - Xotira: **O(n + e)** — teskari graf.
+  en: |
+    ### Understanding safety
+    Every path leaving the node must end. The only reason a path does not end is a cycle. So a node is **unsafe** if some cycle can be reached from it; otherwise it is safe.
+
+    ### Reverse graph and Kahn's algorithm
+    A node is safe ⇔ **all** its outgoing edges go to safe nodes. Terminal nodes (no outgoing edges) are safe for sure.
+
+    1. Store the number of outgoing edges of every node in `out[i]`.
+    2. Build the reverse graph: for an edge `i → j` add `i` to the list of `j`.
+    3. Put the nodes with `out[i] == 0` into a queue.
+    4. A node `j` taken from the queue is safe. For every `i` with an edge into `j`, `out[i]--`; when it reaches zero, all edges of `i` go to safe nodes — push `i`.
+
+    The nodes that pass through the queue are exactly the safe ones. The `out` value of a node on a cycle never reaches zero.
+
+    ### Another way — three-colour DFS
+    White (not seen), grey (on the stack), black (safe). If DFS meets a grey node, a cycle is found and every node on the path is unsafe. This is O(n + e) too, but deep recursion (10^4) can be risky.
+
+    ### Complexity
+    - Time: **O(n + e)**.
+    - Space: **O(n + e)** — the reverse graph.

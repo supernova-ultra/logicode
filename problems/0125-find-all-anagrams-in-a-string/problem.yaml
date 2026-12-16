@@ -1,0 +1,71 @@
+id: 125
+slug: find-all-anagrams-in-a-string
+difficulty: medium
+tags: [string, sliding-window, hash-table]
+title:
+  uz: Satrdagi barcha anagrammalar
+  en: Find All Anagrams in a String
+function:
+  name: findAnagrams
+  params:
+    - {name: s, type: string}
+    - {name: p, type: string}
+  returns: "int[]"
+statement:
+  uz: |
+    `s` va `p` satrlari berilgan. `s` ning `p` ga **anagramma** bo'lgan barcha qism satrlari boshlanish indekslarini o'sish tartibida qaytaring.
+
+    Anagramma — xuddi shu harflarning boshqa tartibda yozilishi: `"abc"`, `"bca"`, `"cab"` — bir-birining anagrammasi.
+  en: |
+    Given strings `s` and `p`, return the start indices of all substrings of `s` that are **anagrams** of `p`, in increasing order.
+
+    An anagram is the same letters in a different order: `"abc"`, `"bca"` and `"cab"` are anagrams of each other.
+constraints:
+  - "1 <= s.length, p.length <= 3 * 10^4"
+  - "s and p consist of lowercase English letters."
+examples:
+  - input: {s: "cbaebabacd", p: "abc"}
+    explanation:
+      uz: "0 dan \"cba\", 6 dan \"bac\" — ikkalasi \"abc\" ning anagrammasi."
+      en: "\"cba\" at 0 and \"bac\" at 6 — both are anagrams of \"abc\"."
+  - input: {s: "abab", p: "ab"}
+    explanation:
+      uz: "\"ab\", \"ba\", \"ab\" — 0, 1 va 2 indekslarda."
+      en: "\"ab\", \"ba\", \"ab\" — at indices 0, 1 and 2."
+hints:
+  - uz: Ikki satr anagramma bo'lishi uchun ulardagi har bir harf soni teng bo'lishi kerak. `p` uzunligidagi oynani `s` bo'ylab suring.
+    en: Two strings are anagrams when every letter occurs the same number of times. Slide a window of length `p` along `s`.
+  - uz: Oyna bir qadam surilganda faqat ikki harf o'zgaradi — biri kiradi, biri chiqadi. Hamma 26 ta hisoblagichni qayta solishtirmang — nechta harf soni mos kelayotganini saqlang.
+    en: When the window moves one step, only two letters change — one enters, one leaves. Instead of comparing all 26 counters again, keep how many letters currently match.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Anagramma = bir xil harflar soni
+    Oyna `s[i .. i + m)` (`m = len(p)`) `p` ning anagrammasi ⇔ har bir harf ularda bir xil sonda uchraydi.
+
+    ### Siljuvchi oyna
+    `need[c]` — `p` dagi harf soni, `have[c]` — oynadagi. Oyna o'ngga surilganda `s[r]` kiradi, `s[r − m]` chiqadi — faqat ikkita hisoblagich o'zgaradi.
+
+    Har safar 26 ta hisoblagichni solishtirish O(26 · n) — bu ham yetarli. Lekin yanada chiroyli usul bor: `matched` — `have[c] == need[c]` bo'lgan harflar soni. Hisoblagich o'zgarganda `matched` ni faqat shu harf uchun yangilaymiz. `matched == 26` bo'lsa — oyna anagramma.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "abab"`, `p = "ab"`: oynalar `"ab"` (0), `"ba"` (1), `"ab"` (2) — hammasida bitta `a`, bitta `b`. Javob `[0, 1, 2]`.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — 26 ta hisoblagich (javobdan tashqari).
+  en: |
+    ### Anagram = same letter counts
+    The window `s[i .. i + m)` (`m = len(p)`) is an anagram of `p` ⇔ every letter occurs the same number of times in both.
+
+    ### A sliding window
+    `need[c]` — the count of a letter in `p`, `have[c]` — in the window. When the window moves right, `s[r]` enters and `s[r − m]` leaves — only two counters change.
+
+    Comparing all 26 counters every time is O(26 · n) — good enough. But there is a neater way: `matched` — the number of letters with `have[c] == need[c]`. When a counter changes, update `matched` for that letter only. When `matched == 26`, the window is an anagram.
+
+    ### Walkthrough
+    `s = "abab"`, `p = "ab"`: the windows `"ab"` (0), `"ba"` (1), `"ab"` (2) — each has one `a` and one `b`. The answer is `[0, 1, 2]`.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — 26 counters (besides the answer).

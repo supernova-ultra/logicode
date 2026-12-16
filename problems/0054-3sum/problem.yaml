@@ -1,0 +1,97 @@
+id: 54
+slug: 3sum
+difficulty: medium
+tags: [array, two-pointers, sorting]
+title:
+  uz: Uchta son yig'indisi
+  en: 3Sum
+function:
+  name: threeSum
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "list<list<int>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Yig'indisi **nolga teng** bo'lgan barcha uchliklarni `[nums[i], nums[j], nums[k]]` qaytaring, bunda `i`, `j`, `k` — har xil indekslar.
+
+    Javobda **bir xil uchlik ikki marta** bo'lmasligi kerak. Uchliklar va ularning ichidagi sonlar istalgan tartibda bo'lishi mumkin.
+  en: |
+    Given an integer array `nums`, return all triplets `[nums[i], nums[j], nums[k]]` whose sum is **zero**, where `i`, `j`, `k` are distinct indices.
+
+    The answer must not contain **the same triplet twice**. The triplets, and the numbers inside them, may be in any order.
+constraints:
+  - "3 <= nums.length <= 3000"
+  - "-10^5 <= nums[i] <= 10^5"
+examples:
+  - input: {nums: [-1, 0, 1, 2, -1, -4]}
+    explanation:
+      uz: '[-1, 0, 1] ikki xil indekslar to''plamidan chiqadi, lekin javobda bir marta bo''ladi.'
+      en: '[-1, 0, 1] comes from two different index sets but appears in the answer once.'
+  - input: {nums: [0, 1, 1]}
+  - input: {nums: [0, 0, 0]}
+hints:
+  - uz: Barcha uchliklarni tekshirish O(n³) — juda sekin. Massivni saralasangiz nima o'zgaradi?
+    en: Checking every triplet is O(n³), too slow. What changes if you sort the array?
+  - uz: Birinchi sonni belgilab olsangiz, qolgan ikkitasini saralangan massivda ikki ko'rsatkich bilan topish mumkin.
+    en: Once you fix the first number, the other two can be found in the sorted array with two pointers.
+  - uz: Takrorlarni o'tkazib yuborish uchun bir xil qiymatlar ustidan sakrab o'ting.
+    en: To avoid duplicates, skip over equal values.
+complexity: {time: "O(n²)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: saralash + ikki ko'rsatkich
+    Massivni saralaymiz. Keyin har bir `i` uchun **birinchi son** `nums[i]` ni belgilaymiz va qolgan qismdan yig'indisi `−nums[i]` bo'lgan juftlikni qidiramiz. Saralangan massivda bu "ikki son yig'indisi" masalasi ikki ko'rsatkich bilan O(n) da yechiladi:
+    - `l = i + 1`, `r = n − 1`;
+    - yig'indi kichik bo'lsa — `l++` (kattaroq son kerak);
+    - katta bo'lsa — `r--`;
+    - nol bo'lsa — uchlikni yozamiz va ikkala ko'rsatkichni suramiz.
+
+    ### Takrorlardan qochish
+    - Agar `nums[i] == nums[i − 1]` bo'lsa, bu `i` ni o'tkazib yuboramiz — shu birinchi son bilan hammasi allaqachon topilgan.
+    - Uchlik topilgach, `l` ni teng qiymatlar ustidan o'ngga suramiz.
+
+    ### Qadamlar
+    1. `nums` ni saralang.
+    2. `i = 0 .. n − 3` uchun (takrorlarni o'tkazib):
+       - agar `nums[i] > 0` bo'lsa — to'xtang: undan keyingi hamma son musbat;
+       - `l`, `r` bilan yuqoridagi qidiruvni bajaring.
+
+    ### Misolda ko'rib chiqamiz
+    Saralangan: `[-4, -1, -1, 0, 1, 2]`
+    - `i = 0` (−4): kerakli yig'indi 4 — topilmaydi.
+    - `i = 1` (−1): kerakli yig'indi 1 → `[-1, 2]` → **[-1, -1, 2]**; keyin `[0, 1]` → **[-1, 0, 1]**.
+    - `i = 2` (−1): oldingisi bilan teng — o'tkazamiz.
+    - `i = 3` (0): kerakli 0 → `[1, 2]` = 3 — yo'q.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — har bir `i` uchun O(n) qidiruv.
+    - Xotira: **O(1)** (javob va saralashdan tashqari).
+  en: |
+    ### Idea: sort + two pointers
+    Sort the array. Then for every `i`, fix the **first number** `nums[i]` and look in the rest for a pair summing to `−nums[i]`. In a sorted array this "two sum" is solved in O(n) with two pointers:
+    - `l = i + 1`, `r = n − 1`;
+    - if the sum is too small, `l++` (a larger number is needed);
+    - if too large, `r--`;
+    - if zero, record the triplet and move both pointers.
+
+    ### Avoiding duplicates
+    - If `nums[i] == nums[i − 1]`, skip this `i` — everything with that first number is already found.
+    - After a triplet is found, move `l` right over equal values.
+
+    ### Steps
+    1. Sort `nums`.
+    2. For `i = 0 .. n − 3` (skipping duplicates):
+       - if `nums[i] > 0`, stop: every number after it is positive;
+       - run the `l`, `r` search above.
+
+    ### Walkthrough
+    Sorted: `[-4, -1, -1, 0, 1, 2]`
+    - `i = 0` (−4): the pair must sum to 4 — none.
+    - `i = 1` (−1): the pair must sum to 1 → `[-1, 2]` → **[-1, -1, 2]**; then `[0, 1]` → **[-1, 0, 1]**.
+    - `i = 2` (−1): equal to the previous — skip.
+    - `i = 3` (0): the pair must sum to 0 → `[1, 2]` = 3 — none.
+
+    ### Complexity
+    - Time: **O(n²)** — an O(n) search for every `i`.
+    - Space: **O(1)** (besides the answer and the sort).

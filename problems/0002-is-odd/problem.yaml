@@ -1,0 +1,90 @@
+id: 2
+slug: is-odd
+difficulty: beginner
+tags: [basics, math]
+title:
+  uz: Toq sonmi?
+  en: Is It Odd?
+function:
+  name: isOdd
+  params:
+    - {name: n, type: int}
+  returns: bool
+statement:
+  uz: |
+    Butun son `n` berilgan. Agar `n` toq bo'lsa `true`, juft bo'lsa `false` qaytaring.
+
+    Eslatma: `n` manfiy ham bo'lishi mumkin.
+  en: |
+    Given an integer `n`, return `true` if `n` is odd and `false` if it is even.
+
+    Note: `n` can be negative.
+constraints:
+  - "-10^9 <= n <= 10^9"
+examples:
+  - input: {n: 7}
+    explanation:
+      uz: 7 ni 2 ga bo'lganda 1 qoldiq qoladi, demak u toq.
+      en: 7 divided by 2 leaves a remainder of 1, so it is odd.
+  - input: {n: 10}
+  - input: {n: -3}
+    explanation:
+      uz: -3 ham toq son. Ehtiyot bo'ling — ko'p tillarda `-3 % 2` natijasi `1` emas, `-1` bo'ladi.
+      en: -3 is odd as well. Careful — in many languages `-3 % 2` is `-1`, not `1`.
+hints:
+  - uz: Son 2 ga qoldiqsiz bo'linsa, u juft.
+    en: A number is even when it is divisible by 2 without remainder.
+  - uz: "`n % 2 == 1` tekshiruvi manfiy sonlarda xato beradi. Qoldiq 0 ga teng emasligini tekshiring."
+    en: "`n % 2 == 1` fails for negative numbers. Check that the remainder is not 0 instead."
+complexity: {time: "O(1)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    Son toq bo'lishi uchun uni 2 ga bo'lganda qoldiq chiqishi kerak. Qoldiqni `%` amali beradi.
+
+    ### Tuzoq: manfiy sonlar
+    Java, Kotlin, C++ va JavaScript'da qoldiq **bo'linuvchining ishorasini** oladi:
+
+    | ifoda | natija |
+    |---|---|
+    | `7 % 2` | `1` |
+    | `-7 % 2` | `-1` |
+
+    Shuning uchun `n % 2 == 1` sharti `n = -7` uchun `false` qaytaradi — bu noto'g'ri. Python'da esa `-7 % 2 == 1`, u yerda bu muammo yo'q, lekin har qanday tilda ishlaydigan usulni o'rganib olgan ma'qul.
+
+    ### Qadamlar
+    1. `n % 2` ni hisoblang.
+    2. Agar u `0` ga teng **bo'lmasa**, son toq — `true` qaytaring.
+    3. Aks holda `false` qaytaring.
+
+    ### Muqobil usul
+    Ikkilik sanoq sistemasida toq sonlarning oxirgi biti har doim `1` bo'ladi (manfiy sonlarda ham, chunki ular qo'shimcha kodda saqlanadi). Shuning uchun `(n & 1) == 1` ham to'g'ri ishlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(1)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    A number is odd when dividing it by 2 leaves a remainder. The `%` operator gives the remainder.
+
+    ### The trap: negative numbers
+    In Java, Kotlin, C++ and JavaScript the remainder takes **the sign of the dividend**:
+
+    | expression | result |
+    |---|---|
+    | `7 % 2` | `1` |
+    | `-7 % 2` | `-1` |
+
+    So `n % 2 == 1` returns `false` for `n = -7`, which is wrong. In Python `-7 % 2 == 1`, so it works there, but it is better to learn a check that works in every language.
+
+    ### Steps
+    1. Compute `n % 2`.
+    2. If it is **not** `0`, the number is odd — return `true`.
+    3. Otherwise return `false`.
+
+    ### Alternative
+    In binary, the last bit of every odd number is `1` (negative numbers too, because they are stored in two's complement). So `(n & 1) == 1` works as well.
+
+    ### Complexity
+    - Time: **O(1)**.
+    - Space: **O(1)**.

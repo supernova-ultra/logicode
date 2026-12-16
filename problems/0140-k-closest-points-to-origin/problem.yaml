@@ -1,0 +1,83 @@
+id: 140
+slug: k-closest-points-to-origin
+difficulty: medium
+tags: [array, heap, sorting, geometry]
+title:
+  uz: Koordinata boshiga eng yaqin K ta nuqta
+  en: K Closest Points to Origin
+function:
+  name: kClosest
+  params:
+    - {name: points, type: "int[][]"}
+    - {name: k, type: int}
+  returns: "int[][]"
+compare: anyOrder
+statement:
+  uz: |
+    Tekislikdagi nuqtalar `points[i] = [x, y]` va butun son `k` berilgan. Koordinata boshi `(0, 0)` ga **eng yaqin** `k` ta nuqtani qaytaring.
+
+    Masofa — oddiy Evklid masofasi `√(x² + y²)`. Nuqtalarni istalgan tartibda qaytarish mumkin. Testlarda javob yagona: `k`-chi va `(k+1)`-chi eng yaqin nuqtalarning masofasi har xil.
+
+    ![(−2, 2) koordinata boshiga yaqinroq: √8 < √10](img/closest.webp)
+  en: |
+    Given points on a plane `points[i] = [x, y]` and an integer `k`, return the `k` points **closest** to the origin `(0, 0)`.
+
+    The distance is the usual Euclidean distance `√(x² + y²)`. The points may be returned in any order. In the tests the answer is unique: the `k`-th and `(k+1)`-th closest points are at different distances.
+
+    ![(−2, 2) is closer to the origin: √8 < √10](img/closest.webp)
+constraints:
+  - "1 <= k <= points.length <= 10^5"
+  - "-10^4 <= x, y <= 10^4"
+examples:
+  - input: {points: [[1, 3], [-2, 2]], k: 1}
+    explanation:
+      uz: "(1, 3) gacha masofa √10, (−2, 2) gacha — √8. √8 kichikroq."
+      en: "The distance to (1, 3) is √10, to (−2, 2) it is √8. √8 is smaller."
+  - input: {points: [[3, 3], [5, -1], [-2, 4]], k: 2}
+hints:
+  - uz: Ildiz olish shart emas — `x² + y²` ni solishtirish yetarli.
+    en: There is no need to take a root — comparing `x² + y²` is enough.
+  - uz: Hammasini saralash O(n log n). Hajmi `k` bo'lgan maksimum uyum bilan O(n log k) ga tushiring.
+    en: Sorting everything is O(n log n). With a max-heap of size `k` it drops to O(n log k).
+complexity: {time: "O(n log k)", space: "O(k)"}
+editorial:
+  uz: |
+    ### Kvadrat masofa
+    `√a < √b ⇔ a < b`, shuning uchun `d = x² + y²` ni solishtiramiz — butun sonlar, aniq. Eng katta qiymat `2 · 10^8` — 32 bitga sig'adi.
+
+    ### Oddiy yo'l: saralash
+    Nuqtalarni `d` bo'yicha saralab, birinchi `k` tasini olamiz — O(n log n). Bu ham o'tadi.
+
+    ### Hajmi k bo'lgan uyum
+    Hozirgacha topilgan eng yaqin `k` ta nuqtani **maksimum** uyumda saqlaymiz (tepada — ulardan eng uzog'i):
+    - yangi nuqtani qo'shamiz,
+    - uyum `k` dan oshsa — tepadagini (eng uzoqni) olib tashlaymiz.
+
+    Oxirida uyumda aynan eng yaqin `k` ta nuqta qoladi. Har bir amal O(log k).
+
+    ### Yana tezroq: Quickselect
+    `k`-chi elementni o'rtacha O(n) da topib, undan kichiklarni olish mumkin — "Massivdagi K-chi eng katta element" masalasidagi kabi.
+
+    ### Murakkablik
+    - Vaqt: **O(n log k)**.
+    - Xotira: **O(k)**.
+  en: |
+    ### Squared distance
+    `√a < √b ⇔ a < b`, so compare `d = x² + y²` — exact integers. The largest value is `2 · 10^8` — it fits in 32 bits.
+
+    ### The simple way: sorting
+    Sort the points by `d` and take the first `k` — O(n log n). This passes too.
+
+    ### A heap of size k
+    Keep the `k` closest points found so far in a **max**-heap (on top — the farthest of them):
+    - push the new point,
+    - if the heap holds more than `k`, remove the top (the farthest).
+
+    At the end the heap holds exactly the `k` closest points. Each operation is O(log k).
+
+    ### Faster still: Quickselect
+    One can find the `k`-th element in O(n) on average and take the ones below it — as in "Kth Largest Element in an Array".
+
+    ### Complexity
+    - Time: **O(n log k)**.
+    - Space: **O(k)**.

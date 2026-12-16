@@ -1,0 +1,78 @@
+id: 88
+slug: palindrome-linked-list
+difficulty: easy
+tags: [linked-list, two-pointers, stack, recursion]
+title:
+  uz: Palindrom ro'yxat
+  en: Palindrome Linked List
+function:
+  name: isPalindrome
+  params:
+    - {name: head, type: ListNode}
+  returns: bool
+statement:
+  uz: |
+    Bir tomonlama bog'langan ro'yxatning boshi `head` berilgan. Ro'yxat **palindrom**mi — ya'ni boshidan ham, oxiridan ham bir xil o'qiladimi?
+
+    O(n) vaqt va O(1) qo'shimcha xotirada yechishga harakat qiling.
+
+    ![1 = 1 va 2 = 2: ro'yxat ikki uchidan bir xil o'qiladi](img/pal-list.webp)
+  en: |
+    Given the `head` of a singly linked list, is it a **palindrome** — does it read the same from the front and from the back?
+
+    Try to solve it in O(n) time and O(1) extra memory.
+
+    ![1 = 1 and 2 = 2: the list reads the same from both ends](img/pal-list.webp)
+constraints:
+  - "1 <= list length <= 10^5"
+  - "0 <= Node.val <= 9"
+examples:
+  - input: {head: [1, 2, 2, 1]}
+  - input: {head: [1, 2]}
+hints:
+  - uz: Qiymatlarni massivga ko'chirish oson, lekin O(n) xotira oladi. O'rtani sekin va tez ko'rsatkichlar bilan toping.
+    en: Copying the values into an array is easy but takes O(n) memory. Find the middle with slow and fast pointers.
+  - uz: Ikkinchi yarmini teskari aylantiring va birinchi yarmi bilan solishtiring.
+    en: Reverse the second half and compare it with the first half.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oson yo'l: O(n) xotira
+    Qiymatlarni massivga yozib, ikki uchdan solishtirish mumkin. To'g'ri, lekin qo'shimcha xotira oladi.
+
+    ### G'oya: ikkinchi yarmini teskari aylantirish
+    1. **O'rtani topish:** `slow` bir qadam, `fast` ikki qadam yuradi. `fast` oxiriga yetganda `slow` ikkinchi yarim boshida bo'ladi.
+    2. **Teskari aylantirish:** `slow` dan boshlab ikkinchi yarmini teskari aylantiramiz.
+    3. **Solishtirish:** `head` dan va teskari yarmining boshidan bir vaqtda yuramiz — teskari yarmi tugaguncha qiymatlar teng bo'lishi kerak.
+
+    Toq uzunlikda o'rtadagi tugun ikkinchi yarimga tushadi va o'zi bilan solishtiriladi — bu xalaqit bermaydi.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 2, 1]`: o'rta — uchinchi tugun. Ikkinchi yarmi `2 → 1` teskarisiga `1 → 2`. Solishtiramiz: `1 = 1`, `2 = 2` → **true**.
+
+    ### Yaxshi odat
+    Tekshiruvdan keyin ikkinchi yarmini yana teskari aylantirib, ro'yxatni asl holiga qaytarish mumkin — chaqiruvchi kod uchun bu muhim bo'lishi mumkin.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### The easy way: O(n) memory
+    Write the values into an array and compare from both ends. Correct, but it needs extra memory.
+
+    ### Idea: reverse the second half
+    1. **Find the middle:** `slow` moves one step, `fast` two. When `fast` reaches the end, `slow` is at the start of the second half.
+    2. **Reverse:** reverse the second half starting at `slow`.
+    3. **Compare:** walk from `head` and from the head of the reversed half at the same time — the values must be equal until the reversed half ends.
+
+    For an odd length the middle node falls into the second half and is compared with itself — no harm.
+
+    ### Walkthrough
+    `[1, 2, 2, 1]`: the middle is the third node. The second half `2 → 1` reversed is `1 → 2`. Compare: `1 = 1`, `2 = 2` → **true**.
+
+    ### A good habit
+    After the check you can reverse the second half again and restore the list — the calling code may care about it.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

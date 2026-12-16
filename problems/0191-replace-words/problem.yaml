@@ -1,0 +1,89 @@
+id: 191
+slug: replace-words
+difficulty: medium
+tags: [string, trie, hash-table]
+title:
+  uz: So'zlarni ildiz bilan almashtirish
+  en: Replace Words
+function:
+  name: replaceWords
+  params:
+    - {name: dictionary, type: "string[]"}
+    - {name: sentence, type: string}
+  returns: string
+statement:
+  uz: |
+    Ildizlar lug'ati `dictionary` va gap `sentence` berilgan. Gapdagi so'zlar bitta bo'sh joy bilan ajratilgan.
+
+    Gapdagi har bir so'zni, agar lug'atda shu so'zning **boshlanishi** bo'lgan ildiz bo'lsa, o'sha ildiz bilan almashtiring. Bunday ildizlar bir nechta bo'lsa, **eng qisqasini** oling. Mos ildiz bo'lmasa, so'z o'zgarmaydi.
+
+    Hosil bo'lgan gapni qaytaring.
+
+    ![Ildizlar daraxti (trie): cattle so'zi cat ildiziga almashadi](img/root-trie.webp)
+  en: |
+    You are given a dictionary of roots `dictionary` and a `sentence`. The words of the sentence are separated by single spaces.
+
+    Replace every word of the sentence with a root from the dictionary that is a **prefix** of the word. If several roots fit, take the **shortest** one. If no root fits, the word stays the same.
+
+    Return the resulting sentence.
+
+    ![A trie of the roots: the word cattle becomes the root cat](img/root-trie.webp)
+constraints:
+  - "1 <= dictionary.length <= 1000"
+  - "1 <= dictionary[i].length <= 100"
+  - "1 <= sentence.length <= 10^6"
+  - "only lowercase English letters; the sentence has single spaces between words and no leading or trailing spaces"
+examples:
+  - input: {dictionary: ["cat", "bat", "rat"], sentence: "the cattle was rattled by the battery"}
+    explanation:
+      uz: "cattle → cat, rattled → rat, battery → bat."
+      en: "cattle → cat, rattled → rat, battery → bat."
+  - input: {dictionary: ["a", "b", "c"], sentence: "aadsfasf absbs bbab cadsfafs"}
+  - input: {dictionary: ["a", "aa", "aaa"], sentence: "aaaa aa a b"}
+hints:
+  - uz: Har bir so'z uchun lug'atdagi hamma ildizlarni tekshirish juda sekin bo'lishi mumkin. Ildizlarni prefiks daraxtiga (trie) joylang.
+    en: Checking every root for every word can be too slow. Put the roots into a prefix tree (trie).
+  - uz: So'z harflari bo'ylab trie da pastga tushing. Birinchi uchragan "ildiz oxiri" belgisi — eng qisqa ildiz.
+    en: Walk down the trie along the letters of the word. The first "end of root" mark you meet is the shortest root.
+complexity: {time: "O(D + S)", space: "O(D)"}
+editorial:
+  uz: |
+    ### Oddiy usul va uning muammosi
+    Har bir so'z uchun hamma ildizlarni `startswith` bilan tekshirish — `so'zlar soni × ildizlar soni` taqqoslash. Gap 10^6 belgigacha (3·10^5 ga yaqin so'z) va 1000 ta ildiz — bu 10^8 dan ortiq amal.
+
+    ### Prefiks daraxti (trie)
+    Har bir tugun — qandaydir prefiks. Tugunda 26 ta bola va "shu yerda ildiz tugaydi" belgisi bor. Ildizlarni trie ga qo'shish jami `D` (lug'at uzunligi yig'indisi) amal.
+
+    ### So'zni almashtirish
+    So'zning harflari bo'yicha ildizdan pastga tushamiz:
+    - joriy tugunda "ildiz tugaydi" belgisi bo'lsa — shu joygacha bo'lgan prefiks eng qisqa ildiz, to'xtaymiz;
+    - keyingi harf uchun bola yo'q bo'lsa — mos ildiz yo'q, so'z o'zgarmaydi.
+
+    Har bir so'zda ko'pi bilan so'z uzunligicha qadam — jami `S` (gap uzunligi).
+
+    ### Muqobil usul
+    Ildizlarni to'plamga (set) solib, har bir so'zning prefikslarini qisqasidan boshlab tekshirish ham ishlaydi. Lekin har bir prefiks uchun yangi satr hosil qilish uzun so'zlarda kvadratik bo'lib qolishi mumkin; prefiks uzunligini eng uzun ildiz bilan cheklash yordam beradi.
+
+    ### Murakkablik
+    - Vaqt: **O(D + S)**.
+    - Xotira: **O(D)** — trie tugunlari.
+  en: |
+    ### The simple way and its problem
+    Checking every root with `startswith` for every word costs `words × roots` comparisons. The sentence is up to 10^6 characters (about 3·10^5 words) and there are 1000 roots — over 10^8 steps.
+
+    ### A prefix tree (trie)
+    Every node is some prefix. A node has 26 children and an "a root ends here" mark. Adding all roots to the trie costs `D` steps in total (the total length of the dictionary).
+
+    ### Replacing a word
+    Walk down from the root along the letters of the word:
+    - if the current node has the "root ends here" mark — the prefix up to here is the shortest root, stop;
+    - if there is no child for the next letter — no root fits, the word stays the same.
+
+    Each word takes at most as many steps as its length — `S` in total (the sentence length).
+
+    ### Another way
+    Putting the roots into a set and checking the prefixes of each word from the shortest also works. But building a new string for every prefix can become quadratic for long words; limiting the prefix length to the longest root helps.
+
+    ### Complexity
+    - Time: **O(D + S)**.
+    - Space: **O(D)** — the trie nodes.

@@ -1,0 +1,85 @@
+id: 196
+slug: trim-a-binary-search-tree
+difficulty: medium
+tags: [tree, bst, binary-tree, dfs, recursion]
+title:
+  uz: Binar qidiruv daraxtini kesish
+  en: Trim a Binary Search Tree
+function:
+  name: trimBST
+  params:
+    - {name: root, type: TreeNode}
+    - {name: low, type: int}
+    - {name: high, type: int}
+  returns: TreeNode
+statement:
+  uz: |
+    Binar qidiruv daraxtining (BST) ildizi `root` va chegaralar `low`, `high` berilgan. Daraxtdan qiymati `[low, high]` oralig'ida **bo'lmagan** barcha tugunlarni olib tashlang.
+
+    Qolgan tugunlarning o'zaro joylashuvi saqlanishi kerak: agar qolgan tugun boshqa qolgan tugunning avlodi bo'lgan bo'lsa, kesishdan keyin ham uning avlodi bo'lib qoladi. Bunday javob yagona ekanini isbotlash mumkin.
+
+    Yangi daraxtning ildizini qaytaring (ildiz o'zgarishi mumkin). Barcha qiymatlar har xil.
+
+    ![0 va 4 olib tashlanadi, 2 va 1 qoladi](img/trim.webp)
+  en: |
+    You are given the `root` of a binary search tree (BST) and bounds `low` and `high`. Remove every node whose value is **not** in the range `[low, high]`.
+
+    The relative structure of the remaining nodes must be kept: if a remaining node was a descendant of another remaining node, it stays its descendant after trimming. One can prove that such an answer is unique.
+
+    Return the root of the new tree (the root may change). All values are distinct.
+
+    ![0 and 4 are removed, 2 and 1 stay](img/trim.webp)
+constraints:
+  - "1 <= number of nodes <= 10^4"
+  - "0 <= Node.val <= 10^4"
+  - "all values are distinct; the tree is a valid BST"
+  - "0 <= low <= high <= 10^4"
+examples:
+  - input: {root: [1, 0, 2], low: 1, high: 2}
+  - input: {root: [3, 0, 4, null, 2, null, null, 1], low: 1, high: 3}
+    explanation:
+      uz: "0 va 4 olib tashlanadi; 0 ning o'rniga uning o'ng qismi (2 va 1) 3 ga ulanadi."
+      en: "0 and 4 are removed; 0's right part (2 and 1) takes its place under 3."
+  - input: {root: [5], low: 6, high: 9}
+    explanation:
+      uz: "Hech narsa qolmaydi — bo'sh daraxt."
+      en: "Nothing is left — an empty tree."
+hints:
+  - uz: "Tugun qiymati `low` dan kichik bo'lsa, uning butun chap qismi ham kichik — u yo'qoladi. Javob faqat o'ng qismdan keladi."
+    en: "If a node's value is below `low`, its whole left part is below too — it disappears. The answer comes only from the right part."
+  - uz: "Rekursiya: `val < low` → `trim(right)`; `val > high` → `trim(left)`; aks holda ikkala farzandni kesib, tugunni qoldiring."
+    en: "Recursion: `val < low` → `trim(right)`; `val > high` → `trim(left)`; otherwise trim both children and keep the node."
+complexity: {time: "O(n)", space: "O(h)"}
+editorial:
+  uz: |
+    ### BST xossasidan foydalanamiz
+    Tugun `x` uchun chap qismidagi hamma qiymat `x.val` dan kichik, o'ngdagilar katta. Shuning uchun:
+    - `x.val < low` — `x` ham, uning **butun chap qismi** ham oraliqdan tashqarida. `x` ning o'rniga o'ng qismni kesib qo'yamiz.
+    - `x.val > high` — simmetrik: `x` ning o'rniga chap qismni kesib qo'yamiz.
+    - Aks holda `x` qoladi: `x.left = trim(x.left)`, `x.right = trim(x.right)`.
+
+    ### Nega tartib saqlanadi
+    Tugun olib tashlanganda uning o'rniga **o'z avlodlaridan** biri keladi va u tugun otasiga xuddi o'sha tomondan ulanadi. Demak, qolgan tugunlar orasidagi "avlod — ajdod" munosabati buzilmaydi, BST xossasi ham saqlanadi.
+
+    ### Rekursiyasiz
+    Avval ildizni oraliqqa tushguncha siljitamiz (`val < low` bo'lsa o'ngga, `val > high` bo'lsa chapga). Keyin chap tomonda: `node.left` qiymati `low` dan kichik bo'lsa, uni `node.left.right` bilan almashtiramiz, aks holda chapga tushamiz. O'ng tomonda simmetrik. Xotira — **O(1)**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — har bir tugun bir marta ko'riladi.
+    - Xotira: **O(h)** — rekursiya chuqurligi (iterativ usulda O(1)).
+  en: |
+    ### Using the BST property
+    For a node `x` all values in its left part are smaller than `x.val`, all on the right are bigger. So:
+    - `x.val < low` — `x` and its **whole left part** are out of range. Put the trimmed right part in place of `x`.
+    - `x.val > high` — symmetric: put the trimmed left part in place of `x`.
+    - Otherwise `x` stays: `x.left = trim(x.left)`, `x.right = trim(x.right)`.
+
+    ### Why the structure is kept
+    When a node is removed, one of **its own descendants** takes its place, attached to the parent on the same side. So the descendant–ancestor relation between remaining nodes is not broken, and the BST property holds too.
+
+    ### Without recursion
+    First move the root until it is in range (right if `val < low`, left if `val > high`). Then on the left side: while `node.left` is below `low`, replace it with `node.left.right`, otherwise go left. The right side is symmetric. Space — **O(1)**.
+
+    ### Complexity
+    - Time: **O(n)** — every node is visited once.
+    - Space: **O(h)** — the recursion depth (O(1) for the iterative way).

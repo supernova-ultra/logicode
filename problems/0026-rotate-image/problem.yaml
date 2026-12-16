@@ -1,0 +1,102 @@
+id: 26
+slug: rotate-image
+difficulty: medium
+tags: [array, matrix, math]
+title:
+  uz: Rasmni 90° burish
+  en: Rotate Image
+function:
+  name: rotate
+  params:
+    - {name: matrix, type: "int[][]"}
+  returns: void
+  outputParam: 0
+statement:
+  uz: |
+    `n × n` o'lchamli matritsa `matrix` — rasm berilgan. Uni **soat strelkasi bo'yicha 90°** burang.
+
+    Burishni **joyida** bajaring: boshqa matritsa yaratmasdan, berilgan matritsaning o'zini o'zgartiring.
+
+    ![3 × 3 matritsa burishdan oldin va keyin: birinchi qator oxirgi ustunga aylanadi](img/rotate.webp)
+  en: |
+    You are given an `n × n` matrix `matrix` — an image. Rotate it **90° clockwise**.
+
+    Do it **in place**: change the given matrix itself without allocating another one.
+
+    ![A 3 × 3 matrix before and after the rotation: the first row becomes the last column](img/rotate.webp)
+constraints:
+  - "1 <= n <= 200"
+  - "-1000 <= matrix[i][j] <= 1000"
+examples:
+  - input: {matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}
+    explanation:
+      uz: 'Birinchi qator [1, 2, 3] oxirgi ustunga aylanadi (yuqoridan pastga), oxirgi qator [7, 8, 9] esa birinchi ustunga.'
+      en: 'The first row [1, 2, 3] becomes the last column (top to bottom), and the last row [7, 8, 9] becomes the first column.'
+  - input: {matrix: [[5, 1, 9, 11], [2, 4, 8, 10], [13, 3, 6, 7], [15, 14, 12, 16]]}
+hints:
+  - uz: '`(i, j)` katakdagi son burishdan keyin qaysi katakka tushadi? Bir nechta misolda kuzating.'
+    en: Where does the number in cell `(i, j)` end up after the rotation? Watch a few examples.
+  - uz: Burishni ikki oddiyroq amalga ajratish mumkin. Matritsani bosh diagonal bo'yicha "ag'darish" (transpozitsiya) nima beradi?
+    en: The rotation can be split into two simpler operations. What does flipping the matrix over its main diagonal (transposing) give?
+complexity: {time: "O(n²)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    Burishdan keyin `(i, j)` katakdagi son `(j, n − 1 − i)` katakka o'tadi: **qator raqami ustun raqamiga aylanadi**, ustun esa teskari tartibda qatorga.
+
+    Buni to'g'ridan-to'g'ri yozish noqulay (sonlar bir-birining ustiga yozilib ketadi). Lekin bu amalni **ikkita oddiy amal**ga ajratish mumkin.
+
+    ### G'oya: transpozitsiya + har bir qatorni teskari qilish
+    1. **Transpozitsiya** — bosh diagonal bo'yicha ag'darish: `(i, j)` ↔ `(j, i)`. Qatorlar ustunlarga aylanadi.
+    2. **Har bir qatorni teskari** qilish: `(i, j)` ↔ `(i, n − 1 − j)`.
+
+    Natijada `(i, j) → (j, i) → (j, n − 1 − i)` — aynan kerakli burish!
+
+    ### Qadamlar
+    1. `i = 0 .. n−1`, `j = i+1 .. n−1` uchun: `matrix[i][j]` va `matrix[j][i]` ni almashtiring.
+    2. Har bir qatorni teskari tartibga keltiring.
+
+    ### Misolda ko'rib chiqamiz
+    ```
+    boshlang'ich    transpozitsiya    qatorlar teskari
+    1 2 3           1 4 7             7 4 1
+    4 5 6    →      2 5 8      →      8 5 2
+    7 8 9           3 6 9             9 6 3
+    ```
+
+    ### Ko'p uchraydigan xato
+    Transpozitsiyada `j` ni `0` dan boshlash. Unda har bir juftlik **ikki marta** almashtiriladi va matritsa avvalgi holiga qaytadi. `j` faqat diagonaldan **o'ngda** (`j > i`) bo'lishi kerak.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)** — har bir katak bir necha marta ko'riladi.
+    - Xotira: **O(1)** — faqat almashtirish uchun bitta o'zgaruvchi.
+  en: |
+    ### Observation
+    After the rotation the number in cell `(i, j)` moves to `(j, n − 1 − i)`: **the row index becomes the column index**, and the column becomes the row in reverse order.
+
+    Writing this directly is awkward (numbers overwrite each other). But the move can be split into **two simple operations**.
+
+    ### Idea: transpose + reverse every row
+    1. **Transpose** — flip over the main diagonal: `(i, j)` ↔ `(j, i)`. Rows become columns.
+    2. **Reverse every row**: `(i, j)` ↔ `(i, n − 1 − j)`.
+
+    Together `(i, j) → (j, i) → (j, n − 1 − i)` — exactly the rotation we need!
+
+    ### Steps
+    1. For `i = 0 .. n−1`, `j = i+1 .. n−1`: swap `matrix[i][j]` and `matrix[j][i]`.
+    2. Reverse every row.
+
+    ### Walkthrough
+    ```
+    start        transposed     rows reversed
+    1 2 3        1 4 7          7 4 1
+    4 5 6   →    2 5 8    →     8 5 2
+    7 8 9        3 6 9          9 6 3
+    ```
+
+    ### A common mistake
+    Starting `j` from `0` in the transpose. Then every pair is swapped **twice** and the matrix returns to where it was. `j` must stay to the **right** of the diagonal (`j > i`).
+
+    ### Complexity
+    - Time: **O(n²)** — every cell is touched a few times.
+    - Space: **O(1)** — just one variable for swapping.

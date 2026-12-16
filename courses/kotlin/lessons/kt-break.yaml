@@ -1,0 +1,500 @@
+id: kt-break
+title: break va continue — siklni boshqarish
+minutes: 20
+goals:
+  - "`break` bilan siklni muddatidan oldin to'xtatishni o'rganasiz"
+  - "`continue` bilan iteratsiyaning qolgan qismini o'tkazib yuborishni o'rganasiz"
+  - "Qidiruv va \"bayroq\" (flag) usulini tushunasiz"
+
+blocks:
+  - md: |
+      Ba'zan sikl oxirigacha aylanishi shart emas. Masalan, ro'yxatdan kerakli narsani topdingiz — qolganini tekshirib o'tirishning hojati yo'q. Yoki ba'zi elementlarni shunchaki **o'tkazib yuborish** kerak.
+
+      Buning uchun ikki maxsus buyruq bor:
+
+      - `break` — siklni **butunlay to'xtatadi**;
+      - `continue` — joriy iteratsiyani to'xtatib, **keyingisiga o'tadi**.
+
+  - callout: life
+    title: Kalitlarni qidirish
+    text: |
+      Uyda kalitni qidiryapsiz: avval stol ustidan, keyin javondan, keyin sumkadan... **Topdingizmi — qidirishni to'xtatasiz** (`break`). Qolgan xonalarni tekshirib o'tirmaysiz.
+
+      Do'konda esa olma tanlayapsiz: chirigan olmani ko'rsangiz, uni **o'tkazib yuborib**, keyingisini olasiz (`continue`). Tanlashni to'xtatmaysiz.
+
+  - md: |
+      ### break
+
+  - trace:
+      code: |
+        fun main() {
+            for (i in 1..10) {
+                if (i * i > 20) {
+                    println("To'xtadik: $i")
+                    break
+                }
+                println(i * i)
+            }
+            println("Sikldan keyin")
+        }
+      steps:
+        - line: 2
+          vars: {i: "1"}
+        - line: 3
+          vars: {i: "1"}
+          note: "1 > 20? Yo'q."
+        - line: 7
+          vars: {i: "1"}
+          out: "1\n"
+        - line: 2
+          vars: {i: "2"}
+        - line: 3
+          vars: {i: "2"}
+        - line: 7
+          vars: {i: "2"}
+          out: "4\n"
+        - line: 2
+          vars: {i: "3"}
+        - line: 7
+          vars: {i: "3"}
+          out: "9\n"
+        - line: 2
+          vars: {i: "4"}
+        - line: 7
+          vars: {i: "4"}
+          out: "16\n"
+        - line: 2
+          vars: {i: "5"}
+        - line: 3
+          vars: {i: "5"}
+          note: "25 > 20 — ha!"
+        - line: 4
+          vars: {i: "5"}
+          out: "To'xtadik: 5\n"
+        - line: 5
+          vars: {i: "5"}
+          note: "`break` — sikl shu zahoti tugaydi. 6..10 iteratsiyalar umuman bajarilmaydi."
+        - line: 9
+          out: "Sikldan keyin\n"
+
+  - md: |
+      ### continue
+
+      `continue` siklni to'xtatmaydi — faqat **joriy** iteratsiyaning qolgan qismini tashlab, darhol keyingisiga o'tadi:
+
+  - code: |
+      fun main() {
+          for (i in 1..10) {
+              if (i % 3 == 0) continue
+              print("$i ")
+          }
+          println()
+      }
+
+  - trace:
+      code: |
+        fun main() {
+            for (i in 1..4) {
+                if (i % 2 == 0) continue
+                println(i)
+            }
+        }
+      steps:
+        - line: 2
+          vars: {i: "1"}
+        - line: 3
+          vars: {i: "1"}
+          note: "1 juft emas — `continue` bajarilmaydi."
+        - line: 4
+          vars: {i: "1"}
+          out: "1\n"
+        - line: 2
+          vars: {i: "2"}
+        - line: 3
+          vars: {i: "2"}
+          note: "2 juft — `continue`! 4-qator **o'tkazib yuboriladi**, darhol keyingi iteratsiyaga."
+        - line: 2
+          vars: {i: "3"}
+        - line: 3
+          vars: {i: "3"}
+        - line: 4
+          vars: {i: "3"}
+          out: "3\n"
+        - line: 2
+          vars: {i: "4"}
+        - line: 3
+          vars: {i: "4"}
+          note: "Yana `continue`. Bu oxirgi element edi — sikl tugadi."
+
+  - md: |
+      3, 6, 9 o'tkazib yuborildi: ular uchun `continue` bajarildi va `print` ga navbat kelmadi.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            for (i in 1..6) {
+                if (i == 2) continue
+                if (i == 5) break
+                print(i)
+            }
+            println()
+        }
+      options: ["134", "1346", "1234", "13456"]
+      why: "1 chiqdi; 2 o'tkazildi (`continue`); 3, 4 chiqdi; 5 da `break` — sikl tugadi, 6 ga yetib bormadik."
+
+  - md: |
+      ### while bilan break
+
+      `break` ayniqsa `while (true)` — "cheksiz" sikl bilan birga ko'p ishlatiladi. Sikl abadiy aylanadi, lekin ichida **chiqish nuqtasi** bor:
+
+  - scenarios:
+      code: |
+        fun main() {
+            var summa = 0
+            while (true) {
+                val x = readln().toInt()
+                if (x == 0) break
+                summa += x
+            }
+            println("Yig'indi: $summa")
+        }
+      cases:
+        - label: "5, 3, 0"
+          stdin: "5\n3\n0"
+          note: "0 kelganda `break` — sikldan chiqamiz."
+        - label: "darhol 0"
+          stdin: "0"
+          note: Birinchi son 0 — hech narsa qo'shilmaydi.
+        - label: "10, -4, 7, 0"
+          stdin: "10\n-4\n7\n0"
+
+  - callout: tip
+    text: |
+      `while (true)` + `break` usuli o'tgan darslardagi "birinchi sonni sikldan oldin o'qish" usulidan soddaroq: o'qish faqat bitta joyda yoziladi. Faqat chiqish sharti albatta bajarilishiga ishonch hosil qiling!
+
+  - md: |
+      ### Qidiruv va "bayroq"
+
+      Klassik masala: son **tub**mi (faqat 1 ga va o'ziga bo'linadimi)? 2 dan boshlab bo'luvchilarni qidiramiz. Birinchi bo'luvchini topishimiz bilan — javob aniq: tub emas. Qolganini tekshirish shart emas.
+
+      Natijani eslab qolish uchun `Boolean` o'zgaruvchi — **bayroq** ishlatiladi:
+
+  - scenarios:
+      code: |
+        fun main() {
+            val n = readln().toInt()
+            var tub = n >= 2
+            var i = 2
+            while (i * i <= n) {
+                if (n % i == 0) {
+                    tub = false
+                    break
+                }
+                i++
+            }
+            println(if (tub) "$n — tub" else "$n — tub emas")
+        }
+      cases:
+        - label: "17"
+          stdin: "17"
+          note: "2, 3, 4 sinab ko'rildi (5·5 > 17). Bo'luvchi yo'q — tub."
+        - label: "91"
+          stdin: "91"
+          note: "91 = 7 · 13. `i = 7` da bo'luvchi topildi, `break`."
+        - label: "1"
+          stdin: "1"
+          note: "1 tub son hisoblanmaydi — bayroq boshidanoq `false`."
+
+  - callout: deep
+    title: Nega `i * i <= n`?
+    text: |
+      Agar `n = a · b` bo'lsa, ko'paytuvchilardan biri albatta `√n` dan oshmaydi. Shuning uchun bo'luvchini faqat `√n` gacha qidirish yetarli. Bir milliard uchun bu 1 000 000 000 o'rniga atigi ~31 623 tekshiruv demak — ming baravar tezroq!
+
+  - callout: mistake
+    text: |
+      `break` va `continue` ni haddan tashqari ko'p ishlatmang — sikl qachon tugashini tushunish qiyinlashadi. Agar shartni oddiygina sikl shartiga ko'chirish mumkin bo'lsa, shunday qiling. `break` — "topdim, bo'ldi" holatlari uchun.
+
+  - md: |
+      ### Xulosa
+
+      - `break` — siklni to'liq to'xtatadi, sikldan keyingi qatorga o'tadi.
+      - `continue` — joriy iteratsiyani tashlab, keyingisiga o'tadi.
+      - `while (true) { ... if (shart) break ... }` — chiqish nuqtasi ichkarida bo'lgan sikl.
+      - Bayroq — natijani saqlovchi `Boolean` o'zgaruvchi (`var topildi = false`).
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 1..10) {
+              if (i == 4) break
+              print(i)
+          }
+          println()
+      }
+    options: ["123", "1234", "123456789", "4"]
+    why: "`i = 4` da `break` — 4 chiqarilmaydi, sikl tugaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (i in 1..5) {
+              if (i % 2 == 0) continue
+              print(i)
+          }
+          println()
+      }
+    options: ["135", "24", "12345", "1"]
+    why: "Juft sonlarda `continue` — ular chiqarilmaydi. Toqlar: 1, 3, 5."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var n = 0
+          while (true) {
+              n += 7
+              if (n > 30) break
+          }
+          println(n)
+      }
+    options: ["35", "28", "30", "Cheksiz sikl"]
+    why: "7, 14, 21, 28, 35 — 35 > 30 da `break`. `n` = 35."
+
+  - choice: "`continue` bajarilganda nima bo'ladi?"
+    options:
+      - Sikl butunlay to'xtaydi
+      - Joriy iteratsiyaning qolgan qismi o'tkazib yuboriladi va keyingi iteratsiya boshlanadi
+      - Dastur to'xtaydi
+      - Joriy iteratsiya boshidan qaytadan bajariladi
+    answer: 1
+    why: "`continue` — \"bu safarga yetarli, keyingisiga o't\"."
+
+  - fill: "Birinchi manfiy sonni topganda sikldan chiqing."
+    code: |
+      fun main() {
+          while (true) {
+              val x = readln().toInt()
+              if (x < 0) ___
+              println(x)
+          }
+      }
+    answer: [break]
+    check: false
+    why: "`break` — siklni to'xtatish."
+
+  - choice: "Son tubligini tekshirishda bo'luvchini nima uchun faqat `i * i <= n` gacha qidirish yetarli?"
+    options:
+      - "Katta bo'luvchilar bo'lmaydi"
+      - "Agar n = a·b bo'lsa, a yoki b albatta √n dan oshmaydi"
+      - "Kotlin katta sonlarni tekshira olmaydi"
+      - "Yetarli emas, xato usul"
+    answer: 1
+    why: "Bo'luvchilar juft-juft keladi: biri √n dan kichik (yoki teng), ikkinchisi katta. Kichigini topsak — yetarli."
+
+tasks:
+  - id: skip-sum
+    title: Yig'indi, lekin...
+    level: 1
+    text: |
+      `n` berilgan (1 ≤ n ≤ 10⁵). 1 dan `n` gacha sonlar yig'indisini hisoblang, lekin **7 ga bo'linadigan** sonlarni va **oxirgi raqami 7** bo'lgan sonlarni qo'shmang. `continue` dan foydalaning. (Yig'indi `Int` ga sig'maydi — `Long` ishlating.)
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var s = 0L
+          for (i in 1..n) {
+              if (i % 7 == 0 || i % 10 == 7) continue
+              s += i
+          }
+          println(s)
+      }
+    tests:
+      - in: "10"
+      - in: "1"
+      - in: "20"
+      - in: "100000"
+    rules:
+      - re: '\bcontinue\b'
+        must: true
+        msg: "`continue` dan foydalaning."
+    hints:
+      - "`if (i % 7 == 0 || i % 10 == 7) continue`"
+
+  - id: prime
+    title: Tub son
+    level: 2
+    text: |
+      Butun son `n` berilgan (1 ≤ n ≤ 2·10⁹). U tub bo'lsa `YES`, aks holda `NO` chiqaring.
+    solution: |
+      fun main() {
+          val n = readln().toLong()
+          var tub = n >= 2
+          var i = 2L
+          while (i * i <= n) {
+              if (n % i == 0L) {
+                  tub = false
+                  break
+              }
+              i++
+          }
+          println(if (tub) "YES" else "NO")
+      }
+    tests:
+      - in: "17"
+      - in: "1"
+      - in: "2"
+      - in: "91"
+      - in: "1999999973"
+      - in: "2000000000"
+    timeLimitMs: 1000
+    hints:
+      - "Bayroq: `var tub = n >= 2` (1 tub emas)."
+      - "Bo'luvchi topilsa: `tub = false` va `break`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toLong()
+            var tub = true
+            var i = 2L
+            while (i * i <= n) {
+                if (n % i == 0L) {
+                    tub = false
+                    break
+                }
+                i++
+            }
+            println(if (tub) "YES" else "NO")
+        }
+
+  - id: first-div
+    title: Eng kichik bo'luvchi
+    level: 2
+    text: |
+      Butun son `n` berilgan (2 ≤ n ≤ 10⁹). Uning 1 dan katta eng kichik bo'luvchisini chiqaring.
+
+      Agar `n` tub bo'lsa, javob — `n` ning o'zi.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var d = n
+          var i = 2
+          while (i * i <= n) {
+              if (n % i == 0) {
+                  d = i
+                  break
+              }
+              i++
+          }
+          println(d)
+      }
+    tests:
+      - in: "15"
+      - in: "2"
+      - in: "49"
+      - in: "97"
+      - in: "1000000000"
+      - in: "999999937"
+    timeLimitMs: 1000
+    hints:
+      - "2 dan boshlab bo'luvchi qidiring. Topilishi bilan — `break`."
+      - "`√n` dan katta bo'luvchi qidirish shart emas: agar shu paytgacha topilmasa, `n` tub."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            var d = n
+            for (i in 2..n) {
+                if (n % i == 0) {
+                    d = i
+                }
+            }
+            println(d)
+        }
+
+  - id: until-zero
+    title: Nolgacha o'qish
+    level: 2
+    text: |
+      Har bir qatorda bitta butun son. Sonlar `0` bilan tugaydi. Nolgacha bo'lgan sonlarning eng kattasini va o'rta arifmetigini (butun qismini) chiqaring. Kamida bitta noldan farqli son bo'lishi kafolatlanadi.
+
+      **Misol:** `4`, `9`, `2`, `0` → `9` va `5` (15 / 3 = 5).
+    solution: |
+      fun main() {
+          var mx = Int.MIN_VALUE
+          var s = 0L
+          var k = 0
+          while (true) {
+              val x = readln().toInt()
+              if (x == 0) break
+              if (x > mx) mx = x
+              s += x
+              k++
+          }
+          println(mx)
+          println(s / k)
+      }
+    tests:
+      - in: "4\n9\n2\n0"
+      - in: "-5\n-1\n-9\n0"
+      - in: "7\n0"
+      - in: "1000000000\n1000000000\n0"
+    hints:
+      - "`while (true)` va `if (x == 0) break`."
+      - "Eng katta qiymatni `Int.MIN_VALUE` bilan boshlang — shunda manfiy sonlar ham to'g'ri ishlaydi."
+    wrong:
+      - |
+        fun main() {
+            var mx = 0
+            var s = 0L
+            var k = 0
+            while (true) {
+                val x = readln().toInt()
+                if (x == 0) break
+                if (x > mx) mx = x
+                s += x
+                k++
+            }
+            println(mx)
+            println(s / k)
+        }
+
+  - id: find-char
+    title: Belgini topish
+    level: 2
+    text: |
+      Birinchi qatorda satr, ikkinchisida bitta belgi berilgan. Shu belgi satrda **birinchi marta** uchragan indeksni chiqaring (0 dan boshlab). Uchramasa — `-1`. `indexOf` ishlatmang.
+    solution: |
+      fun main() {
+          val s = readln()
+          val c = readln()[0]
+          var idx = -1
+          for (i in s.indices) {
+              if (s[i] == c) {
+                  idx = i
+                  break
+              }
+          }
+          println(idx)
+      }
+    tests:
+      - in: "Kotlin\nt"
+      - in: "Kotlin\nz"
+      - in: "banana\na"
+      - in: "a\na"
+    rules:
+      - re: '\bindexOf\b|\bindexOfFirst\b'
+        must: false
+        msg: "`indexOf` ishlatmang — sikl bilan yeching."
+    hints:
+      - "Birinchi topilganda `break` — aks holda oxirgi uchragan joy qoladi."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val c = readln()[0]
+            var idx = -1
+            for (i in s.indices) {
+                if (s[i] == c) idx = i
+            }
+            println(idx)
+        }

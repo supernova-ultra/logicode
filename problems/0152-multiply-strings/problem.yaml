@@ -1,0 +1,86 @@
+id: 152
+slug: multiply-strings
+difficulty: medium
+tags: [math, string, simulation]
+title:
+  uz: Satrlarni ko'paytirish
+  en: Multiply Strings
+function:
+  name: multiply
+  params:
+    - {name: num1, type: string}
+    - {name: num2, type: string}
+  returns: string
+statement:
+  uz: |
+    Satr ko'rinishida yozilgan ikkita manfiy bo'lmagan butun son `num1` va `num2` berilgan. Ularning ko'paytmasini ham satr ko'rinishida qaytaring.
+
+    Sonlar juda uzun bo'lishi mumkin — tilning katta son kutubxonalaridan (`BigInteger`, Python `int` ga aylantirish va h.k.) foydalanmang, ustun usulida ko'paytiring.
+  en: |
+    Given two non-negative integers `num1` and `num2` written as strings, return their product, also as a string.
+
+    The numbers can be very long — do not use the language's big-number libraries (`BigInteger`, converting to a Python `int`, and so on); multiply digit by digit.
+constraints:
+  - "1 <= num1.length, num2.length <= 2000"
+  - "num1 and num2 consist of digits only."
+  - "Neither number has leading zeros, except the number 0 itself."
+examples:
+  - input: {num1: "2", num2: "3"}
+  - input: {num1: "123", num2: "456"}
+  - input: {num1: "0", num2: "52"}
+    explanation:
+      uz: "Javob \"0\" — \"00\" emas."
+      en: "The answer is \"0\" — not \"00\"."
+hints:
+  - uz: "`num1[i]` va `num2[j]` raqamlarining ko'paytmasi natijaning `i + j` va `i + j + 1` o'rinlariga tushadi."
+    en: "The product of digits `num1[i]` and `num2[j]` lands in positions `i + j` and `i + j + 1` of the result."
+  - uz: Uzunliklari `m` va `n` bo'lgan sonlar ko'paytmasida ko'pi bilan `m + n` raqam bor. Boshidagi nollarni olib tashlang.
+    en: The product of numbers with `m` and `n` digits has at most `m + n` digits. Strip the leading zeros.
+complexity: {time: "O(m · n)", space: "O(m + n)"}
+editorial:
+  uz: |
+    ### Ustun usuli
+    Maktabdagi ustun usulida ko'paytiramiz, lekin har bir raqamlar juftini darhol natija massiviga qo'shamiz.
+
+    `res` — uzunligi `m + n` bo'lgan massiv (ko'paytmada ko'pi bilan shuncha raqam). `num1[i]` va `num2[j]` uchun (ikkalasi ham chapdan sanalgan):
+    - `p = num1[i] · num2[j] + res[i + j + 1]`,
+    - `res[i + j + 1] = p % 10`,
+    - `res[i + j] += p / 10`.
+
+    `i` va `j` ni o'ngdan chapga yuritamiz — shunda ko'chirish (carry) har doim chapga suriladi.
+
+    ### Nega `i + j` va `i + j + 1`
+    `num1[i]` — `10^(m − 1 − i)` xonasi, `num2[j]` — `10^(n − 1 − j)`. Ko'paytmasi `10^(m + n − 2 − i − j)` xonasiga tushadi, ya'ni `m + n` uzunlikdagi massivda `i + j + 1` o'ringa; o'nlik qismi esa chapdagi `i + j` ga.
+
+    ### Boshidagi nollar
+    Natija boshida nollar bo'lishi mumkin (`res[0]` ko'pincha 0). Ularni olib tashlaymiz; hammasi nol bo'lsa — `"0"`.
+
+    ### Misolda ko'rib chiqamiz
+    `123 · 456`: `res` uzunligi 6. Hamma juftlardan keyin `res = [0, 5, 6, 0, 8, 8]` → **"56088"**.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)** — `2000 · 2000 = 4 · 10^6` amal.
+    - Xotira: **O(m + n)**.
+  en: |
+    ### Long multiplication
+    Multiply the school way, but add each pair of digits straight into the result array.
+
+    `res` is an array of length `m + n` (the product has at most that many digits). For `num1[i]` and `num2[j]` (both counted from the left):
+    - `p = num1[i] · num2[j] + res[i + j + 1]`,
+    - `res[i + j + 1] = p % 10`,
+    - `res[i + j] += p / 10`.
+
+    Run `i` and `j` from right to left — then the carry always moves left.
+
+    ### Why `i + j` and `i + j + 1`
+    `num1[i]` is the `10^(m − 1 − i)` place, `num2[j]` the `10^(n − 1 − j)` place. Their product lands in the `10^(m + n − 2 − i − j)` place, which is position `i + j + 1` in an array of length `m + n`; its tens go to `i + j` on the left.
+
+    ### Leading zeros
+    The result may start with zeros (`res[0]` is often 0). Strip them; if everything is zero — `"0"`.
+
+    ### Walkthrough
+    `123 · 456`: `res` has length 6. After all pairs `res = [0, 5, 6, 0, 8, 8]` → **"56088"**.
+
+    ### Complexity
+    - Time: **O(m · n)** — `2000 · 2000 = 4 · 10^6` operations.
+    - Space: **O(m + n)**.

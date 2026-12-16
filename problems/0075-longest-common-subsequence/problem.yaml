@@ -1,0 +1,99 @@
+id: 75
+slug: longest-common-subsequence
+difficulty: medium
+tags: [string, dp]
+title:
+  uz: Eng uzun umumiy qism ketma-ketlik
+  en: Longest Common Subsequence
+function:
+  name: longestCommonSubsequence
+  params:
+    - {name: text1, type: string}
+    - {name: text2, type: string}
+  returns: int
+statement:
+  uz: |
+    Ikki satr `text1` va `text2` berilgan. Ularning eng uzun **umumiy qism ketma-ketligi** uzunligini qaytaring. Umumiy qism ketma-ketlik bo'lmasa, `0` qaytaring.
+
+    Qism ketma-ketlik — satrdan ba'zi belgilarni o'chirib (qolganlarining tartibini o'zgartirmasdan) hosil bo'lgan satr. Masalan, `"ace"` — `"abcde"` ning qism ketma-ketligi.
+
+    ![Jadvalning har bir katagi — ikki prefiksning eng uzun umumiy qism ketma-ketligi. Strelkalar javob qayerdan kelganini ko'rsatadi](img/lcs.webp)
+  en: |
+    Given two strings `text1` and `text2`, return the length of their longest **common subsequence**. If there is none, return `0`.
+
+    A subsequence is obtained by deleting some characters of a string without changing the order of the rest. For example, `"ace"` is a subsequence of `"abcde"`.
+
+    ![Each cell of the table is the longest common subsequence of two prefixes. The arrows show where the answer comes from](img/lcs.webp)
+constraints:
+  - "1 <= text1.length, text2.length <= 1000"
+  - "text1 and text2 consist of lowercase English letters"
+examples:
+  - input: {text1: "abcde", text2: "ace"}
+    explanation:
+      uz: Eng uzun umumiy qism ketma-ketlik — "ace", uzunligi 3.
+      en: The longest common subsequence is "ace", length 3.
+  - input: {text1: "abc", text2: "abc"}
+  - input: {text1: "abc", text2: "def"}
+hints:
+  - uz: '`dp[i][j]` — `text1` ning birinchi `i` va `text2` ning birinchi `j` belgisi uchun javob. Oxirgi belgilar teng bo''lsa nima bo''ladi? Teng bo''lmasa-chi?'
+    en: '`dp[i][j]` — the answer for the first `i` characters of `text1` and the first `j` of `text2`. What happens if the last characters are equal? And if not?'
+complexity: {time: "O(n · m)", space: "O(m)"}
+editorial:
+  uz: |
+    ### G'oya: prefikslar jadvali
+    `dp[i][j]` — `text1[0..i)` va `text2[0..j)` ning eng uzun umumiy qism ketma-ketligi. Bo'sh prefiks bilan javob `0`.
+
+    Oxirgi belgilarni solishtiramiz:
+    - `text1[i − 1] == text2[j − 1]` — bu belgini umumiy ketma-ketlikka qo'shish foydali: `dp[i][j] = dp[i − 1][j − 1] + 1`;
+    - aks holda bu belgilardan kamida bittasi javobda ishtirok etmaydi: `dp[i][j] = max(dp[i − 1][j], dp[i][j − 1])`.
+
+    Javob — `dp[n][m]`.
+
+    ### Misolda ko'rib chiqamiz
+    `text1 = "abcde"`, `text2 = "ace"`:
+    ```
+          a  c  e
+       0  0  0  0
+    a  0  1  1  1
+    b  0  1  1  1
+    c  0  1  2  2
+    d  0  1  2  2
+    e  0  1  2  3
+    ```
+    Javob: **3**.
+
+    ### Xotirani tejash
+    Har bir qator faqat oldingisiga bog'liq — ikkita `m + 1` uzunlikdagi massiv yetarli.
+
+    ### Murakkablik
+    - Vaqt: **O(n · m)** — 10^6 katak.
+    - Xotira: **O(m)**.
+  en: |
+    ### Idea: a table of prefixes
+    `dp[i][j]` — the longest common subsequence of `text1[0..i)` and `text2[0..j)`. With an empty prefix the answer is `0`.
+
+    Compare the last characters:
+    - `text1[i − 1] == text2[j − 1]` — it pays to add this character to the common sequence: `dp[i][j] = dp[i − 1][j − 1] + 1`;
+    - otherwise at least one of them is not in the answer: `dp[i][j] = max(dp[i − 1][j], dp[i][j − 1])`.
+
+    The answer is `dp[n][m]`.
+
+    ### Walkthrough
+    `text1 = "abcde"`, `text2 = "ace"`:
+    ```
+          a  c  e
+       0  0  0  0
+    a  0  1  1  1
+    b  0  1  1  1
+    c  0  1  2  2
+    d  0  1  2  2
+    e  0  1  2  3
+    ```
+    The answer is **3**.
+
+    ### Saving memory
+    Each row depends only on the previous one — two arrays of length `m + 1` are enough.
+
+    ### Complexity
+    - Time: **O(n · m)** — 10^6 cells.
+    - Space: **O(m)**.

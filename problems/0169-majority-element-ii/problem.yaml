@@ -1,0 +1,90 @@
+id: 169
+slug: majority-element-ii
+difficulty: medium
+tags: [array, hash-table, counting]
+title:
+  uz: Ko'pchilik element II
+  en: Majority Element II
+function:
+  name: majorityElement
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+compare: anyOrder
+statement:
+  uz: |
+    `n` ta butun sondan iborat `nums` massivi berilgan. Massivda **`⌊n / 3⌋` martadan ko'p** uchraydigan barcha qiymatlarni qaytaring. Javobni istalgan tartibda qaytarish mumkin.
+
+    Buni O(n) vaqt va O(1) qo'shimcha xotirada bajara olasizmi?
+  en: |
+    You are given an array `nums` of `n` integers. Return all values that appear **more than `⌊n / 3⌋` times**. The answer may be in any order.
+
+    Can you do it in O(n) time and O(1) extra memory?
+constraints:
+  - "1 <= nums.length <= 5 · 10^4"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [3, 2, 3]}
+    explanation:
+      uz: "n = 3, ⌊3 / 3⌋ = 1. 3 ikki marta uchraydi — bu 1 dan ko'p. 2 bir marta uchraydi — ko'p emas."
+      en: "n = 3, ⌊3 / 3⌋ = 1. 3 appears twice — more than 1. 2 appears once — not more."
+  - input: {nums: [1]}
+  - input: {nums: [1, 2]}
+    explanation:
+      uz: "⌊2 / 3⌋ = 0, ikkala son ham bir martadan uchraydi — bu 0 dan ko'p."
+      en: "⌊2 / 3⌋ = 0, both numbers appear once — more than 0."
+hints:
+  - uz: "`n / 3` dan ko'p uchraydigan qiymatlar nechta bo'lishi mumkin? Uchta bo'lsa, ular birgalikda `n` dan ko'p joy egallardi."
+    en: "How many values can appear more than `n / 3` times? Three of them would together take more than `n` places."
+  - uz: "Boyer–Moore ovoz berish usulini ikki nomzod uchun kengaytiring: har gal uchta har xil qiymat bir-birini \"yo'q qiladi\"."
+    en: "Extend the Boyer–Moore voting idea to two candidates: every time three different values \"cancel\" each other."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ko'pi bilan ikkita javob
+    Agar uchta qiymat har biri `n / 3` dan ko'p uchrasa, ular birgalikda `n` dan ko'p o'rin egallardi — bu mumkin emas. Demak javobda **0, 1 yoki 2** ta son bo'ladi.
+
+    ### Lug'at bilan (O(n) xotira)
+    Har bir qiymat necha marta uchrashini lug'atda sanab, `n / 3` dan ko'plarini olish oson. Lekin bu O(n) qo'shimcha xotira talab qiladi.
+
+    ### Ikki nomzodli ovoz berish
+    Ikkita nomzod `c1`, `c2` va ularning hisoblagichlari `k1`, `k2` ni saqlaymiz. Har bir `x` uchun:
+    - `x == c1` bo'lsa, `k1++`; `x == c2` bo'lsa, `k2++`;
+    - aks holda, agar `k1 == 0` bo'lsa, `x` yangi `c1` bo'ladi (`k1 = 1`); `k2 == 0` bo'lsa — yangi `c2`;
+    - aks holda `k1--` va `k2--`: `x`, `c1` va `c2` — uchta har xil qiymat bir-birini "yo'q qildi".
+
+    Har bir "yo'q qilish" uchta elementni olib tashlaydi, shuning uchun bu ko'pi bilan `n / 3` marta bo'ladi. `n / 3` dan ko'p uchraydigan qiymat hammasi yo'q qilinmaydi — u oxirida albatta nomzodlardan biri bo'lib qoladi.
+
+    ### Ikkinchi o'tish — tekshirish
+    Nomzodlar faqat **ehtimoliy** javob: masalan, `[1, 2, 3]` da oxirgi nomzodlar 3 kabi tasodifiy qiymat bo'lishi mumkin. Shuning uchun ikkinchi o'tishda nomzodlarni haqiqatan sanaymiz va `n / 3` dan ko'p uchraganlarini qaytaramiz. `c1 == c2` bo'lib qolmasligiga ham e'tibor bering — bitta qiymatni ikki marta qaytarmang.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** — ikki o'tish.
+    - Xotira: **O(1)**.
+
+    ### Ko'p uchraydigan xato
+    "`n / 3` dan ko'p" — qat'iy tengsizlik. `n = 6` bo'lsa, 2 marta uchragan son javobga **kirmaydi**, 3 marta uchragani kiradi.
+  en: |
+    ### At most two answers
+    If three values each appeared more than `n / 3` times, together they would take more than `n` places — impossible. So the answer has **0, 1 or 2** numbers.
+
+    ### With a dictionary (O(n) memory)
+    Counting every value in a dictionary and taking those above `n / 3` is easy. But it needs O(n) extra memory.
+
+    ### Voting with two candidates
+    Keep two candidates `c1`, `c2` and their counters `k1`, `k2`. For each `x`:
+    - if `x == c1`, `k1++`; if `x == c2`, `k2++`;
+    - otherwise, if `k1 == 0`, `x` becomes the new `c1` (`k1 = 1`); if `k2 == 0` — the new `c2`;
+    - otherwise `k1--` and `k2--`: `x`, `c1` and `c2` — three different values cancelled each other.
+
+    Each cancellation removes three elements, so it happens at most `n / 3` times. A value that appears more than `n / 3` times cannot be cancelled completely — it is sure to end as one of the candidates.
+
+    ### Second pass — verification
+    The candidates are only **possible** answers: in `[1, 2, 3]`, for example, a final candidate can be a random value like 3. So a second pass counts the candidates for real and returns those above `n / 3`. Make sure `c1 == c2` cannot happen — do not return one value twice.
+
+    ### Complexity
+    - Time: **O(n)** — two passes.
+    - Space: **O(1)**.
+
+    ### A common mistake
+    "More than `n / 3`" is strict. For `n = 6` a number that appears 2 times is **not** in the answer; one that appears 3 times is.

@@ -1,0 +1,84 @@
+id: 134
+slug: lowest-common-ancestor-of-a-binary-search-tree
+difficulty: medium
+tags: [tree, binary-tree, bst]
+title:
+  uz: Ikkilik qidiruv daraxtida eng yaqin umumiy ajdod
+  en: Lowest Common Ancestor of a Binary Search Tree
+function:
+  name: lowestCommonAncestor
+  params:
+    - {name: root, type: TreeNode}
+    - {name: p, type: int}
+    - {name: q, type: int}
+  returns: int
+statement:
+  uz: |
+    **Ikkilik qidiruv daraxti** (BST) ning ildizi `root` va unda bor ikkita qiymat `p` hamda `q` berilgan. Ularning **eng yaqin umumiy ajdodi** qiymatini qaytaring.
+
+    Eng yaqin umumiy ajdod — `p` ham, `q` ham uning avlodi bo'lgan eng pastdagi tugun. Tugun o'zining ham avlodi hisoblanadi.
+
+    BST da har bir tugunning chap shoxchasidagi barcha qiymatlar undan kichik, o'ng shoxchasidagilar — katta. Barcha qiymatlar har xil.
+
+    ![p = 2 va q = 8 ning eng yaqin umumiy ajdodi 6](img/lca-bst.webp)
+  en: |
+    Given the `root` of a **binary search tree** (BST) and two values `p` and `q` that are in it, return the value of their **lowest common ancestor**.
+
+    The lowest common ancestor is the lowest node that has both `p` and `q` as descendants. A node counts as a descendant of itself.
+
+    In a BST every value in a node's left subtree is smaller than it and every value in its right subtree is larger. All values are distinct.
+
+    ![The lowest common ancestor of p = 2 and q = 8 is 6](img/lca-bst.webp)
+constraints:
+  - "2 <= number of nodes <= 10^4"
+  - "-10^9 <= Node.val <= 10^9, all values are distinct"
+  - "p != q, both are in the tree"
+examples:
+  - input: {root: [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p: 2, q: 8}
+    explanation:
+      uz: "2 chap, 8 o'ng shoxchada — ular ildiz 6 da ajraladi."
+      en: "2 is on the left and 8 on the right — they split at the root 6."
+  - input: {root: [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p: 2, q: 4}
+    explanation:
+      uz: "4 tuguni 2 ning avlodi, shuning uchun javob — 2 ning o'zi."
+      en: "4 is a descendant of 2, so the answer is 2 itself."
+  - input: {root: [2, 1], p: 2, q: 1}
+hints:
+  - uz: Ildizdan boshlang. Ikkala qiymat ham tugundan kichik bo'lsa — ajdod chap shoxchada. Ikkalasi katta bo'lsa — o'ngda.
+    en: Start at the root. If both values are smaller than the node, the ancestor is in the left subtree. If both are larger — in the right one.
+  - uz: Qolgan holatda (biri chapda, biri o'ngda yoki biri tugunning o'zi) — shu tugun javob.
+    en: Otherwise (one on each side, or one is the node itself) — this node is the answer.
+complexity: {time: "O(h)", space: "O(1)"}
+editorial:
+  uz: |
+    ### BST xossasidan foydalanamiz
+    Ildizdan pastga tushamiz. Har bir tugun `v` da:
+    - `p < v` va `q < v` — ikkalasi ham chap shoxchada, demak ajdod ham o'sha yerda: chapga o'tamiz,
+    - `p > v` va `q > v` — o'ngga o'tamiz,
+    - aks holda `p` va `q` shu tugunda "ajraladi" (yoki ulardan biri — `v` ning o'zi). Pastroqdagi hech bir tugun ikkalasining ham ajdodi bo'la olmaydi — javob `v`.
+
+    ### Misolda ko'rib chiqamiz
+    `p = 2`, `q = 4`: ildiz 6 — ikkalasi kichik, chapga; tugun 2 — `p == 2`, javob **2**.
+
+    ### Oddiy daraxtdan farqi
+    Oddiy ikkilik daraxtda ikkala shoxchani ham qidirish kerak bo'lardi — O(n). BST da har qadamda qaysi tomonga borishni bilamiz va faqat bitta yo'l bo'ylab tushamiz.
+
+    ### Murakkablik
+    - Vaqt: **O(h)** — `h` daraxt balandligi (muvozanatli daraxtda `log n`, eng yomonida `n`).
+    - Xotira: **O(1)** — tsikl bilan, rekursiyasiz.
+  en: |
+    ### Using the BST property
+    Walk down from the root. At every node `v`:
+    - `p < v` and `q < v` — both are in the left subtree, so is the ancestor: go left,
+    - `p > v` and `q > v` — go right,
+    - otherwise `p` and `q` "split" at this node (or one of them is `v` itself). No lower node can be an ancestor of both — the answer is `v`.
+
+    ### Walkthrough
+    `p = 2`, `q = 4`: root 6 — both are smaller, go left; node 2 — `p == 2`, the answer is **2**.
+
+    ### The difference from a plain tree
+    In a plain binary tree both subtrees would have to be searched — O(n). In a BST we know which way to go at every step and walk down a single path.
+
+    ### Complexity
+    - Time: **O(h)** — `h` is the tree height (`log n` when balanced, `n` at worst).
+    - Space: **O(1)** — a loop, no recursion.

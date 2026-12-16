@@ -1,0 +1,73 @@
+id: 113
+slug: happy-number
+difficulty: easy
+tags: [math, hash-table, two-pointers]
+title:
+  uz: Baxtli son
+  en: Happy Number
+function:
+  name: isHappy
+  params:
+    - {name: n, type: int}
+  returns: bool
+statement:
+  uz: |
+    Musbat butun son `n` berilgan. Uni uning raqamlari kvadratlarining yig'indisi bilan almashtiramiz va buni takrorlaymiz. Agar bir kun `1` hosil bo'lsa, `n` **baxtli son** deyiladi. Aks holda jarayon `1` ga yetmasdan cheksiz aylanadi.
+
+    `n` baxtli son bo'lsa `true`, aks holda `false` qaytaring.
+  en: |
+    Given a positive integer `n`, replace it with the sum of the squares of its digits and repeat. If you eventually reach `1`, `n` is a **happy number**. Otherwise the process loops forever without reaching `1`.
+
+    Return `true` if `n` is happy and `false` otherwise.
+constraints:
+  - "1 <= n <= 2^31 - 1"
+examples:
+  - input: {n: 19}
+    explanation:
+      uz: "1² + 9² = 82, 8² + 2² = 68, 6² + 8² = 100, 1² + 0² + 0² = 1."
+      en: "1² + 9² = 82, 8² + 2² = 68, 6² + 8² = 100, 1² + 0² + 0² = 1."
+  - input: {n: 2}
+    explanation:
+      uz: "2 → 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4 → … — 4 qaytib keldi, 1 ga yetmaydi."
+      en: "2 → 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4 → … — 4 came back, 1 is never reached."
+hints:
+  - uz: Kamida 4 xonali son uchun raqamlar kvadratlari yig'indisi sonning o'zidan kichik. Demak, qiymatlar tezda kichik oraliqqa tushadi va oxir-oqibat takrorlanadi.
+    en: For a number with 4 or more digits, the sum of the squares of its digits is smaller than the number. So the values soon fall into a small range and eventually repeat.
+  - uz: Ko'rilgan qiymatlarni to'plamda saqlang yoki "toshbaqa va quyon" usulini qo'llang — tez ko'rsatkich ikki qadam, sekini bir qadam yuradi.
+    en: Keep the values seen in a set, or use "tortoise and hare" — the fast pointer takes two steps, the slow one takes one.
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Jarayon nega to'xtaydi yoki aylanadi
+    10 xonali son uchun raqamlar kvadratlari yig'indisi ko'pi bilan `10 · 81 = 810`. 3 xonali son uchun — ko'pi bilan `243`. Demak, bir-ikki qadamdan keyin qiymatlar `[1, 243]` oralig'ida qoladi. Qiymatlar soni chekli, shuning uchun ketma-ketlik yo `1` ga yetadi, yo biror **tsiklga** tushadi.
+
+    ### Tsiklni topish: toshbaqa va quyon
+    Ikki ko'rsatkich: `slow` har safar bir qadam, `fast` ikki qadam yuradi. Tsikl bo'lsa, `fast` uni aylanib `slow` ga yetib oladi. `1` esa o'ziga o'tadi (`1 → 1`), shuning uchun:
+    - `fast == 1` bo'lsa — baxtli,
+    - `slow == fast != 1` bo'lsa — tsikl, baxtli emas.
+
+    Qo'shimcha xotira kerak emas.
+
+    ### Misolda ko'rib chiqamiz
+    `n = 19`: `19 → 82 → 68 → 100 → 1`. `fast` ikki qadamda `68`, keyin `1` ga yetadi — **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(log n)** — birinchi qadam `n` raqamlari bo'yicha, keyin qiymatlar kichik.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why the process stops or loops
+    For a 10-digit number, the sum of the squares of its digits is at most `10 · 81 = 810`. For a 3-digit number — at most `243`. So after a step or two the values stay in `[1, 243]`. There are finitely many values, so the sequence either reaches `1` or falls into some **cycle**.
+
+    ### Finding the cycle: tortoise and hare
+    Two pointers: `slow` takes one step at a time, `fast` takes two. If there is a cycle, `fast` laps it and meets `slow`. And `1` goes to itself (`1 → 1`), so:
+    - if `fast == 1` — happy,
+    - if `slow == fast != 1` — a cycle, not happy.
+
+    No extra memory is needed.
+
+    ### Walkthrough
+    `n = 19`: `19 → 82 → 68 → 100 → 1`. With two steps at a time `fast` reaches `68`, then `1` — **true**.
+
+    ### Complexity
+    - Time: **O(log n)** — the first step depends on the digits of `n`, after that the values are small.
+    - Space: **O(1)**.

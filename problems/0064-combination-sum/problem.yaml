@@ -1,0 +1,93 @@
+id: 64
+slug: combination-sum
+difficulty: medium
+tags: [array, backtracking]
+title:
+  uz: Yig'indini tuzish
+  en: Combination Sum
+function:
+  name: combinationSum
+  params:
+    - {name: candidates, type: "int[]"}
+    - {name: target, type: int}
+  returns: "list<list<int>>"
+compare: anyOrderDeep
+statement:
+  uz: |
+    **Har xil** musbat sonlar massivi `candidates` va `target` soni berilgan. Yig'indisi `target` ga teng bo'ladigan barcha **har xil kombinatsiyalarni** qaytaring. Har bir sondan **istalgancha** marta foydalanish mumkin.
+
+    Ikki kombinatsiya har xil hisoblanadi, agar biror son ularda turli marta ishtirok etsa. Kombinatsiyalar va ulardagi sonlar istalgan tartibda bo'lishi mumkin.
+  en: |
+    Given an array of **distinct** positive integers `candidates` and a number `target`, return all **distinct combinations** whose sum equals `target`. Each number may be used **any number of times**.
+
+    Two combinations are different if some number is used a different number of times. The combinations and the numbers inside them may be in any order.
+constraints:
+  - "1 <= candidates.length <= 30"
+  - "2 <= candidates[i] <= 40"
+  - "All the numbers of candidates are distinct"
+  - "1 <= target <= 40"
+  - "There are fewer than 150 combinations"
+examples:
+  - input: {candidates: [2, 3, 6, 7], target: 7}
+    explanation:
+      uz: 2 + 2 + 3 = 7 va 7 = 7. Boshqa kombinatsiya yo'q.
+      en: 2 + 2 + 3 = 7 and 7 = 7. There are no other combinations.
+  - input: {candidates: [2, 3, 5], target: 8}
+  - input: {candidates: [2], target: 1}
+hints:
+  - uz: '[2, 2, 3] va [2, 3, 2] — bitta kombinatsiya. Takrorlanishning oldini olish uchun sonlarni faqat **kamaymaydigan indeks** tartibida tanlang.'
+    en: '[2, 2, 3] and [2, 3, 2] are the same combination. To avoid repeats, pick numbers only in **non-decreasing index** order.'
+  - uz: '`dfs(start, remaining)`: `start` dan boshlab har bir sonni sinang; xuddi shu sonni yana tanlash mumkin, shuning uchun keyingi chaqiruv ham `i` dan boshlanadi.'
+    en: '`dfs(start, remaining)`: try every number from `start` on; the same number may be picked again, so the next call starts at `i` too.'
+complexity: {time: "O(answer · target)", space: "O(target)"}
+editorial:
+  uz: |
+    ### G'oya: tartib bilan orqaga qaytish
+    Kombinatsiyani ichidagi sonlar tartibi muhim emas. Shu sababli har bir kombinatsiyani **bir marta** — sonlar `candidates` dagi indekslari kamaymaydigan tartibda yozilgan ko'rinishda — quramiz.
+
+    `dfs(start, remaining)`:
+    - `remaining == 0` — `path` tayyor kombinatsiya, uni javobga qo'shamiz;
+    - `start` dan oxirigacha har bir `i` uchun: `candidates[i] <= remaining` bo'lsa, uni `path` ga qo'shib `dfs(i, remaining − candidates[i])` ni chaqiramiz (yana `i` dan — xuddi shu sonni qayta olish mumkin), keyin olib tashlaymiz.
+
+    ### Kesish (pruning)
+    `candidates` ni oldindan saralasak, `candidates[i] > remaining` bo'lgan joyda siklni **to'xtatish** mumkin — keyingi sonlar bundan ham katta.
+
+    ### Misolda ko'rib chiqamiz
+    `candidates = [2, 3, 6, 7]`, `target = 7`:
+    ```
+    2 → 2 → 2 → (qoldi 1, hech narsa sig'maydi)
+            → 3 → qoldi 0 ✓  [2, 2, 3]
+      → 3 → (qoldi 2 — 3 dan boshlab sig'maydi)
+    3 → 3 → (qoldi 1)
+    6 → (qoldi 1)
+    7 → qoldi 0 ✓  [7]
+    ```
+
+    ### Murakkablik
+    - Vaqt: javoblar soni va `target` ga bog'liq — eng ko'pi bilan taxminan **O(answer · target)** ga yaqin, kesish bilan juda tez.
+    - Xotira: **O(target)** — rekursiya chuqurligi (eng kichik son 2).
+  en: |
+    ### Idea: backtracking in order
+    The order of numbers in a combination does not matter. So build each combination **once** — written with the indices in `candidates` in non-decreasing order.
+
+    `dfs(start, remaining)`:
+    - if `remaining == 0`, `path` is a finished combination: add it to the answer;
+    - for every `i` from `start` to the end: if `candidates[i] <= remaining`, append it to `path` and call `dfs(i, remaining − candidates[i])` (from `i` again — the same number may be reused), then remove it.
+
+    ### Pruning
+    If `candidates` is sorted first, the loop can **stop** at the first `candidates[i] > remaining` — the next numbers are even larger.
+
+    ### Walkthrough
+    `candidates = [2, 3, 6, 7]`, `target = 7`:
+    ```
+    2 → 2 → 2 → (1 left, nothing fits)
+            → 3 → 0 left ✓  [2, 2, 3]
+      → 3 → (2 left — nothing from 3 on fits)
+    3 → 3 → (1 left)
+    6 → (1 left)
+    7 → 0 left ✓  [7]
+    ```
+
+    ### Complexity
+    - Time: depends on the number of answers and on `target` — roughly **O(answer · target)**, very fast with pruning.
+    - Space: **O(target)** — the recursion depth (the smallest number is 2).

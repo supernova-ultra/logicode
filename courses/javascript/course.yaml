@@ -1,0 +1,8 @@
+id: javascript
+order: 5
+title: JavaScript
+language: javascript
+color: "#D4A800"
+available: false
+tagline: "Veb'ning tili. Brauzer va server uchun interaktiv ilovalar."
+modules: []

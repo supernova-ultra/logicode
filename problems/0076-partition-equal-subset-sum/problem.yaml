@@ -1,0 +1,83 @@
+id: 76
+slug: partition-equal-subset-sum
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Ikki teng qismga bo'lish
+  en: Partition Equal Subset Sum
+function:
+  name: canPartition
+  params:
+    - {name: nums, type: "int[]"}
+  returns: bool
+statement:
+  uz: |
+    Musbat sonlar massivi `nums` berilgan. Uni yig'indilari **teng** bo'lgan ikki qismga bo'lish mumkinmi? Har bir son aynan bitta qismga tushishi kerak.
+  en: |
+    Given an array `nums` of positive integers, can it be split into two parts with **equal** sums? Every number must go to exactly one part.
+constraints:
+  - "1 <= nums.length <= 200"
+  - "1 <= nums[i] <= 100"
+examples:
+  - input: {nums: [1, 5, 11, 5]}
+    explanation:
+      uz: "[1, 5, 5] va [11] — ikkalasining yig'indisi 11."
+      en: "[1, 5, 5] and [11] — both sum to 11."
+  - input: {nums: [1, 2, 3, 5]}
+hints:
+  - uz: Yig'indi toq bo'lsa — javob darhol `false`. Juft bo'lsa, `sum / 2` ga teng yig'indili qism to'plam bormi?
+    en: If the sum is odd, the answer is `false` at once. If it is even, is there a subset summing to `sum / 2`?
+  - uz: '`can[s]` — "yig''indisi `s` bo''lgan qism to''plam bormi?". Har bir yangi son bu massivni qanday yangilaydi?'
+    en: '`can[s]` — "is there a subset with sum `s`?". How does every new number update this array?'
+complexity: {time: "O(n · S)", space: "O(S)"}
+editorial:
+  uz: |
+    ### Masalani qayta ifodalash
+    Ikki qism teng bo'lsa, har birining yig'indisi `total / 2`. Demak, savol: **yig'indisi `target = total / 2` bo'lgan qism to'plam bormi?** `total` toq bo'lsa — javob `false`.
+
+    ### G'oya: 0/1 rukzak
+    `can[s]` — hozirgacha ko'rilgan sonlardan yig'indisi `s` ni tuzish mumkinmi. Boshida faqat `can[0] = true`.
+
+    Yangi son `x` kelganda: `can[s] = can[s] or can[s − x]`. **`s` ni kattadan kichikka** qarab yuramiz — aks holda `x` bir qadamda ikki marta ishlatilib qoladi.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 5, 11, 5]`, `target = 11`:
+
+    | son | yig'ish mumkin bo'lgan summalar (≤ 11) |
+    |---|---|
+    | — | 0 |
+    | 1 | 0, 1 |
+    | 5 | 0, 1, 5, 6 |
+    | 11 | 0, 1, 5, 6, **11** |
+    | 5 | 0, 1, 5, 6, 10, 11 |
+
+    `can[11] = true` → javob **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n · S)** — `S = target ≤ 10 000`, ya'ni ko'pi bilan 2·10^6 amal.
+    - Xotira: **O(S)**.
+  en: |
+    ### Restating the problem
+    If the two parts are equal, each sums to `total / 2`. So the question is: **is there a subset with sum `target = total / 2`?** If `total` is odd, the answer is `false`.
+
+    ### Idea: 0/1 knapsack
+    `can[s]` — can the sum `s` be made from the numbers seen so far. At first only `can[0] = true`.
+
+    When a new number `x` comes: `can[s] = can[s] or can[s − x]`. Walk **`s` from large to small** — otherwise `x` could be used twice in one step.
+
+    ### Walkthrough
+    `nums = [1, 5, 11, 5]`, `target = 11`:
+
+    | number | reachable sums (≤ 11) |
+    |---|---|
+    | — | 0 |
+    | 1 | 0, 1 |
+    | 5 | 0, 1, 5, 6 |
+    | 11 | 0, 1, 5, 6, **11** |
+    | 5 | 0, 1, 5, 6, 10, 11 |
+
+    `can[11] = true` → the answer is **true**.
+
+    ### Complexity
+    - Time: **O(n · S)** — `S = target ≤ 10 000`, at most 2·10^6 steps.
+    - Space: **O(S)**.

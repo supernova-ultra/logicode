@@ -1,0 +1,118 @@
+id: 10
+slug: valid-parentheses
+difficulty: easy
+tags: [string, stack]
+title:
+  uz: To'g'ri qavslar
+  en: Valid Parentheses
+function:
+  name: isValid
+  params:
+    - {name: s, type: string}
+  returns: bool
+statement:
+  uz: |
+    Faqat `(`, `)`, `{`, `}`, `[`, `]` belgilaridan iborat satr `s` berilgan. Satr **to'g'ri** bo'lsa `true` qaytaring.
+
+    Satr to'g'ri hisoblanadi, agar:
+    1. har bir ochuvchi qavs aynan o'sha turdagi yopuvchi qavs bilan yopilsa;
+    2. qavslar to'g'ri tartibda yopilsa (oxirgi ochilgan birinchi yopiladi);
+    3. har bir yopuvchi qavsning o'z ochuvchi juftligi bo'lsa.
+  en: |
+    Given a string `s` containing only `(`, `)`, `{`, `}`, `[` and `]`, return `true` if it is **valid**.
+
+    A string is valid if:
+    1. every opening bracket is closed by a bracket of the same type;
+    2. brackets are closed in the correct order (the last one opened is closed first);
+    3. every closing bracket has a matching opening bracket.
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s consists only of ()[]{}"
+examples:
+  - input: {s: "()[]{}"}
+  - input: {s: "([)]"}
+    explanation:
+      uz: "`[` `(` dan keyin ochilgan, demak `(` dan oldin yopilishi kerak edi."
+      en: "`[` was opened after `(`, so it must be closed before `(`."
+  - input: {s: "{[()]}"}
+hints:
+  - uz: Qaysi qavs eng oxirgi ochilganini bilish kerak. Buning uchun qaysi ma'lumotlar tuzilmasi mos?
+    en: You need to know which bracket was opened most recently. Which data structure fits?
+  - uz: Stek! Ochuvchi qavslarni stekka joylang, yopuvchisida stek tepasini tekshiring.
+    en: A stack! Push opening brackets; on a closing bracket check the top of the stack.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya
+    Qavslarning qoidasi: **oxirgi ochilgan — birinchi yopiladi**. Bu aynan **stek** (LIFO — "oxirgi kirgan birinchi chiqadi") tuzilmasining xossasi. Kitoblar ustma-ust taxlanganini tasavvur qiling: faqat eng ustidagini olish mumkin.
+
+    ### Qadamlar
+    1. Bo'sh stek yarating.
+    2. Har bir `c` belgi uchun:
+       - agar `c` ochuvchi bo'lsa (`(`, `[`, `{`) — stekka qo'shing;
+       - agar `c` yopuvchi bo'lsa:
+         - stek bo'sh bo'lsa → `false` (juftsiz yopuvchi);
+         - stek tepasidagi qavs `c` ning jufti bo'lmasa → `false`;
+         - aks holda tepadagini olib tashlang.
+    3. Oxirida stek **bo'sh** bo'lsa `true` — ochiq qolgan qavs yo'q.
+
+    ### Misolda ko'rib chiqamiz
+    `s = "{[()]}"`
+
+    | belgi | amal | stek |
+    |---|---|---|
+    | `{` | qo'shish | `{` |
+    | `[` | qo'shish | `{ [` |
+    | `(` | qo'shish | `{ [ (` |
+    | `)` | tepada `(` — mos, olish | `{ [` |
+    | `]` | tepada `[` — mos, olish | `{` |
+    | `}` | tepada `{` — mos, olish | bo'sh |
+
+    Stek bo'sh → **true**.
+
+    `s = "([)]"` uchun esa `)` kelganda tepada `[` turadi — mos emas → **false**.
+
+    ### Ko'p uchraydigan xatolar
+    - Oxirida stek bo'shligini tekshirmaslik: `"(("` uchun `true` chiqib qoladi.
+    - Bo'sh stekdan element olishga urinish: `")"` uchun dastur xato bilan to'xtaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)** — eng yomon holatda barcha qavslar ochuvchi.
+  en: |
+    ### Idea
+    The rule of brackets: **the last one opened is the first one closed**. That is exactly the property of a **stack** (LIFO — last in, first out). Think of a pile of books: you can only take the top one.
+
+    ### Steps
+    1. Create an empty stack.
+    2. For every character `c`:
+       - if `c` is opening (`(`, `[`, `{`) — push it;
+       - if `c` is closing:
+         - if the stack is empty → `false` (a closing bracket without a pair);
+         - if the top of the stack does not match `c` → `false`;
+         - otherwise pop.
+    3. At the end return `true` only if the stack is **empty** — nothing left open.
+
+    ### Walkthrough
+    `s = "{[()]}"`
+
+    | char | action | stack |
+    |---|---|---|
+    | `{` | push | `{` |
+    | `[` | push | `{ [` |
+    | `(` | push | `{ [ (` |
+    | `)` | top is `(` — match, pop | `{ [` |
+    | `]` | top is `[` — match, pop | `{` |
+    | `}` | top is `{` — match, pop | empty |
+
+    Empty stack → **true**.
+
+    For `s = "([)]"`, when `)` arrives the top is `[` — no match → **false**.
+
+    ### Common mistakes
+    - Not checking that the stack is empty at the end: `"(("` would return `true`.
+    - Popping from an empty stack: `")"` crashes the program.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)** — in the worst case every bracket is an opening one.

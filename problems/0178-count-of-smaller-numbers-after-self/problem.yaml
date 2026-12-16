@@ -1,0 +1,98 @@
+id: 178
+slug: count-of-smaller-numbers-after-self
+difficulty: hard
+tags: [array, divide-and-conquer, segment-tree, binary-search, sorting]
+title:
+  uz: O'zidan keyingi kichikroq sonlar soni
+  en: Count of Smaller Numbers After Self
+function:
+  name: countSmaller
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    `nums` massivi berilgan. `counts` massivini qaytaring: `counts[i]` — `nums[i]` dan **o'ngda** turgan va undan **qat'iy kichik** bo'lgan elementlar soni.
+  en: |
+    You are given an array `nums`. Return the array `counts`, where `counts[i]` is the number of elements to the **right** of `nums[i]` that are **strictly smaller** than it.
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [5, 2, 6, 1]}
+    explanation:
+      uz: "5 dan o'ngda kichiklar: 2 va 1. 2 dan o'ngda: 1. 6 dan o'ngda: 1. 1 dan o'ngda hech narsa yo'q."
+      en: "Right of 5 the smaller ones are 2 and 1. Right of 2: 1. Right of 6: 1. Right of 1: nothing."
+  - input: {nums: [-1]}
+  - input: {nums: [-1, -1]}
+hints:
+  - uz: "Massivni o'ngdan chapga yuring. Har bir qadamda \"hozirgacha ko'rilgan sonlardan nechtasi `x` dan kichik?\" degan savolga tez javob kerak."
+    en: "Walk the array from right to left. At every step you need a fast answer to \"how many of the numbers seen so far are smaller than `x`?\""
+  - uz: "Qiymatlar `[-10^4, 10^4]` oralig'ida. Har bir qiymat uchun hisoblagich va prefiks yig'indini tez beradigan Fenwick daraxtidan foydalaning."
+    en: "The values lie in `[-10^4, 10^4]`. Use a counter per value and a Fenwick tree that gives prefix sums fast."
+complexity: {time: "O(n log V)", space: "O(V)"}
+editorial:
+  uz: |
+    ### Oddiy usul — O(n²)
+    Har bir `i` uchun o'ngdagi barcha elementlarni sanash. `n = 10^5` da bu 5·10^9 taqqoslash — juda sekin.
+
+    ### O'ngdan chapga + Fenwick daraxti
+    Massivni **o'ngdan chapga** yuramiz va ko'rilgan sonlarni "qiymat bo'yicha hisoblagichlar"da saqlaymiz: `cnt[v]` — `v` qiymati necha marta ko'rildi. `nums[i]` ga kelganimizda o'ngdagi sonlar aynan ko'rilgan sonlar, demak
+
+    `counts[i] = cnt[−10^4] + ... + cnt[nums[i] − 1]`
+
+    ya'ni prefiks yig'indi. Keyin `cnt[nums[i]]` ni bittaga oshiramiz.
+
+    Prefiks yig'indi va bitta elementni o'zgartirish — ikkalasini ham **Fenwick daraxti** (binary indexed tree) O(log V) da bajaradi. Qiymatlarni `nums[i] + 10^4 + 1` qilib `1 .. 20001` indekslarga suramiz.
+
+    ```
+    update(i): while i <= M: tree[i] += 1; i += i & -i
+    query(i):  s = 0; while i > 0: s += tree[i]; i -= i & -i
+    ```
+
+    ### Boshqa yo'l — birlashtirib saralash
+    Massivni indekslari bilan birga birlashtirib saralash (merge sort) mumkin. Ikki yarim birlashtirilayotganda chap yarimdan element olinganda, o'ng yarimdan undan oldin nechta element olingan bo'lsa — shuncha kichik son uning o'ng tomonida turibdi. Bu ham O(n log n) va qiymat chegarasiga bog'liq emas.
+
+    ### Misolda
+    `[5, 2, 6, 1]` o'ngdan: 1 → 0 ta kichik; 6 → `{1}` dan 1 ta; 2 → `{1, 6}` dan 1 ta; 5 → `{1, 6, 2}` dan 2 ta.
+
+    Javob **[2, 1, 1, 0]**.
+
+    ### Murakkablik
+    - Vaqt: **O(n log V)**, `V = 2·10^4 + 1`.
+    - Xotira: **O(V)**.
+
+    ### Ko'p uchraydigan xato
+    "Kichik yoki teng" ni sanab qo'yish. Teng qiymatlar hisobga **kirmaydi**: so'rov `nums[i] − 1` gacha bo'ladi.
+  en: |
+    ### The simple way — O(n²)
+    For every `i` count all elements to its right. For `n = 10^5` that is 5·10^9 comparisons — far too slow.
+
+    ### Right to left + a Fenwick tree
+    Walk the array **from right to left** and keep the numbers seen so far as "counters by value": `cnt[v]` is how many times the value `v` was seen. When we reach `nums[i]`, the numbers to its right are exactly the ones seen, so
+
+    `counts[i] = cnt[−10^4] + ... + cnt[nums[i] − 1]`
+
+    — a prefix sum. Then increase `cnt[nums[i]]` by one.
+
+    A **Fenwick tree** (binary indexed tree) does both a prefix sum and a single update in O(log V). Shift the values to indices `1 .. 20001` with `nums[i] + 10^4 + 1`.
+
+    ```
+    update(i): while i <= M: tree[i] += 1; i += i & -i
+    query(i):  s = 0; while i > 0: s += tree[i]; i -= i & -i
+    ```
+
+    ### Another way — merge sort
+    Merge sort the array together with the indices. While merging two halves, when an element is taken from the left half, the number of elements already taken from the right half is exactly how many smaller numbers stand to its right. This is also O(n log n) and does not depend on the value range.
+
+    ### Walkthrough
+    `[5, 2, 6, 1]` from the right: 1 → 0 smaller; 6 → 1 of `{1}`; 2 → 1 of `{1, 6}`; 5 → 2 of `{1, 6, 2}`.
+
+    The answer is **[2, 1, 1, 0]**.
+
+    ### Complexity
+    - Time: **O(n log V)** with `V = 2·10^4 + 1`.
+    - Space: **O(V)**.
+
+    ### A common mistake
+    Counting "smaller or equal". Equal values do **not** count: the query goes up to `nums[i] − 1`.

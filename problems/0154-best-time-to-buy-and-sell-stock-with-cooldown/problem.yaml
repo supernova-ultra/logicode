@@ -1,0 +1,111 @@
+id: 154
+slug: best-time-to-buy-and-sell-stock-with-cooldown
+difficulty: medium
+tags: [array, dp]
+title:
+  uz: Aksiya savdosi — dam olish kuni bilan
+  en: Best Time to Buy and Sell Stock with Cooldown
+function:
+  name: maxProfit
+  params:
+    - {name: prices, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    ![Aksiya narxi grafigi va dam olish kuni](img/trader.webp)
+
+    `prices[i]` — aksiyaning `i`-kundagi narxi. Istalgancha savdo qilish mumkin (sotib olish, keyin sotish), lekin:
+    - bir vaqtda ko'pi bilan **bitta** aksiya ushlab turasiz — yangisini olishdan oldin eskisini sotish kerak,
+    - sotgandan keyingi kun **dam olish kuni** — o'sha kuni sotib olib bo'lmaydi.
+
+    Eng katta foydani qaytaring.
+  en: |
+    ![A stock price chart and a rest day](img/trader.webp)
+
+    `prices[i]` is the price of a stock on day `i`. You may trade as many times as you like (buy, then sell), but:
+    - you hold at most **one** share at a time — sell before you buy again,
+    - the day after a sale is a **cooldown** day — you cannot buy on it.
+
+    Return the largest profit.
+constraints:
+  - "1 <= prices.length <= 10^5"
+  - "0 <= prices[i] <= 1000"
+examples:
+  - input: {prices: [1, 2, 3, 0, 2]}
+    explanation:
+      uz: "1 da olish, 2 da sotish, dam olish, 0 da olish, 2 da sotish: 1 + 2 = 3."
+      en: "Buy at 1, sell at 2, cooldown, buy at 0, sell at 2: 1 + 2 = 3."
+  - input: {prices: [1]}
+hints:
+  - uz: "Har kun oxirida uchta holatdan birida bo'lasiz: aksiya qo'lda, hozirgina sotildi (ertaga dam), yoki bo'sh va erkin."
+    en: "At the end of every day you are in one of three states: holding a share, just sold (cooldown tomorrow), or empty and free."
+  - uz: Har bir holat uchun shu kungacha bo'lgan eng katta foydani saqlang va kunma-kun yangilang.
+    en: Keep the best profit so far for each state and update it day by day.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Uchta holat
+    Har kun oxirida:
+    - `hold` — aksiya qo'lda,
+    - `sold` — bugun sotdik (ertaga sotib olib bo'lmaydi),
+    - `rest` — aksiya yo'q va ertaga sotib olish mumkin.
+
+    Har biri — shu holatda bo'lishning eng katta foydasi.
+
+    ### O'tishlar
+    `p` — bugungi narx:
+    - `hold' = max(hold, rest − p)` — ushlab turaveramiz yoki bugun olamiz (faqat `rest` dan — kechagi `sold` dan emas, dam olish kuni sababli),
+    - `sold' = hold + p` — qo'ldagini bugun sotamiz,
+    - `rest' = max(rest, sold)` — bo'sh turaveramiz yoki kecha sotganmiz va dam kuni o'tdi.
+
+    Boshida `hold = −∞`, `sold = −∞`, `rest = 0`. Javob — `max(sold, rest)`.
+
+    ### Misolda ko'rib chiqamiz
+    `[1, 2, 3, 0, 2]`:
+
+    | kun | narx | hold | sold | rest |
+    |---|---|---|---|---|
+    | 0 | 1 | −1 | −∞ | 0 |
+    | 1 | 2 | −1 | 1 | 0 |
+    | 2 | 3 | −1 | 2 | 1 |
+    | 3 | 0 | 1 | −1 | 2 |
+    | 4 | 2 | 1 | 3 | 2 |
+
+    Javob **3**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)** — uchta son.
+  en: |
+    ### Three states
+    At the end of each day:
+    - `hold` — holding a share,
+    - `sold` — sold today (cannot buy tomorrow),
+    - `rest` — no share, free to buy tomorrow.
+
+    Each is the largest profit of being in that state.
+
+    ### Transitions
+    `p` is today's price:
+    - `hold' = max(hold, rest − p)` — keep holding, or buy today (only from `rest` — not from yesterday's `sold`, because of the cooldown),
+    - `sold' = hold + p` — sell the share today,
+    - `rest' = max(rest, sold)` — stay empty, or we sold yesterday and the cooldown is over.
+
+    At the start `hold = −∞`, `sold = −∞`, `rest = 0`. The answer is `max(sold, rest)`.
+
+    ### Walkthrough
+    `[1, 2, 3, 0, 2]`:
+
+    | day | price | hold | sold | rest |
+    |---|---|---|---|---|
+    | 0 | 1 | −1 | −∞ | 0 |
+    | 1 | 2 | −1 | 1 | 0 |
+    | 2 | 3 | −1 | 2 | 1 |
+    | 3 | 0 | 1 | −1 | 2 |
+    | 4 | 2 | 1 | 3 | 2 |
+
+    The answer is **3**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** — three numbers.

@@ -1,0 +1,87 @@
+id: 162
+slug: longest-increasing-path-in-a-matrix
+difficulty: hard
+tags: [array, matrix, dp, dfs, topological-sort]
+title:
+  uz: Matritsadagi eng uzun o'suvchi yo'l
+  en: Longest Increasing Path in a Matrix
+function:
+  name: longestIncreasingPath
+  params:
+    - {name: matrix, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `m × n` o'lchamli butun sonlar matritsasi `matrix` berilgan. Undagi eng uzun **qat'iy o'suvchi** yo'l uzunligini qaytaring.
+
+    Har bir katakdan to'rt qo'shnidan biriga — yuqori, past, chap, o'ng — o'tish mumkin. Diagonal bo'ylab yoki chegaradan tashqariga chiqib bo'lmaydi. Yo'l uzunligi — undagi kataklar soni.
+
+    ![Eng uzun o'suvchi yo'l 1 → 2 → 6 → 9, uzunligi 4](img/lip.webp)
+  en: |
+    Given an `m × n` integer `matrix`, return the length of its longest **strictly increasing** path.
+
+    From each cell you may move to one of four neighbours — up, down, left, right. You may not move diagonally or outside the border. The length of a path is the number of cells on it.
+
+    ![The longest increasing path is 1 → 2 → 6 → 9, length 4](img/lip.webp)
+constraints:
+  - "1 <= m, n <= 200"
+  - "0 <= matrix[i][j] <= 2^31 - 1"
+examples:
+  - input: {matrix: [[9, 9, 4], [6, 6, 8], [2, 1, 1]]}
+    explanation:
+      uz: "1 → 2 → 6 → 9."
+      en: "1 → 2 → 6 → 9."
+  - input: {matrix: [[3, 4, 5], [3, 2, 6], [2, 2, 1]]}
+    explanation:
+      uz: "3 → 4 → 5 → 6."
+      en: "3 → 4 → 5 → 6."
+  - input: {matrix: [[1]]}
+hints:
+  - uz: "`best(i, j)` — `(i, j)` dan boshlanadigan eng uzun o'suvchi yo'l. U faqat kattaroq qo'shnilarning `best` iga bog'liq — tsikl yo'q, shuning uchun memoizatsiya ishlaydi."
+    en: "`best(i, j)` — the longest increasing path starting at `(i, j)`. It depends only on `best` of larger neighbours — there are no cycles, so memoization works."
+  - uz: Rekursiya chuqurligi 40 000 gacha yetishi mumkin. Kataklarni qiymati bo'yicha kamayish tartibida qayta ishlasangiz, rekursiya kerak bo'lmaydi.
+    en: The recursion can go 40 000 deep. If you process cells in decreasing order of value, no recursion is needed.
+complexity: {time: "O(m · n · log(m · n))", space: "O(m · n)"}
+editorial:
+  uz: |
+    ### Tsikl yo'qligi
+    Yo'l qat'iy o'sadi, shuning uchun hech qachon bir katakka qaytmaydi. "Kichikdan kattaga" o'tishlar — tsiklsiz yo'naltirilgan graf (DAG). DAG dagi eng uzun yo'lni DP bilan topish mumkin.
+
+    ### Memoizatsiya bilan DFS
+    `best(i, j) = 1 + max(best(x, y))` — `(x, y)` qo'shni va `matrix[x][y] > matrix[i][j]`; bunday qo'shni bo'lmasa — `1`. Har bir katak bir marta hisoblanadi va saqlanadi — O(m · n).
+
+    Muammo: `200 × 200` matritsada ilon shaklidagi o'suvchi yo'l 40 000 katakdan iborat bo'lishi mumkin va rekursiya shuncha chuqurlashadi. Ko'p tillarda bu stekni to'ldirib yuboradi.
+
+    ### Rekursiyasiz: qiymat bo'yicha tartib
+    `best(i, j)` faqat **kattaroq** qo'shnilarga bog'liq. Kataklarni qiymati bo'yicha **kamayish** tartibida saralab, shu tartibda hisoblasak, har bir katakka kelganda uning kattaroq qo'shnilari allaqachon tayyor:
+
+    `best[i][j] = 1 + max(best[x][y])`, `matrix[x][y] > matrix[i][j]` bo'lgan qo'shnilar bo'yicha.
+
+    Javob — eng katta `best`.
+
+    Topologik saralash (Kan algoritmi — kiruvchi qirrasi yo'q kataklardan qavatma-qavat) ham xuddi shunday ishlaydi: qavatlar soni — javob.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n · log(m · n))** — saralash; memoizatsiyali DFS esa O(m · n).
+    - Xotira: **O(m · n)**.
+  en: |
+    ### No cycles
+    The path strictly increases, so it never returns to a cell. The moves "from smaller to larger" form a directed acyclic graph (DAG). The longest path in a DAG can be found with DP.
+
+    ### DFS with memoization
+    `best(i, j) = 1 + max(best(x, y))` over neighbours `(x, y)` with `matrix[x][y] > matrix[i][j]`; with no such neighbour — `1`. Each cell is computed once and stored — O(m · n).
+
+    The catch: in a `200 × 200` matrix a snake-shaped increasing path can have 40 000 cells, and the recursion goes that deep. In many languages this overflows the stack.
+
+    ### Without recursion: order by value
+    `best(i, j)` depends only on **larger** neighbours. Sort the cells in **decreasing** order of value and compute them in that order — when we reach a cell, its larger neighbours are already done:
+
+    `best[i][j] = 1 + max(best[x][y])` over neighbours with `matrix[x][y] > matrix[i][j]`.
+
+    The answer is the largest `best`.
+
+    A topological sort (Kahn's algorithm — layer by layer from cells with no incoming edge) works the same way: the number of layers is the answer.
+
+    ### Complexity
+    - Time: **O(m · n · log(m · n))** — the sort; DFS with memoization is O(m · n).
+    - Space: **O(m · n)**.

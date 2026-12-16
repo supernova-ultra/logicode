@@ -1,0 +1,94 @@
+id: 147
+slug: decode-string
+difficulty: medium
+tags: [string, stack, recursion]
+title:
+  uz: Satrni ochish
+  en: Decode String
+function:
+  name: decodeString
+  params:
+    - {name: s, type: string}
+  returns: string
+statement:
+  uz: |
+    Kodlangan satr `s` berilgan. Kodlash qoidasi: `k[matn]` — `matn` aynan `k` marta takrorlanadi. Qavslar ichma-ich bo'lishi mumkin: `2[a3[b]]` → `abbbabbb`.
+
+    Ochilgan satrni qaytaring.
+
+    `s` har doim to'g'ri: qavslar juft, `k` — musbat butun son va u faqat `[` dan oldin keladi; raqamlar boshqa joyda uchramaydi (masalan, `3a` yoki `2[4]` bo'lmaydi).
+  en: |
+    Given an encoded string `s`, decode it. The rule: `k[text]` means `text` repeated exactly `k` times. Brackets may be nested: `2[a3[b]]` → `abbbabbb`.
+
+    Return the decoded string.
+
+    `s` is always valid: the brackets are balanced, `k` is a positive integer and appears only right before a `[`; digits appear nowhere else (there is no `3a` or `2[4]`).
+constraints:
+  - "1 <= s.length <= 1000"
+  - "s consists of lowercase English letters, digits and '[', ']'."
+  - "1 <= k <= 300"
+  - "The decoded string has at most 10^5 characters."
+examples:
+  - input: {s: "3[a]2[bc]"}
+  - input: {s: "3[a2[c]]"}
+    explanation:
+      uz: "2[c] → cc, a2[c] → acc, 3[acc] → accaccacc."
+      en: "2[c] → cc, a2[c] → acc, 3[acc] → accaccacc."
+  - input: {s: "2[abc]3[cd]ef"}
+hints:
+  - uz: "`[` ni ko'rganda joriy matn va son vaqtincha saqlanishi kerak — ichki qism tugagach ularga qaytamiz. Bunga stek mos keladi."
+    en: "On `[` the current text and number must be put aside — we come back to them once the inner part ends. A stack fits this."
+  - uz: Son bir necha raqamdan iborat bo'lishi mumkin — `12[a]`.
+    en: A number may have several digits — `12[a]`.
+complexity: {time: "O(output)", space: "O(output)"}
+editorial:
+  uz: |
+    ### Stek bilan
+    Joriy holat: `cur` — hozir yig'ilayotgan matn, `num` — o'qilayotgan son. Belgilar bo'yicha yuramiz:
+    - **raqam** — `num = num · 10 + raqam` (son bir necha raqamli bo'lishi mumkin),
+    - **`[`** — `(cur, num)` juftini stekka qo'yamiz va yangidan boshlaymiz: `cur = ""`, `num = 0`,
+    - **`]`** — stekdan `(prev, k)` ni olamiz: `cur = prev + cur · k`,
+    - **harf** — `cur` ga qo'shamiz.
+
+    Oxirida `cur` — javob.
+
+    ### Misolda ko'rib chiqamiz
+    `3[a2[c]]`:
+    - `3[` → stek `[("", 3)]`, `cur = ""`,
+    - `a` → `cur = "a"`,
+    - `2[` → stek `[("", 3), ("a", 2)]`, `cur = ""`,
+    - `c` → `cur = "c"`,
+    - `]` → `("a", 2)`: `cur = "a" + "cc" = "acc"`,
+    - `]` → `("", 3)`: `cur = "accaccacc"`.
+
+    ### Boshqa usul: rekursiya
+    `decode(i)` — `i` dan boshlab `]` gacha ochadi va qayerda to'xtaganini qaytaradi. Har bir `k[` da o'zini chaqiradi. Bu stekli yechim bilan bir xil, faqat stekni til o'zi saqlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(natija uzunligi)** — har bir belgi hosil bo'lishi bilan bog'liq ish (ichma-ich qavslarda ko'pi bilan chuqurlik marta nusxalanadi).
+    - Xotira: **O(natija uzunligi)**.
+  en: |
+    ### With a stack
+    The current state: `cur` — the text being built, `num` — the number being read. Walk over the characters:
+    - **digit** — `num = num · 10 + digit` (a number may have several digits),
+    - **`[`** — push the pair `(cur, num)` and start fresh: `cur = ""`, `num = 0`,
+    - **`]`** — pop `(prev, k)`: `cur = prev + cur · k`,
+    - **letter** — append it to `cur`.
+
+    At the end `cur` is the answer.
+
+    ### Walkthrough
+    `3[a2[c]]`:
+    - `3[` → stack `[("", 3)]`, `cur = ""`,
+    - `a` → `cur = "a"`,
+    - `2[` → stack `[("", 3), ("a", 2)]`, `cur = ""`,
+    - `c` → `cur = "c"`,
+    - `]` → `("a", 2)`: `cur = "a" + "cc" = "acc"`,
+    - `]` → `("", 3)`: `cur = "accaccacc"`.
+
+    ### Another way: recursion
+    `decode(i)` decodes from `i` up to the `]` and returns where it stopped. It calls itself at every `k[`. This is the same as the stack solution, only the language keeps the stack.
+
+    ### Complexity
+    - Time: **O(output length)** — the work is tied to the characters produced (with nesting, each is copied at most depth times).
+    - Space: **O(output length)**.

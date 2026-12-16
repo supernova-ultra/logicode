@@ -1,0 +1,113 @@
+id: 34
+slug: single-number
+difficulty: easy
+tags: [array, bit-manipulation]
+title:
+  uz: Juftsiz son
+  en: Single Number
+function:
+  name: singleNumber
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Bo'sh bo'lmagan butun sonlar massivi `nums` berilgan. Unda bitta sondan tashqari **har bir son roppa-rosa ikki marta** uchraydi. Shu **bir marta** uchraydigan sonni toping.
+
+    Yechim chiziqli vaqtda ishlashi va qo'shimcha xotira deyarli ishlatmasligi kerak.
+
+    ![Juft-jufti bilan yotgan paypoqlar orasida bitta juftsiz paypoq](img/socks.webp)
+  en: |
+    Given a non-empty array of integers `nums`, **every number appears exactly twice** except for one. Find the number that appears **only once**.
+
+    The solution should run in linear time and use almost no extra memory.
+
+    ![Socks lying in pairs, with one sock that has no pair](img/socks.webp)
+constraints:
+  - "1 <= nums.length <= 3 * 10^4"
+  - "-3 * 10^4 <= nums[i] <= 3 * 10^4"
+  - "Every number appears exactly twice except one"
+examples:
+  - input: {nums: [2, 2, 1]}
+  - input: {nums: [4, 1, 2, 1, 2]}
+    explanation:
+      uz: 1 va 2 ikki martadan uchraydi, 4 esa bir marta.
+      en: 1 and 2 appear twice, 4 only once.
+  - input: {nums: [1]}
+hints:
+  - uz: Xesh-jadval bilan sanash oson, lekin qo'shimcha xotira talab qiladi. Bir xil sonlar bir-birini qanday "yo'q qilishi" mumkin?
+    en: Counting with a hash table is easy but takes extra memory. How could equal numbers "cancel" each other?
+  - uz: 'XOR amali: `a ^ a = 0` va `a ^ 0 = a`. Tartib ahamiyatsiz.'
+    en: 'The XOR operation: `a ^ a = 0` and `a ^ 0 = a`. The order does not matter.'
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oddiy yo'l
+    Har bir son necha marta uchrashini xesh-jadvalda sanab, soni 1 bo'lganini qaytarish mumkin. Bu O(n) vaqt, lekin **O(n) xotira**.
+
+    ### G'oya: XOR
+    XOR (`^`) amalining uchta xossasi bor:
+    1. `a ^ a = 0` — son o'zi bilan "yo'qoladi";
+    2. `a ^ 0 = a` — nol hech narsani o'zgartirmaydi;
+    3. tartib muhim emas: `a ^ b ^ a = a ^ a ^ b = b`.
+
+    Demak barcha sonlarni XOR qilsak, har bir juftlik `0` ga aylanadi va faqat **juftsiz son** qoladi. Xuddi paypoqlarni juftlab olib qo'ygandan keyin yolg'iz paypoq qolgani kabi.
+
+    ### Qadamlar
+    1. `x = 0`.
+    2. Har bir `v` uchun `x = x ^ v`.
+    3. `x` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [4, 1, 2, 1, 2]`, ikkilik ko'rinishda:
+
+    | qadam | v | x (ikkilik) | x |
+    |---|---|---|---|
+    | 0 | — | 000 | 0 |
+    | 1 | 4 | 100 | 4 |
+    | 2 | 1 | 101 | 5 |
+    | 3 | 2 | 111 | 7 |
+    | 4 | 1 | 110 | 6 |
+    | 5 | 2 | 100 | **4** |
+
+    ### Manfiy sonlar
+    XOR bitlar ustida ishlaydi, manfiy sonlar ham to'g'ri ishlaydi — ular ham juft bo'lsa bir-birini yo'qotadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### The simple way
+    Count how many times each number appears in a hash table and return the one with count 1. That is O(n) time but **O(n) memory**.
+
+    ### Idea: XOR
+    The XOR (`^`) operation has three properties:
+    1. `a ^ a = 0` — a number "cancels" with itself;
+    2. `a ^ 0 = a` — zero changes nothing;
+    3. order does not matter: `a ^ b ^ a = a ^ a ^ b = b`.
+
+    So if we XOR all the numbers, every pair turns into `0` and only the **unpaired number** is left. Just like the lonely sock left over after you put all the pairs away.
+
+    ### Steps
+    1. `x = 0`.
+    2. For every `v`: `x = x ^ v`.
+    3. Return `x`.
+
+    ### Walkthrough
+    `nums = [4, 1, 2, 1, 2]`, in binary:
+
+    | step | v | x (binary) | x |
+    |---|---|---|---|
+    | 0 | — | 000 | 0 |
+    | 1 | 4 | 100 | 4 |
+    | 2 | 1 | 101 | 5 |
+    | 3 | 2 | 111 | 7 |
+    | 4 | 1 | 110 | 6 |
+    | 5 | 2 | 100 | **4** |
+
+    ### Negative numbers
+    XOR works on bits, so negative numbers work too — paired ones cancel each other just the same.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

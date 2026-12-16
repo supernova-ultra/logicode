@@ -1,0 +1,96 @@
+id: 48
+slug: middle-of-the-linked-list
+difficulty: easy
+tags: [linked-list, two-pointers]
+title:
+  uz: Bog'langan ro'yxatning o'rtasi
+  en: Middle of the Linked List
+function:
+  name: middleNode
+  params:
+    - {name: head, type: ListNode}
+  returns: ListNode
+statement:
+  uz: |
+    Bir tomonlama bog'langan ro'yxatning boshi `head` berilgan. Ro'yxatning **o'rta tuguni**ni qaytaring. Agar o'rtada ikkita tugun bo'lsa, **ikkinchisini** qaytaring.
+
+    ![Sekin ko'rsatkich bir qadam, tez ko'rsatkich ikki qadam yuradi. Tez oxiriga yetganda sekin o'rtada turadi](img/middle.webp)
+  en: |
+    Given the `head` of a singly linked list, return its **middle node**. If there are two middle nodes, return the **second** one.
+
+    ![The slow pointer moves one step, the fast one two steps. When the fast one reaches the end, the slow one is in the middle](img/middle.webp)
+constraints:
+  - "1 <= number of nodes <= 10^5"
+  - "-10^5 <= Node.val <= 10^5"
+examples:
+  - input: {head: [1, 2, 3, 4, 5]}
+    explanation:
+      uz: O'rta tugun — 3. Javob shu tugundan boshlanadigan ro'yxat.
+      en: The middle node is 3. The answer is the list starting at that node.
+  - input: {head: [1, 2, 3, 4, 5, 6]}
+    explanation:
+      uz: O'rtada 3 va 4 bor, ikkinchisi — 4.
+      en: 3 and 4 are both in the middle; the second one is 4.
+hints:
+  - uz: Ikki marta o'tish bilan oson — avval uzunlikni sanang. Bir o'tishda qila olasizmi?
+    en: Two passes make it easy — count the length first. Can you do it in one pass?
+  - uz: Ikki ko'rsatkich oling — biri bir qadam, ikkinchisi ikki qadam yursin.
+    en: Take two pointers — one moves one step, the other two steps.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya: sekin va tez ko'rsatkich
+    Ikki ko'rsatkich ro'yxat boshidan birga yo'lga chiqadi:
+    - `slow` — har qadamda **bitta** tugun yuradi;
+    - `fast` — har qadamda **ikkita** tugun yuradi.
+
+    `fast` ikki barobar tez, shuning uchun u ro'yxat oxiriga yetganda `slow` **yarim yo'lda** — aynan o'rtada bo'ladi.
+
+    ### Qadamlar
+    1. `slow = fast = head`.
+    2. `fast` va `fast.next` bo'sh bo'lmaguncha: `slow = slow.next`, `fast = fast.next.next`.
+    3. `slow` ni qaytaring.
+
+    ### Misolda ko'rib chiqamiz
+    `1 → 2 → 3 → 4 → 5 → 6`
+
+    | qadam | slow | fast |
+    |---|---|---|
+    | 0 | 1 | 1 |
+    | 1 | 2 | 3 |
+    | 2 | 3 | 5 |
+    | 3 | **4** | null |
+
+    `fast` ro'yxatdan chiqib ketdi — `slow` ikkinchi o'rta tugun **4** da.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea: slow and fast pointers
+    Two pointers start together at the head:
+    - `slow` moves **one** node per step;
+    - `fast` moves **two** nodes per step.
+
+    `fast` is twice as fast, so when it reaches the end, `slow` is **halfway** — exactly in the middle.
+
+    ### Steps
+    1. `slow = fast = head`.
+    2. While `fast` and `fast.next` are not empty: `slow = slow.next`, `fast = fast.next.next`.
+    3. Return `slow`.
+
+    ### Walkthrough
+    `1 → 2 → 3 → 4 → 5 → 6`
+
+    | step | slow | fast |
+    |---|---|---|
+    | 0 | 1 | 1 |
+    | 1 | 2 | 3 |
+    | 2 | 3 | 5 |
+    | 3 | **4** | null |
+
+    `fast` has run off the list — `slow` is at the second middle node **4**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

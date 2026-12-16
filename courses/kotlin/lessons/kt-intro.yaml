@@ -1,0 +1,359 @@
+id: kt-intro
+title: Dastur nima? Birinchi dasturingiz
+minutes: 15
+goals:
+  - Dastur va dasturlash tili nima ekanini tushunasiz
+  - Kotlin kodi qanday qilib ishlaydigan dasturga aylanishini bilib olasiz
+  - Ekranga birinchi xabaringizni chiqarasiz va xato xabarlarini o'qishni o'rganasiz
+
+blocks:
+  - md: |
+      Kompyuter juda tez ishlaydi: bir soniyada milliardlab amal bajaradi. Lekin uning bir "kamchiligi" bor — **o'zi hech narsani bilmaydi**. Nima qilishni unga kimdir aytib berishi kerak.
+
+      Kompyuterga beriladigan ko'rsatmalar ro'yxati **dastur** deyiladi. Bunday ko'rsatmalarni yozish esa **dasturlash** deyiladi.
+
+  - img: robot-recipe.webp
+    caption: Dastur — kompyuter uchun yozilgan retsept. Kompyuter uni qadamma-qadam, aynan yozilganidek bajaradi.
+
+  - callout: life
+    title: "Dastur — bu retsept"
+    text: |
+      Osh pishirish retseptini eslang:
+
+      1. Qozonga yog' soling.
+      2. Go'shtni qovuring.
+      3. Sabzi va guruchni qo'shing.
+
+      Oshpaz qadamlarni **yuqoridan pastga, tartib bilan** bajaradi. Dastur ham xuddi shunday: kompyuter ko'rsatmalarni birinchisidan boshlab ketma-ket bajaradi.
+
+      Bitta farqi bor: oshpaz "sabzini to'g'rang" degan noaniq gapni ham tushunadi. Kompyuter esa **juda talabchan** — ko'rsatma aniq va to'g'ri yozilmasa, uni umuman bajarmaydi.
+
+  - md: |
+      ### Dasturlash tili nima uchun kerak?
+
+      Kompyuter ichida faqat `0` va `1` lar bilan ishlaydi. Odamga esa bunday "til"da yozish juda qiyin. Shuning uchun **dasturlash tillari** o'ylab topilgan. Ular inson uchun tushunarli, lekin kompyuterga tarjima qilsa bo'ladigan darajada aniq.
+
+      **Kotlin** — shunday tillardan biri. Uni 2011-yilda JetBrains kompaniyasi yaratgan. 2019-yildan beri Google Android ilovalari uchun Kotlin'ni asosiy til sifatida tavsiya qiladi. Bugun Kotlin'da:
+
+      - telefon ilovalari (Android),
+      - server dasturlari,
+      - kompyuter ilovalari va hatto o'yinlar yoziladi.
+
+  - flow:
+      - icon: code
+        title: Siz kod yozasiz
+        text: "`Main.kt` faylida Kotlin tilida ko'rsatmalar yozasiz."
+      - icon: gear
+        title: Kompilyator
+        text: "**Kompilyator** maxsus dastur. U kodingizni tekshiradi: xato bo'lsa, qayerdaligini aytadi. Xato bo'lmasa, kodni kompyuter tushunadigan ko'rinishga tarjima qiladi."
+      - icon: cube
+        title: Bayt-kod
+        text: "Tarjima natijasi — **bayt-kod**. U endi inson uchun emas, mashina uchun mo'ljallangan."
+      - icon: cpu
+        title: JVM bajaradi
+        text: "**JVM** (Java Virtual Machine) bayt-kodni o'qib, ko'rsatmalarni birin-ketin bajaradi."
+      - icon: screen
+        title: Natija
+        text: "Dastur nima chiqarishni buyurgan bo'lsa, ekranda o'sha paydo bo'ladi."
+    title: Kod qanday qilib ishlaydi?
+
+  - md: |
+      ### Birinchi dastur
+
+      An'anaga ko'ra, har bir dasturchi o'rganishni ekranga "Salom, dunyo!" chiqaradigan dasturdan boshlaydi. Kotlin'da u quyidagicha yoziladi. **Ishga tushirish** tugmasini bosing:
+
+  - code: |
+      fun main() {
+          println("Salom, dunyo!")
+      }
+
+  - md: |
+      Atigi uch qator! Endi har bir qismini birma-bir ko'rib chiqamiz:
+
+      - `fun` — "funksiya" so'zining qisqartmasi. Funksiya — nomi bor buyruqlar to'plami.
+      - `main` — funksiyaning nomi. `main` ("asosiy") — maxsus nom: dastur **aynan shu yerdan boshlanadi**.
+      - `()` — qavslar. Hozircha ular bo'sh; keyinroq ichiga ma'lumot berishni o'rganamiz.
+      - `{ }` — figurali qavslar. Ular orasidagi hamma narsa funksiyaning **tanasi**, ya'ni bajariladigan ko'rsatmalar.
+      - `println(...)` — "print line": qavs ichidagini ekranga chiqaradi va **keyingi qatorga o'tadi**.
+      - `"Salom, dunyo!"` — qo'shtirnoq ichidagi matn. Dasturlashda u **satr** (inglizcha *string*) deyiladi.
+
+  - callout: remember
+    text: |
+      Har bir Kotlin dasturining "kirish eshigi" — `fun main() { ... }`. Kompyuter dasturni ishga tushirganda aynan shu funksiyani topadi va uning ichidagi ko'rsatmalarni **yuqoridan pastga** bajaradi.
+
+  - md: |
+      ### Bir nechta ko'rsatma
+
+      `main` ichiga xohlagancha ko'rsatma yozish mumkin. Ular yozilgan tartibda bajariladi. Har bir `println` alohida qatorga chiqadi:
+
+  - code: |
+      fun main() {
+          println("Bugun men")
+          println("birinchi dasturimni")
+          println("yozdim!")
+      }
+
+  - check:
+      output: Bu dastur nimani chiqaradi?
+      code: |
+        fun main() {
+            println("Ikki")
+            println("Bir")
+            println("Uch")
+        }
+      options:
+        - "Bir\nIkki\nUch"
+        - "Ikki\nBir\nUch"
+        - "Ikki Bir Uch"
+      why: Ko'rsatmalar **yozilgan tartibda** — yuqoridan pastga bajariladi. `println` har safar yangi qatorga o'tadi, shuning uchun uchta so'z uch qatorga chiqadi.
+
+  - md: |
+      ### Kompyuter juda talabchan
+
+      Odam yozuvdagi kichik xatoni sezmay o'tib ketishi mumkin. Kompilyator esa hech narsani "taxmin qilmaydi". Masalan, quyidagi kodda yopuvchi qo'shtirnoq unutilgan:
+
+  - code: |
+      fun main() {
+          println("Salom, dunyo!)
+      }
+    error: true
+
+  - md: |
+      Kompilyator dasturni ishga tushirmaydi va xabar beradi. Xabardagi `Main.kt:2:28` qismi **xato qayerdaligini** bildiradi: `Main.kt` faylining **2-qatori**, **28-belgisi** (qator oxiri). `^` belgisi ham aynan shu joyni ko'rsatadi.
+
+      `Expecting '"'` — "qo'shtirnoq kutilyapti" degani. Ya'ni kompilyator satr yopilishini kutgan, lekin qator tugab qolgan. Xabarlar ingliz tilida bo'ladi. Ulardan qo'rqmang — ular dasturchining eng yaqin yordamchisi.
+
+  - callout: mistake
+    text: |
+      Kotlin **katta va kichik harflarni farqlaydi**. `println` bilan `Println` — kompilyator uchun butunlay boshqa so'zlar:
+
+  - code: |
+      fun main() {
+          Println("Salom")
+      }
+    error: true
+
+  - md: |
+      `unresolved reference 'Println'` — "Println degan narsani topa olmadim" degani. Shunday xabarni ko'rsangiz, birinchi navbatda so'zni to'g'ri yozganingizni tekshiring.
+
+  - check:
+      fill: Ekranga `Salom` so'zini chiqarish uchun bo'sh joyga nima yozish kerak?
+      code: |
+        fun main() {
+            ___("Salom")
+        }
+      answer: [println, print]
+      why: "`println` qavs ichidagi matnni ekranga chiqaradi. (`print` ham ishlaydi — keyingi darsda ularning farqini ko'ramiz.)"
+
+  - callout: tip
+    title: Ilovadan qanday foydalanish kerak
+    text: |
+      - **Ishga tushirish** tugmasi kodni haqiqiy serverda bajaradi va natijani ko'rsatadi.
+      - ✏️ belgisi kodni **sinov maydoni**da ochadi. U yerda kodni o'zgartirib, nima bo'lishini o'zingiz sinab ko'rishingiz mumkin. Bu — o'rganishning eng yaxshi usuli!
+
+  - md: |
+      ### Xulosa
+
+      - **Dastur** — kompyuter bajaradigan ko'rsatmalar ketma-ketligi.
+      - **Kompilyator** kodni tekshiradi va mashina tushunadigan ko'rinishga tarjima qiladi.
+      - Har bir Kotlin dasturi `fun main()` dan boshlanadi.
+      - `println("...")` matnni ekranga chiqaradi va yangi qatorga o'tadi.
+      - Ko'rsatmalar yuqoridan pastga, yozilgan tartibda bajariladi.
+      - Kotlin katta-kichik harfni farqlaydi. Qo'shtirnoq va qavslar doim juft bo'lishi kerak.
+
+quiz:
+  - choice: Dastur nima?
+    options:
+      - Kompyuterning ekrani
+      - Kompyuter bajaradigan ko'rsatmalar ketma-ketligi
+      - Kompyuterning ichidagi qurilma
+      - Internetdagi sayt
+    answer: 1
+    why: Dastur — kompyuterga nima qilishni aytadigan ko'rsatmalar ketma-ketligi. Kompyuter ularni tartib bilan bajaradi.
+
+  - choice: Kotlin dasturi qaysi funksiyadan boshlab bajariladi?
+    options: ["`start`", "`main`", "`println`", "`begin`"]
+    answer: 1
+    why: "`main` — maxsus nom. Dastur ishga tushganda kompyuter aynan `fun main()` ni qidiradi."
+
+  - choice: Kompilyator nima ish qiladi?
+    options:
+      - Kodni tekshiradi va mashina tushunadigan ko'rinishga tarjima qiladi
+      - Kodni chiroyli qilib bo'yaydi
+      - Internetdan kod yuklab oladi
+      - Dasturni avtomatik yozib beradi
+    answer: 0
+    why: Kompilyator — tarjimon. U kodingizni tekshiradi; xato bo'lsa, xabar beradi, xato bo'lmasa, bayt-kodga aylantiradi.
+
+  - output: Bu dastur nimani chiqaradi?
+    code: |
+      fun main() {
+          println("Men")
+          println("Kotlin")
+          println("o'rganyapman")
+      }
+    options:
+      - "Men Kotlin o'rganyapman"
+      - "Men\nKotlin\no'rganyapman"
+      - "o'rganyapman\nKotlin\nMen"
+    why: Har bir `println` o'z matnini chiqarib, yangi qatorga o'tadi. Shuning uchun uchta so'z uchta alohida qatorda, yozilgan tartibda chiqadi.
+
+  - fill: Dastur boshlanadigan funksiyani yozing.
+    code: |
+      fun ___() {
+          println("Salom")
+      }
+    answer: [main]
+    why: "Kirish nuqtasi doim `main` deb nomlanadi: `fun main() { ... }`."
+
+  - choice: Qaysi qatorda xato bor?
+    code: |
+      fun main() {
+          println("Birinchi")
+          println("Ikkinchi)
+          println("Uchinchi")
+      }
+    options: ["1-qatorda", "2-qatorda", "3-qatorda", "4-qatorda"]
+    answer: 2
+    why: "3-qatorda `\"Ikkinchi` satri yopilmagan — oxirida qo'shtirnoq yo'q. Qo'shtirnoqlar doim juft bo'ladi: `\"Ikkinchi\"`."
+
+  - choice: "`Println(\"Salom\")` deb yozilsa nima bo'ladi?"
+    options:
+      - Ekranga Salom chiqadi
+      - Kompilyator xato beradi, chunki Kotlin katta-kichik harfni farqlaydi
+      - Ekranga katta harflar bilan SALOM chiqadi
+      - Hech narsa bo'lmaydi, dastur jim ishlaydi
+    answer: 1
+    why: "Kotlin uchun `Println` va `println` — har xil so'zlar. `Println` mavjud emas, shuning uchun kompilyator `Unresolved reference` xatosini beradi."
+
+  - order: "Qatorlarni joyiga qo'yib, ekranga `Assalomu alaykum!` chiqaradigan dastur tuzing."
+    lines:
+      - "fun main() {"
+      - '    println("Assalomu alaykum!")'
+      - "}"
+    why: Avval `fun main() {` bilan funksiya ochiladi, ichida ko'rsatma yoziladi, oxirida `}` bilan yopiladi.
+
+tasks:
+  - id: hello
+    title: Salom, dunyo!
+    level: 1
+    text: |
+      Ekranga aynan quyidagi matnni chiqaradigan dastur yozing:
+
+      ```
+      Salom, dunyo!
+      ```
+
+      Harflar, vergul va undov belgisi ham aynan shunday bo'lishi kerak.
+    starter: |
+      fun main() {
+          // Kodingizni shu yerga yozing
+
+      }
+    solution: |
+      fun main() {
+          println("Salom, dunyo!")
+      }
+    hints:
+      - "Matnni chiqarish uchun `println(\"...\")` dan foydalaning."
+      - "Qo'shtirnoq ichidagi matn aynan `Salom, dunyo!` bo'lsin — vergul va undov belgisi bilan."
+    wrong:
+      - |
+        fun main() {
+            println("Salom dunyo!")
+        }
+      - |
+        fun main() {
+            println("salom, dunyo!")
+        }
+
+  - id: three-lines
+    title: Uch qator
+    level: 1
+    text: |
+      Har birini alohida qatorga chiqaring:
+
+      ```
+      Kotlin
+      zamonaviy
+      til
+      ```
+    solution: |
+      fun main() {
+          println("Kotlin")
+          println("zamonaviy")
+          println("til")
+      }
+    hints:
+      - Har bir qator uchun alohida `println` yozing.
+    wrong:
+      - |
+        fun main() {
+            println("Kotlin zamonaviy til")
+        }
+
+  - id: square
+    title: Yulduzcha kvadrat
+    level: 2
+    text: |
+      `*` belgilaridan quyidagi "rasm"ni chizing:
+
+      ```
+      *****
+      *   *
+      *   *
+      *****
+      ```
+
+      2- va 3-qatorlarda yulduzchalar orasida **uchta bo'sh joy** bor.
+    solution: |
+      fun main() {
+          println("*****")
+          println("*   *")
+          println("*   *")
+          println("*****")
+      }
+    hints:
+      - Rasmning har bir qatori — alohida `println`.
+      - "O'rta qatorlar: yulduzcha, uchta bo'sh joy, yulduzcha — `\"*   *\"`."
+    wrong:
+      - |
+        fun main() {
+            println("*****")
+            println("*  *")
+            println("*  *")
+            println("*****")
+        }
+
+  - id: card
+    title: Tashrif qog'ozi
+    level: 2
+    text: |
+      Quyidagi "tashrif qog'ozi"ni aynan shunday chiqaring:
+
+      ```
+      +-----------------+
+      | Kotlin o'quvchi |
+      | LogiCode 2026   |
+      +-----------------+
+      ```
+
+      Diqqat: chiziqlardagi `-` belgilari soni va bo'sh joylar aynan shunday bo'lishi kerak.
+    solution: |
+      fun main() {
+          println("+-----------------+")
+          println("| Kotlin o'quvchi |")
+          println("| LogiCode 2026   |")
+          println("+-----------------+")
+      }
+    hints:
+      - "Har bir qatorni namunadan qo'shtirnoq ichiga ko'chiring — aynan, bo'sh joylari bilan."
+      - "Birinchi va oxirgi qatorlar bir xil: `+`, o'n yettita `-`, `+`."
+    wrong:
+      - |
+        fun main() {
+            println("+----------------+")
+            println("| Kotlin o'quvchi |")
+            println("| LogiCode 2026   |")
+            println("+----------------+")
+        }

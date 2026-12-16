@@ -1,0 +1,71 @@
+id: 44
+slug: contains-duplicate
+difficulty: easy
+tags: [array, hash-table, sorting]
+title:
+  uz: Takrorlanuvchi element
+  en: Contains Duplicate
+function:
+  name: containsDuplicate
+  params:
+    - {name: nums, type: "int[]"}
+  returns: bool
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Agar biror qiymat massivda **kamida ikki marta** uchrasa `true`, barcha elementlar har xil bo'lsa `false` qaytaring.
+  en: |
+    Given an integer array `nums`, return `true` if some value appears **at least twice**, and `false` if every element is distinct.
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i] <= 10^9"
+examples:
+  - input: {nums: [1, 2, 3, 1]}
+  - input: {nums: [1, 2, 3, 4]}
+  - input: {nums: [1, 1, 1, 3, 3, 4, 3, 2, 4, 2]}
+hints:
+  - uz: Har bir juftlikni solishtirish O(n²). Oldin ko'rgan sonlaringizni qayerda eslab qolsangiz, tez tekshira olasiz?
+    en: Comparing every pair is O(n²). Where could you remember the numbers you have seen so you can check them quickly?
+  - uz: Xesh-to'plam (set) elementni o'rtacha O(1) vaqtda qo'shadi va tekshiradi.
+    en: A hash set adds and checks an element in O(1) on average.
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### G'oya
+    Massivni chapdan o'ngga yuramiz va ko'rgan sonlarimizni **xesh-to'plamga** yozib boramiz. Agar navbatdagi son to'plamda allaqachon bo'lsa — takror topildi.
+
+    ### Qadamlar
+    1. Bo'sh `seen` to'plamini yarating.
+    2. Har bir `v` uchun:
+       - `v` to'plamda bo'lsa — `true` qaytaring;
+       - aks holda `v` ni to'plamga qo'shing.
+    3. Sikl tugasa — `false`.
+
+    ### Misolda ko'rib chiqamiz
+    `nums = [1, 2, 3, 1]`: `seen` ketma-ket `{1}`, `{1, 2}`, `{1, 2, 3}` bo'ladi. To'rtinchi son `1` to'plamda bor → **`true`**.
+
+    ### Boshqa usul
+    Massivni saralasak, teng sonlar yonma-yon tushadi: qo'shni juftliklarni tekshirish kifoya. Bu O(n log n) vaqt, lekin qo'shimcha xotira deyarli kerak emas.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Idea
+    Walk the array from left to right and write every number you see into a **hash set**. If the next number is already in the set, a duplicate is found.
+
+    ### Steps
+    1. Create an empty set `seen`.
+    2. For every `v`:
+       - if `v` is in the set, return `true`;
+       - otherwise add `v` to the set.
+    3. When the loop ends, return `false`.
+
+    ### Walkthrough
+    `nums = [1, 2, 3, 1]`: `seen` becomes `{1}`, `{1, 2}`, `{1, 2, 3}`. The fourth number `1` is already there → **`true`**.
+
+    ### Another way
+    After sorting, equal numbers end up next to each other, so checking neighbouring pairs is enough. That is O(n log n) time but almost no extra memory.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

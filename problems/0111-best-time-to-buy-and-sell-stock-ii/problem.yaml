@@ -1,0 +1,79 @@
+id: 111
+slug: best-time-to-buy-and-sell-stock-ii
+difficulty: medium
+tags: [array, greedy, dp]
+title:
+  uz: Aksiyalarni sotish II
+  en: Best Time to Buy and Sell Stock II
+function:
+  name: maxProfit
+  params:
+    - {name: prices, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    `prices[i]` — aksiyaning `i`-kundagi narxi. Har kuni aksiyani sotib olishingiz yoki sotishingiz mumkin, lekin bir vaqtda **ko'pi bilan bitta** aksiyaga ega bo'lasiz. Bir kunda sotib, o'sha kuni yana sotib olish mumkin.
+
+    Eng ko'pi bilan qancha foyda olish mumkin?
+
+    ![Ikki savdo: +4 va +3, jami 7](img/stock2.webp)
+  en: |
+    `prices[i]` is the price of a stock on day `i`. On every day you may buy or sell the stock, but you can hold **at most one** share at a time. You may sell and buy again on the same day.
+
+    What is the largest profit you can make?
+
+    ![Two trades: +4 and +3, total 7](img/stock2.webp)
+constraints:
+  - "1 <= prices.length <= 3 * 10^4"
+  - "0 <= prices[i] <= 10^4"
+examples:
+  - input: {prices: [7, 1, 5, 3, 6, 4]}
+    explanation:
+      uz: "1 da olib 5 da sotamiz (+4), 3 da olib 6 da sotamiz (+3). Jami 7."
+      en: "Buy at 1 and sell at 5 (+4), buy at 3 and sell at 6 (+3). Total 7."
+  - input: {prices: [1, 2, 3, 4, 5]}
+    explanation:
+      uz: "1 da olib 5 da sotamiz — 4. Har kuni olib-sotish ham xuddi shu 4 ni beradi."
+      en: "Buy at 1 and sell at 5 — 4. Trading every day gives the same 4."
+  - input: {prices: [7, 6, 4, 3, 1]}
+hints:
+  - uz: Narx o'sgan har bir kunni ko'ring. Uzun o'sish — kichik kunlik o'sishlar yig'indisi.
+    en: Look at every day the price goes up. A long rise is a sum of small daily rises.
+  - uz: Javob — barcha musbat `prices[i] − prices[i−1]` larning yig'indisi.
+    en: The answer is the sum of all positive `prices[i] − prices[i−1]`.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Kuzatish
+    `a` kuni olib, `b` kuni sotish foydasi `prices[b] − prices[a]` — bu oraliqdagi barcha kunlik farqlar yig'indisiga teng:
+
+    `prices[b] − prices[a] = Σ (prices[i] − prices[i−1])`, `i = a+1 .. b`
+
+    Bitimlar soni cheklanmagan, shuning uchun har bir kunlik farqni alohida olish yoki olmaslikni tanlashimiz mumkin. Albatta, faqat **musbat** farqlarni olamiz.
+
+    ### Algoritm
+    `profit += max(0, prices[i] − prices[i−1])` har bir `i ≥ 1` uchun.
+
+    ### Misolda ko'rib chiqamiz
+    `[7, 1, 5, 3, 6, 4]` — kunlik farqlar: `−6, +4, −2, +3, −2`. Musbatlari `4 + 3 =` **7**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Observation
+    The profit of buying on day `a` and selling on day `b`, `prices[b] − prices[a]`, equals the sum of all daily differences in between:
+
+    `prices[b] − prices[a] = Σ (prices[i] − prices[i−1])`, `i = a+1 .. b`
+
+    There is no limit on the number of trades, so every daily difference can be taken or skipped on its own. Of course, we take only the **positive** ones.
+
+    ### Algorithm
+    `profit += max(0, prices[i] − prices[i−1])` for every `i ≥ 1`.
+
+    ### Walkthrough
+    `[7, 1, 5, 3, 6, 4]` — daily differences: `−6, +4, −2, +3, −2`. The positive ones: `4 + 3 =` **7**.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

@@ -1,0 +1,79 @@
+id: 126
+slug: permutation-in-string
+difficulty: medium
+tags: [string, sliding-window, hash-table, two-pointers]
+title:
+  uz: Satrdagi o'rin almashtirish
+  en: Permutation in String
+function:
+  name: checkInclusion
+  params:
+    - {name: s1, type: string}
+    - {name: s2, type: string}
+  returns: bool
+statement:
+  uz: |
+    `s1` va `s2` satrlari berilgan. `s2` ichida `s1` harflarining biror **o'rin almashtirishi** uzluksiz qism satr sifatida uchraydimi?
+
+    Boshqacha aytganda: `s2` ning uzunligi `len(s1)` bo'lgan va `s1` bilan aynan bir xil harflardan iborat qism satri bormi?
+  en: |
+    Given strings `s1` and `s2`, does some **permutation** of the letters of `s1` appear in `s2` as a contiguous substring?
+
+    In other words: does `s2` have a substring of length `len(s1)` made of exactly the same letters as `s1`?
+constraints:
+  - "1 <= s1.length, s2.length <= 10^4"
+  - "s1 and s2 consist of lowercase English letters."
+examples:
+  - input: {s1: "ab", s2: "eidbaooo"}
+    explanation:
+      uz: "\"ba\" — \"ab\" ning o'rin almashtirishi, u 3-indeksdan boshlanadi."
+      en: "\"ba\" is a permutation of \"ab\" and starts at index 3."
+  - input: {s1: "ab", s2: "eidboaoo"}
+    explanation:
+      uz: "\"b\" va \"a\" bor, lekin ular yonma-yon emas."
+      en: "There is a \"b\" and an \"a\", but they are not next to each other."
+hints:
+  - uz: Uzunligi `len(s1)` bo'lgan oynani `s2` bo'ylab suring va oynadagi harflar sonini `s1` niki bilan solishtiring.
+    en: Slide a window of length `len(s1)` along `s2` and compare the letter counts in the window with those of `s1`.
+  - uz: Oyna surilganda faqat ikki harf o'zgaradi. Nechta harfning soni mos kelayotganini saqlang — 26 ga yetsa, javob `true`.
+    en: Moving the window changes only two letters. Keep how many letters have a matching count — when it reaches 26, the answer is `true`.
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Qayta ifodalash
+    `s1` ning o'rin almashtirishi — `s1` dagi harflar xuddi shu sonda, istalgan tartibda. Demak, `s2` da uzunligi `m = len(s1)` bo'lgan va harflar soni `s1` niki bilan bir xil bo'lgan oyna bormi — shu savol.
+
+    ### Siljuvchi oyna va `matched`
+    `need[c]` — `s1` dagi harf soni, `have[c]` — oynadagi. `matched` — `have[c] == need[c]` bo'lgan harflar soni (26 tadan).
+
+    Oyna o'ngga surilganda `s2[r]` kiradi va `s2[r − m]` chiqadi. Har bir o'zgarishda faqat shu harf uchun `matched` ni yangilaymiz:
+    - o'zgarishdan oldin teng edi — `matched−−`,
+    - o'zgarishdan keyin teng bo'ldi — `matched++`.
+
+    `matched == 26` bo'lgan zahoti javob `true`.
+
+    ### Misolda ko'rib chiqamiz
+    `s1 = "ab"`, `s2 = "eidbaooo"`: oynalar `"ei"`, `"id"`, `"db"`, `"ba"` — to'rtinchisida `a` va `b` bittadan, javob **true**.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, `n = len(s2)`.
+    - Xotira: **O(1)**.
+  en: |
+    ### Restating
+    A permutation of `s1` has the letters of `s1` in the same counts, in any order. So the question is: does `s2` have a window of length `m = len(s1)` whose letter counts equal those of `s1`?
+
+    ### A sliding window and `matched`
+    `need[c]` — the count of a letter in `s1`, `have[c]` — in the window. `matched` — the number of letters (out of 26) with `have[c] == need[c]`.
+
+    When the window moves right, `s2[r]` enters and `s2[r − m]` leaves. On every change update `matched` for that letter only:
+    - equal before the change — `matched−−`,
+    - equal after the change — `matched++`.
+
+    As soon as `matched == 26`, the answer is `true`.
+
+    ### Walkthrough
+    `s1 = "ab"`, `s2 = "eidbaooo"`: windows `"ei"`, `"id"`, `"db"`, `"ba"` — the fourth has one `a` and one `b`, the answer is **true**.
+
+    ### Complexity
+    - Time: **O(n)**, `n = len(s2)`.
+    - Space: **O(1)**.
