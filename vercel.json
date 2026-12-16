@@ -2,16 +2,26 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "true",
-  "buildCommand": "bash tools/vercel_build.sh",
+  "buildCommand": "d=\"$PWD\"; until [ -f \"$d/tools/vercel_build.sh\" ] || [ \"$d\" = / ]; do d=\"$(dirname \"$d\")\"; done; bash \"$d/tools/vercel_build.sh\"",
   "outputDirectory": "app/build/web",
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     }
   ]
 }
