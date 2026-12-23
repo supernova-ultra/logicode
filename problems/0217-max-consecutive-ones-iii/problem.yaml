@@ -1,0 +1,82 @@
+id: 217
+slug: max-consecutive-ones-iii
+difficulty: medium
+tags: [array, sliding-window, two-pointers]
+title:
+  uz: Eng uzun birlar qatori
+  en: Max Consecutive Ones III
+function:
+  name: longestOnes
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Faqat `0` va `1` lardan iborat `nums` massivi va `k` soni berilgan. Ko'pi bilan `k` ta `0` ni `1` ga aylantirish mumkin.
+
+    Shundan keyin ketma-ket turgan `1` lar qatorining eng katta uzunligini qaytaring.
+
+    ![1-misol: ikkita nol to'ldirilsa, 7 ta ketma-ket bir hosil bo'ladi](img/ones.webp)
+  en: |
+    You are given an array `nums` of `0`s and `1`s and a number `k`. You may turn at most `k` zeros into ones.
+
+    Return the greatest possible length of a run of consecutive `1`s after that.
+
+    ![Example 1: filling two zeros gives 7 ones in a row](img/ones.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "`nums[i]` is `0` or `1`"
+  - "0 <= k <= nums.length"
+examples:
+  - input: {nums: [1, 1, 0, 0, 1, 1, 1, 0, 1], k: 2}
+    explanation:
+      uz: "2- va 3-indekslardagi nollarni to'ldirsak, 0 dan 6 gacha 7 ta bir turadi."
+      en: "Filling the zeros at indices 2 and 3 gives 7 ones, from index 0 to 6."
+  - input: {nums: [0, 0, 1, 1, 0], k: 0}
+  - input: {nums: [0, 0, 0], k: 3}
+hints:
+  - uz: "Savolni boshqacha ayting: ichida ko'pi bilan `k` ta nol bo'lgan eng uzun bo'lak qaysi?"
+    en: "Rephrase it: what is the longest part of the array that contains at most `k` zeros?"
+  - uz: "Oynaning o'ng chetini suring. Nollar soni `k` dan oshsa, chap chetni nol chiqib ketguncha suring."
+    en: "Move the right edge of a window. When it holds more than `k` zeros, move the left edge until a zero leaves."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Savolni o'zgartiramiz
+    "Nollarni almashtirish" shart emas. Bo'lakni butunlay birlarga aylantirish uchun undagi nollar soni `k` dan oshmasligi yetarli. Demak, **ko'pi bilan `k` ta noli bor eng uzun bo'lakni** qidiramiz.
+
+    ### Sirpanuvchi oyna
+    `[left, right]` oynasi va undagi nollar soni `zeros` ni saqlaymiz:
+    1. `right` ni bir qadam suramiz, nol kirsa `zeros` oshadi.
+    2. `zeros > k` bo'lguncha `left` ni suramiz, nol chiqsa `zeros` kamayadi.
+    3. Oyna endi yaroqli, uzunligi `right − left + 1`, eng kattasini eslab qolamiz.
+
+    ### Nega bu to'g'ri?
+    2-qadamdan keyin `left` — shu `right` uchun mumkin bo'lgan eng chap chegara. `right` o'ngga surilsa, bu chegara hech qachon chapga qaytmaydi, chunki nollar faqat ko'payadi.
+
+    ### Nega tez?
+    Ichida `while` bor, lekin `left` jami ko'pi bilan `n` marta suriladi. Umumiy ish `2n` qadamdan oshmaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Rephrase the question
+    There is no need to flip anything. A part can be turned fully into ones when it has at most `k` zeros. So we look for the **longest part with at most `k` zeros**.
+
+    ### Sliding window
+    Keep a window `[left, right]` and the number of zeros in it, `zeros`:
+    1. Move `right` one step; if a zero enters, `zeros` grows.
+    2. While `zeros > k`, move `left`; if a zero leaves, `zeros` drops.
+    3. The window is valid now. Its length is `right − left + 1`; remember the largest.
+
+    ### Why is it correct?
+    After step 2, `left` is the leftmost possible border for this `right`. When `right` moves on, that border never goes back, because the zeros can only increase.
+
+    ### Why is it fast?
+    There is a `while` inside, but `left` moves at most `n` times in total. The whole work is no more than `2n` steps.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

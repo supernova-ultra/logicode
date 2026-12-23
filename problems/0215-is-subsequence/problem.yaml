@@ -1,0 +1,85 @@
+id: 215
+slug: is-subsequence
+difficulty: easy
+tags: [string, two-pointers, greedy]
+title:
+  uz: Qism ketma-ketlikmi?
+  en: Is Subsequence
+function:
+  name: isSubsequence
+  params:
+    - {name: s, type: string}
+    - {name: t, type: string}
+  returns: bool
+statement:
+  uz: |
+    Ikki satr `s` va `t` berilgan. `t` dan ba'zi belgilarni o'chirib (yoki hech narsani o'chirmasdan), qolganlarining **tartibini o'zgartirmasdan** `s` ni hosil qilish mumkin bo'lsa `true`, aks holda `false` qaytaring.
+
+    Masalan, `"kin"` — `"kotlin"` ning qism ketma-ketligi: **k**otl**in**. `"nik"` esa emas, chunki tartib boshqacha.
+
+    Bo'sh satr har qanday satrning qism ketma-ketligidir.
+  en: |
+    Given two strings `s` and `t`, return `true` if `s` can be made from `t` by deleting some characters (or none) **without changing the order** of the rest, and `false` otherwise.
+
+    For example, `"kin"` is a subsequence of `"kotlin"`: **k**otl**in**. But `"nik"` is not, because the order is different.
+
+    The empty string is a subsequence of every string.
+constraints:
+  - "0 <= s.length <= 10^4"
+  - "0 <= t.length <= 10^5"
+  - "`s` and `t` consist of lowercase English letters"
+examples:
+  - input: {s: "kin", t: "kotlin"}
+  - input: {s: "nik", t: "kotlin"}
+    explanation:
+      uz: "`n` dan keyin `t` tugaydi, `i` ni topib bo'lmaydi."
+      en: "`t` ends right after `n`, so there is no `i` to find."
+  - input: {s: "aab", t: "ab"}
+    explanation:
+      uz: "`t` da faqat bitta `a` bor."
+      en: "`t` has only one `a`."
+hints:
+  - uz: "`t` bo'ylab bir marta yuring va `s` ning navbatdagi kerakli belgisini kuting."
+    en: "Walk through `t` once and wait for the next character you need from `s`."
+  - uz: "Kerakli belgi uchrashi bilan uni oling. Keyingisini kutishning foydasi yo'q: ertaroq olsak, qolgan qism uchun ko'proq joy qoladi."
+    en: "Take a matching character as soon as you see it. Waiting for a later one never helps: taking it early leaves more room for the rest."
+complexity: {time: "O(|t|)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Ikki ko'rsatkich
+    `i` — `s` dan hozir kutilayotgan belgi. `t` ni chapdan o'ngga o'qiymiz:
+    - `t` dagi belgi `s[i]` ga teng bo'lsa, `i` ni oshiramiz;
+    - aks holda belgini tashlab ketamiz.
+
+    Oxirida `i == s.length` bo'lsa, hammasi topildi.
+
+    `s = "kin"`, `t = "kotlin"`: k ✓, o, t, l, i ✓, n ✓ → `true`.
+
+    ### Nega birinchi uchraganini olish to'g'ri?
+    Biror yechim `s[i]` uchun `t` dagi **keyinroq** turgan belgini olgan bo'lsin. Uni birinchi uchragani bilan almashtirsak, tartib buzilmaydi, qolgan belgilar uchun esa joy kamaymaydi. Demak ochko'z tanlov hech qachon yutqazmaydi.
+
+    ### Ko'p uchraydigan xato
+    Faqat harflar sonini solishtirish. `"nik"` ning hamma harflari `"kotlin"` da bor, lekin tartib noto'g'ri.
+
+    ### Murakkablik
+    - Vaqt: **O(|t|)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Two pointers
+    `i` is the character of `s` we are waiting for. Read `t` from left to right:
+    - if the character equals `s[i]`, move `i` forward;
+    - otherwise skip it.
+
+    If `i == s.length` at the end, everything was found.
+
+    `s = "kin"`, `t = "kotlin"`: k ✓, o, t, l, i ✓, n ✓ → `true`.
+
+    ### Why is taking the first match right?
+    Suppose some solution uses a **later** character of `t` for `s[i]`. Swap it for the first match: the order still holds and the rest has no less room. So the greedy choice never loses.
+
+    ### A common mistake
+    Comparing only letter counts. All letters of `"nik"` are in `"kotlin"`, but the order is wrong.
+
+    ### Complexity
+    - Time: **O(|t|)**.
+    - Space: **O(1)**.

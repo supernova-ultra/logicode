@@ -1,0 +1,82 @@
+id: 209
+slug: leap-year
+difficulty: beginner
+tags: [basics, math]
+title:
+  uz: Kabisa yilmi?
+  en: Leap Year
+function:
+  name: isLeapYear
+  params:
+    - {name: year, type: int}
+  returns: bool
+statement:
+  uz: |
+    Yil raqami `year` berilgan. U kabisa yil (366 kunlik) bo'lsa `true`, aks holda `false` qaytaring.
+
+    Grigorian taqvimi qoidasi:
+    - 4 ga bo'linadigan yil — kabisa;
+    - lekin 100 ga bo'linadigan yil — kabisa **emas**;
+    - lekin 400 ga bo'linadigan yil baribir kabisa.
+  en: |
+    Given a year number `year`, return `true` if it is a leap year (366 days) and `false` otherwise.
+
+    The rule of the Gregorian calendar:
+    - a year divisible by 4 is a leap year;
+    - but a year divisible by 100 is **not**;
+    - but a year divisible by 400 is a leap year after all.
+constraints:
+  - "1 <= year <= 9999"
+examples:
+  - input: {year: 2024}
+    explanation:
+      uz: "2024 4 ga bo'linadi, 100 ga esa bo'linmaydi."
+      en: "2024 is divisible by 4 and not by 100."
+  - input: {year: 1900}
+    explanation:
+      uz: "1900 100 ga bo'linadi, 400 ga esa bo'linmaydi, demak oddiy yil."
+      en: "1900 is divisible by 100 but not by 400, so it is a common year."
+  - input: {year: 2000}
+hints:
+  - uz: "Bo'linishni qoldiq bilan tekshiring: `year % 4 == 0`."
+    en: "Check divisibility with the remainder: `year % 4 == 0`."
+  - uz: "Eng kuchli qoidadan boshlang: avval 400, keyin 100, keyin 4."
+    en: "Start with the strongest rule: first 400, then 100, then 4."
+complexity: {time: "O(1)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Nega bunday g'alati qoida?
+    Yer Quyosh atrofini 365.2422 kunda aylanadi. Har 4 yilda bitta kun qo'shsak, o'rtacha 365.25 chiqadi, bu biroz ko'p. Shuning uchun har 100 yilda bitta kabisa tashlab ketiladi, har 400 yilda esa qaytariladi: 365.2425.
+
+    ### Eng kuchli qoidadan boshlash
+    Qoidalar bir-birini bekor qiladi, shuning uchun ularni teskari tartibda tekshirish qulay:
+    1. 400 ga bo'linsa — `true`.
+    2. Aks holda 100 ga bo'linsa — `false`.
+    3. Aks holda javob — 4 ga bo'linishi.
+
+    Buni bitta shartga yig'ish mumkin: `(year % 4 == 0 && year % 100 != 0) || year % 400 == 0`.
+
+    ### Ko'p uchraydigan xato
+    Faqat `year % 4 == 0` ni tekshirish. U 1900 va 2100 yillarda adashadi.
+
+    ### Murakkablik
+    - Vaqt: **O(1)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Why such an odd rule?
+    The Earth goes around the Sun in 365.2422 days. One extra day every 4 years gives 365.25 on average, slightly too much. So one leap year is dropped every 100 years and put back every 400 years: 365.2425.
+
+    ### Start with the strongest rule
+    The rules override each other, so it is easiest to check them in reverse:
+    1. Divisible by 400 — `true`.
+    2. Otherwise, divisible by 100 — `false`.
+    3. Otherwise the answer is whether it is divisible by 4.
+
+    This fits in one condition: `(year % 4 == 0 && year % 100 != 0) || year % 400 == 0`.
+
+    ### A common mistake
+    Checking only `year % 4 == 0`. It is wrong for 1900 and 2100.
+
+    ### Complexity
+    - Time: **O(1)**.
+    - Space: **O(1)**.

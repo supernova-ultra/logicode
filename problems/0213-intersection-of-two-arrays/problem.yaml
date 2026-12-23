@@ -1,0 +1,72 @@
+id: 213
+slug: intersection-of-two-arrays
+difficulty: easy
+tags: [array, hash-table, sorting]
+compare: anyOrder
+title:
+  uz: Umumiy sonlar
+  en: Intersection of Two Arrays
+function:
+  name: intersection
+  params:
+    - {name: nums1, type: "int[]"}
+    - {name: nums2, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Ikki butun sonlar massivi `nums1` va `nums2` berilgan. **Ikkalasida ham** uchraydigan sonlarni qaytaring.
+
+    Javobda har bir son faqat **bir marta** bo'lsin, tartibi ahamiyatsiz. Umumiy son bo'lmasa, bo'sh massiv qaytaring.
+  en: |
+    Given two integer arrays `nums1` and `nums2`, return the numbers that appear in **both** of them.
+
+    Each number must appear in the answer only **once**, in any order. If there are no common numbers, return an empty array.
+constraints:
+  - "1 <= nums1.length, nums2.length <= 10^5"
+  - "0 <= nums1[i], nums2[i] <= 10^9"
+examples:
+  - input: {nums1: [1, 2, 2, 1], nums2: [2, 2]}
+    explanation:
+      uz: "Umumiy son faqat 2, u bir marta yoziladi."
+      en: "The only common number is 2, and it is listed once."
+  - input: {nums1: [4, 9, 5], nums2: [9, 4, 9, 8, 4]}
+  - input: {nums1: [1, 3], nums2: [2, 4]}
+hints:
+  - uz: "Har bir `x` uchun `nums2` ni boshidan qidirish — 10^10 amal. \"Bu son bormi?\" savoliga tez javob beradigan tuzilma kerak."
+    en: "Searching all of `nums2` for each `x` takes 10^10 steps. You need a structure that quickly answers \"is this number there?\"."
+  - uz: "`nums1` ni to'plamga (set) joylang. `nums2` dagi son to'plamda bo'lsa, javobga qo'shing va to'plamdan **o'chiring**, shunda takrorlanmaydi."
+    en: "Put `nums1` into a set. When a number from `nums2` is in the set, add it to the answer and **remove** it from the set so it cannot repeat."
+complexity: {time: "O(n + m)", space: "O(n)"}
+editorial:
+  uz: |
+    ### To'plam (set)
+    To'plam har bir qiymatni bir marta saqlaydi va "bormi?" savoliga o'rtacha **O(1)** da javob beradi. Aynan shu ikki xossa kerak.
+
+    ### Qadamlar
+    1. `nums1` dagi hamma sonlarni to'plamga joylang, takrorlar o'zi yo'qoladi.
+    2. `nums2` ni ko'rib chiqing. Son to'plamda bo'lsa, javobga qo'shing va to'plamdan o'chiring.
+
+    O'chirish muhim: `nums2` da o'sha son yana uchrasa, u endi to'plamda yo'q, demak javobda takrorlanmaydi.
+
+    ### Muqobil: saralash
+    Ikkala massivni saralab, ikki ko'rsatkich bilan yurish mumkin: kichigini suramiz, teng bo'lsa javobga qo'shamiz. Vaqt **O(n log n)**, lekin xesh-jadval kerak emas.
+
+    ### Murakkablik
+    - Vaqt: **O(n + m)**.
+    - Xotira: **O(n)**, to'plam uchun.
+  en: |
+    ### A set
+    A set stores each value once and answers "is it there?" in **O(1)** on average. Those are exactly the two properties we need.
+
+    ### Steps
+    1. Put all numbers of `nums1` into a set; duplicates disappear by themselves.
+    2. Go through `nums2`. If the number is in the set, add it to the answer and remove it from the set.
+
+    Removing matters: if the same number comes up again in `nums2`, it is no longer in the set, so the answer has no duplicates.
+
+    ### Alternative: sorting
+    Sort both arrays and walk with two pointers: move the smaller one, and on a match add it to the answer. It takes **O(n log n)** but needs no hash table.
+
+    ### Complexity
+    - Time: **O(n + m)**.
+    - Space: **O(n)** for the set.

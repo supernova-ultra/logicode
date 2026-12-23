@@ -1,0 +1,87 @@
+id: 218
+slug: number-of-provinces
+difficulty: medium
+tags: [graph, dfs, bfs, union-find, matrix]
+title:
+  uz: Viloyatlar soni
+  en: Number of Provinces
+function:
+  name: findCircleNum
+  params:
+    - {name: isConnected, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    `n` ta shahar bor. `n × n` jadvalda `isConnected[i][j] = 1` bo'lsa, `i`- va `j`-shaharlar o'rtasida to'g'ridan-to'g'ri yo'l bor, `0` bo'lsa, yo'q.
+
+    Shaharlar orasida to'g'ridan-to'g'ri yoki **boshqa shaharlar orqali** borish mumkin bo'lsa, ular bitta **viloyatga** kiradi. Viloyatlar sonini qaytaring.
+
+    ![1-misol: 0 va 1 bog'langan, 2 alohida — ikkita viloyat](img/provinces.webp)
+  en: |
+    There are `n` cities. In an `n × n` table, `isConnected[i][j] = 1` means there is a direct road between cities `i` and `j`, and `0` means there is none.
+
+    Cities belong to one **province** if you can travel between them directly or **through other cities**. Return the number of provinces.
+
+    ![Example 1: 0 and 1 are linked, 2 is alone — two provinces](img/provinces.webp)
+constraints:
+  - "1 <= n <= 200"
+  - "`isConnected[i][j]` is `0` or `1`"
+  - "isConnected[i][i] == 1"
+  - "isConnected[i][j] == isConnected[j][i]"
+examples:
+  - input: {isConnected: [[1, 1, 0], [1, 1, 0], [0, 0, 1]]}
+  - input: {isConnected: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}
+    explanation:
+      uz: "Birorta yo'l yo'q, har bir shahar o'zi viloyat."
+      en: "There are no roads, so each city is its own province."
+  - input: {isConnected: [[1, 1, 0], [1, 1, 1], [0, 1, 1]]}
+    explanation:
+      uz: "0 va 2 to'g'ridan-to'g'ri bog'lanmagan, lekin 1 orqali borish mumkin."
+      en: "0 and 2 have no direct road, but you can go through 1."
+hints:
+  - uz: "Bitta shahardan boshlab, yetib borish mumkin bo'lgan hamma shaharlarni belgilab chiqing. Bu — bitta viloyat."
+    en: "Start from one city and mark every city you can reach. That is one province."
+  - uz: "Belgilanmagan shahar qolsa, undan yana qidiruv boshlang. Qidiruvlar soni — javob."
+    en: "If an unmarked city is left, start another search from it. The number of searches is the answer."
+complexity: {time: "O(n²)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Bu graf masalasi
+    Shaharlar — uchlar, yo'llar — qirralar. Viloyat — grafning **bog'langan komponentasi**. Jadval esa grafning qo'shnilik matritsasi.
+
+    ### Chuqurlik bo'yicha qidiruv (DFS)
+    1. Hamma shaharlarni ko'rib chiqamiz.
+    2. Shahar hali belgilanmagan bo'lsa, yangi viloyat topildi: javobni oshiramiz va undan DFS boshlaymiz.
+    3. DFS shaharni belgilaydi va barcha belgilanmagan qo'shnilariga o'tadi.
+
+    Har bir DFS bitta viloyatni to'liq belgilaydi, shuning uchun ular ikki marta sanalmaydi.
+
+    ### Muqobil: birlashtirish-topish
+    Boshida `n` ta alohida guruh bor. Har bir yo'l ikki guruhni birlashtiradi, guruhlar **har xil** bo'lsa, javobni bittaga kamaytiramiz.
+
+    ### Ko'p uchraydigan xato
+    Faqat to'g'ridan-to'g'ri qo'shnilarni sanash. 3-misolda 0 va 2 bog'lanmagan, lekin bitta viloyatda.
+
+    ### Murakkablik
+    - Vaqt: **O(n²)**, matritsaning har bir qatori bir marta o'qiladi.
+    - Xotira: **O(n)**.
+  en: |
+    ### It is a graph problem
+    Cities are vertices and roads are edges. A province is a **connected component**, and the table is the graph's adjacency matrix.
+
+    ### Depth-first search (DFS)
+    1. Go through all the cities.
+    2. If a city is not marked yet, we found a new province: add 1 to the answer and start a DFS from it.
+    3. The DFS marks the city and moves on to all unmarked neighbours.
+
+    Each DFS marks one whole province, so nothing is counted twice.
+
+    ### Alternative: union-find
+    Start with `n` separate groups. Each road joins two groups; if they were **different**, lower the answer by one.
+
+    ### A common mistake
+    Counting only direct neighbours. In example 3, cities 0 and 2 are not linked but are in the same province.
+
+    ### Complexity
+    - Time: **O(n²)**, each row of the matrix is read once.
+    - Space: **O(n)**.

@@ -1,0 +1,401 @@
+id: kt-safe
+title: let, smart cast va Any?
+minutes: 20
+goals:
+  - "`?.let { ... }` bilan faqat qiymat bor bo'lganda ish bajarasiz"
+  - Smart cast qachon ishlashini va qachon ishlamasligini bilib olasiz
+  - "Vaziyatga qarab eng mos usulni tanlaysiz: `if`, `?.`, `?:` yoki `let`"
+
+blocks:
+  - md: |
+      Endi qo'lingizda uchta asbob bor: `if (x != null)`, `?.` va `?:`. Bu darsda to'rtinchisini — `let` ni qo'shamiz va qaysi biri qachon qulayligini aniqlaymiz.
+
+  - md: |
+      ### `?.let { }` — bor bo'lsa, shuni qil
+
+      `x?.let { ... }` — `x` `null` bo'lmasa, qavs ichidagi kod bajariladi. Ichkarida qiymatning o'zi **`it`** deb ataladi (inglizcha "u"). `null` bo'lsa, blok umuman bajarilmaydi.
+
+  - callout: life
+    title: Pochta qutisi
+    text: |
+      "Xat kelgan bo'lsa, **uni** ochib o'qi va javob yoz." Xat bo'lmasa, hech narsa qilmaysiz. "Uni" — `it`, "ochib o'qi va javob yoz" — blok.
+
+  - scenarios:
+      code: |
+        fun main() {
+            readln().toIntOrNull()?.let {
+                println("Son: $it")
+                println("Ikki barobari: ${it * 2}")
+            }
+            println("Tamom")
+        }
+      cases:
+        - label: "21"
+          stdin: "21"
+          note: "Son bor. Blok ichida `it` = 21."
+        - label: "yigirma"
+          stdin: "yigirma"
+          note: "`null`: blok butunlay o'tkazib yuborildi."
+    title: Blok faqat qiymat bo'lsa ishlaydi
+
+  - md: |
+      `it` ga tushunarliroq nom berish mumkin: `?.let { yosh -> ... }`. Blokning **oxirgi ifodasi** esa butun `let` ning natijasi bo'ladi, shuning uchun Elvis bilan yaxshi ishlaydi:
+
+  - code: |
+      fun izoh(s: String): String =
+          s.toIntOrNull()?.let { yosh -> "Yosh: $yosh" } ?: "Yosh noto'g'ri"
+
+      fun main() {
+          println(izoh("25"))
+          println(izoh("?"))
+      }
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a: Int? = 3
+            val r = a?.let { it * it } ?: 0
+            println(r)
+        }
+      options: ["9", "3", "0", "null"]
+      why: "`a` bor: blokning oxirgi ifodasi `3 * 3` = 9. Elvis kerak bo'lmadi."
+
+  - md: |
+      ### Smart cast qachon ishlaydi?
+
+      Tekshiruvdan keyin Kotlin qiymatni oddiy tur deb biladi. Bu nafaqat `if` ichida, balki erta `return` dan keyin va `&&` ning o'ng tomonida ham ishlaydi:
+
+  - code: |
+      fun tekshir(s: String?): String {
+          if (s != null && s.length > 5) return "uzun"
+          if (s == null) return "bo'sh"
+          return "qisqa: ${s.length}"
+      }
+
+      fun main() {
+          println(tekshir("Kotlin!"))
+          println(tekshir("Go"))
+          println(tekshir(null))
+      }
+
+  - md: |
+      `s != null && s.length > 5` da o'ng tomon faqat chap tomon rost bo'lganda hisoblanadi (2-bo'limdagi "qisqa tutashuv"). Shuning uchun u yerda `s` albatta bo'sh emas.
+
+  - callout: warn
+    title: "|| bilan ehtiyot bo'ling"
+    text: |
+      `s != null || s.length > 5` — kompilyatsiya xatosi. `||` ning o'ng tomoni chap tomon **yolg'on** bo'lganda, ya'ni aynan `s` `null` bo'lganda hisoblanadi!
+
+  - callout: deep
+    title: Smart cast ishlamaydigan holat
+    text: |
+      Tekshiruv va ishlatish orasida qiymat o'zgarib qolishi mumkin bo'lsa, Kotlin smart cast qilmaydi. Masalan, faylning eng tepasida (funksiyalardan tashqarida) e'lon qilingan `var` ni istalgan funksiya o'zgartirishi mumkin. Yechim: avval `val nusxa = umumiy` deb nusxa oling yoki `?.let` ishlating. Funksiya ichidagi oddiy o'zgaruvchilarda bu muammo deyarli uchramaydi.
+
+  - md: |
+      ### is — turni tekshirish
+
+      Smart cast faqat `null` uchun emas. `Any` — "har qanday tur". Uning aslida nima ekanini **`is`** bilan so'raymiz, va Kotlin tekshiruvdan keyin turni eslab qoladi:
+
+  - code: |
+      fun nima(x: Any?): String = when (x) {
+          null -> "hech narsa"
+          is Int -> "son, keyingisi ${x + 1}"
+          is String -> "matn, uzunligi ${x.length}"
+          else -> "boshqa narsa"
+      }
+
+      fun main() {
+          println(nima(7))
+          println(nima("yetti"))
+          println(nima(null))
+          println(nima(true))
+      }
+
+  - md: |
+      `is Int` shoxida `x` — `Int`, shuning uchun `x + 1` ishlaydi. `is String` shoxida esa `x.length`. Aylantirish uchun qo'shimcha kod kerak emas.
+
+  - md: |
+      ### Qaysi birini tanlash kerak?
+
+      | Vaziyat | Eng qulayi |
+      |---|---|
+      | Bo'sh bo'lsa zaxira qiymat kerak | `x ?: zaxira` |
+      | Bo'sh bo'lsa funksiyadan chiqish | `x ?: return ...` |
+      | Bitta xossa yoki funksiya kerak | `x?.length` |
+      | Bor bo'lsa, bir nechta amal | `x?.let { ... }` |
+      | Ikkala holatda ham turli ishlar | `if (x == null) ... else ...` |
+
+  - callout: tip
+    title: Soddasi yaxshi
+    text: |
+      `let` ni hamma joyda ishlatish shart emas. Ikkala holat uchun ham kod bo'lsa, oddiy `if`/`else` ko'pincha tushunarliroq.
+
+  - md: |
+      ### Xulosa
+
+      - `x?.let { ... }` — faqat `x` bo'sh bo'lmaganda bajariladi, ichida qiymat — `it`.
+      - Blokning oxirgi ifodasi — natija, `?: zaxira` bilan ulash mumkin.
+      - Smart cast `if`, erta `return`, `&&` va `when` da ishlaydi.
+      - `is` — turni tekshiradi, keyin o'sha tur sifatida ishlatish mumkin.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String?) {
+          s?.let { println(it.length) }
+      }
+
+      fun main() {
+          f("non")
+          f(null)
+          f("choy")
+      }
+    options: ["3\n4", "3\nnull\n4", "3\n0\n4", "3"]
+    why: "`null` uchun blok bajarilmaydi, hech narsa chiqmaydi (`null` so'zi ham)."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val r = "12a".toIntOrNull()?.let { it + 1 } ?: -1
+          println(r)
+      }
+    options: ["-1", "13", "null", "0"]
+    why: "`\"12a\"` son emas → `null` → `let` o'tkazib yuboriladi → Elvis: -1."
+
+  - choice: "`fun f(s: String?)` ichida qaysi shart kompilyatsiya **bo'lmaydi**?"
+    options:
+      - "`if (s != null && s.length > 3)`"
+      - "`if (s == null || s.length > 3)`"
+      - "`if (s != null || s.length > 3)`"
+      - "`if ((s?.length ?: 0) > 3)`"
+    answer: 2
+    why: "Uchinchisida `||` ning o'ng tomoni `s` `null` bo'lganda hisoblanadi. Ikkinchisida esa o'ng tomonga faqat `s` bo'sh bo'lmaganda o'tiladi, shuning uchun xavfsiz."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Any): Int = when (x) {
+          is String -> x.length
+          is Int -> x * 2
+          else -> 0
+      }
+
+      fun main() {
+          println(f("5") + f(5) + f('5'))
+      }
+    options: ["11", "10", "15", "12"]
+    why: "`\"5\"` — `String`, uzunligi 1. 5 — `Int`: 10. `'5'` — `Char`, `else`: 0. Jami 11."
+
+  - fill: "Qiymat `null` bo'lmaganda blokni bajaradigan funksiya nomi."
+    code: |
+      fun main() {
+          val yosh: Int? = 18
+          yosh?.___ { println("Yosh: $it") }
+      }
+    answer: [let]
+    why: "`?.let { }` — faqat bo'sh bo'lmaganda. Ichkarida qiymat `it` nomi bilan."
+
+  - choice: "Foydalanuvchi yoshi `Int?`. Bo'sh bo'lsa, funksiya darhol `false` qaytarishi kerak. Eng ixcham yozuv qaysi?"
+    options:
+      - "`val y = yosh!!`"
+      - "`val y = yosh ?: return false`"
+      - "`yosh?.let { return false }`"
+      - "`val y = yosh ?: 0`"
+    answer: 1
+    why: "Bo'sh bo'lsa `return false`, aks holda `y` — oddiy `Int`. Uchinchisi teskari ishlaydi: qiymat **bor** bo'lganda `false` qaytaradi."
+
+tasks:
+  - id: let-square
+    title: Faqat son bo'lsa
+    level: 1
+    text: |
+      Uch qator o'qing. Har bir qator butun son bo'lsa, uning kubini chiqaring, bo'lmasa, hech narsa chiqarmang (sonlar −1000 dan 1000 gacha). `?.let` dan foydalaning.
+    solution: |
+      fun main() {
+          repeat(3) {
+              readln().toIntOrNull()?.let { x -> println(x * x * x) }
+          }
+      }
+    tests:
+      - in: "2\nuch\n-3"
+      - in: "1\n10\n1000"
+      - in: "a\nb\n0"
+    rules:
+      - re: '\?\.\s*let'
+        must: true
+        msg: "`?.let` dan foydalaning."
+    hints:
+      - "`readln().toIntOrNull()?.let { x -> println(x * x * x) }`"
+      - "`repeat` ichida `it` — takror raqami. Adashmaslik uchun `let` da nom bering: `{ x -> ... }`."
+
+  - id: type-check
+    title: Turini top
+    level: 1
+    text: |
+      `tur(x: Any?): String` funksiyasini yozing:
+      - `null` → `bo'sh`
+      - `Int` → `son: <qiymatning ikki barobari>`
+      - `String` → `matn: <uzunligi>`
+      - `Boolean` → `mantiqiy`
+      - qolganlari → `noma'lum`
+
+      `main` tayyor.
+    starter: |
+      fun tur(x: Any?): String {
+          return ""
+      }
+
+      fun main() {
+          val s = readln()
+          println(tur(s))
+          println(tur(s.toIntOrNull()))
+          println(tur(s.length > 3))
+          println(tur(s.first()))
+      }
+    solution: |
+      fun tur(x: Any?): String = when (x) {
+          null -> "bo'sh"
+          is Int -> "son: ${x * 2}"
+          is String -> "matn: ${x.length}"
+          is Boolean -> "mantiqiy"
+          else -> "noma'lum"
+      }
+
+      fun main() {
+          val s = readln()
+          println(tur(s))
+          println(tur(s.toIntOrNull()))
+          println(tur(s.length > 3))
+          println(tur(s.first()))
+      }
+    tests:
+      - in: "42"
+      - in: "olma"
+    rules:
+      - re: '\bis\s+Int\b'
+        must: true
+        msg: "Turni `is` bilan tekshiring."
+    hints:
+      - "`when (x) { null -> ...; is Int -> ...; ... else -> ... }`"
+
+  - id: longest
+    title: Eng uzun so'z
+    level: 2
+    text: |
+      Kirish tugaguncha so'zlarni o'qing (har qatorda bitta). Eng uzun so'zni chiqaring; bir nechta bo'lsa, birinchisini. Birorta ham so'z bo'lmasa (kirish bo'sh), `so'z yo'q`.
+
+      Eng uzun so'zni `var eng: String? = null` da saqlang.
+    solution: |
+      fun main() {
+          var eng: String? = null
+          while (true) {
+              val s = readlnOrNull() ?: break
+              if (eng == null || s.length > eng.length) eng = s
+          }
+          println(eng ?: "so'z yo'q")
+      }
+    tests:
+      - in: "olma\nanor\nuzum\nshaftoli\ntarvuzli"
+      - in: ""
+      - in: "a"
+      - in: "bir\nikki\nuch"
+    rules:
+      - re: 'String\?'
+        must: true
+        msg: "`String?` turidagi o'zgaruvchidan foydalaning."
+    hints:
+      - "`if (eng == null || s.length > eng.length) eng = s`: `||` ning o'ng tomonida `eng` bo'sh emas."
+      - "Oxirida `println(eng ?: \"so'z yo'q\")`."
+    wrong:
+      - |
+        fun main() {
+            var eng: String? = null
+            while (true) {
+                val s = readlnOrNull() ?: break
+                if (eng == null || s.length >= eng.length) eng = s
+            }
+            println(eng ?: "so'z yo'q")
+        }
+
+  - id: chain
+    title: Domen nomi
+    level: 2
+    text: |
+      `domen(email: String): String?` funksiyasini yozing: `@` dan keyingi qismni qaytarsin. `@` aynan bitta bo'lmasa yoki undan keyin hech narsa bo'lmasa, `null`.
+
+      `main` da emailni o'qib, domenni **katta harflarda** yoki `email xato` ni chiqaring. `main` da `if` ishlatmang: `?.` va `?:` yetadi.
+
+      **Misol:** `ali@mail.uz` → `MAIL.UZ`.
+    solution: |
+      fun domen(email: String): String? {
+          val p = email.split("@")
+          if (p.size != 2 || p[1] == "") return null
+          return p[1]
+      }
+
+      fun main() {
+          println(domen(readln())?.uppercase() ?: "email xato")
+      }
+    tests:
+      - in: "ali@mail.uz"
+      - in: "alimail.uz"
+      - in: "a@b@c"
+      - in: "ali@"
+    rules:
+      - re: 'fun\s+domen\s*\([^)]*\)\s*:\s*String\?'
+        must: true
+        msg: "Funksiya `String?` qaytarsin."
+    hints:
+      - "`email.split(\"@\")` — aynan ikki bo'lak bo'lishi kerak."
+      - "`domen(readln())?.uppercase() ?: \"email xato\"`"
+    wrong:
+      - |
+        fun domen(email: String): String? {
+            val p = email.split("@")
+            return if (p.size < 2) null else p[1]
+        }
+
+        fun main() {
+            println(domen(readln())?.uppercase() ?: "email xato")
+        }
+
+  - id: expr
+    title: Mini ifoda
+    level: 3
+    bonus: true
+    text: |
+      `hisobla(s: String): Int?` funksiyasini yozing. Satr `a amal b` ko'rinishida (bo'sh joylar bilan), amal: `+ - * /`. Format, son yoki amal noto'g'ri bo'lsa yoki nolga bo'linsa, `null`.
+
+      Kirish tugaguncha qatorlarni o'qing. Har biri uchun natijani yoki `xato` ni, oxirida `Jami: <to'g'ri ifodalar yig'indisi>` ni chiqaring (natijalar `Int` ga sig'adi).
+    solution: |
+      fun hisobla(s: String): Int? {
+          val p = s.split(" ")
+          if (p.size != 3) return null
+          val a = p[0].toIntOrNull() ?: return null
+          val b = p[2].toIntOrNull() ?: return null
+          return when (p[1]) {
+              "+" -> a + b
+              "-" -> a - b
+              "*" -> a * b
+              "/" -> if (b == 0) null else a / b
+              else -> null
+          }
+      }
+
+      fun main() {
+          var jami = 0
+          while (true) {
+              val q = readlnOrNull() ?: break
+              val r = hisobla(q)
+              println(r ?: "xato")
+              jami += r ?: 0
+          }
+          println("Jami: $jami")
+      }
+    tests:
+      - in: "2 + 3\n10 / 0\n7 * 6\n1 +"
+      - in: "8 / 3\n5 ^ 2\nx - 1\n-4 - 6"
+      - in: "0 * 5"
+    hints:
+      - "`when (p[1]) { \"+\" -> a + b; ...; else -> null }`"
+      - "`println(r ?: \"xato\")`, `jami += r ?: 0`."

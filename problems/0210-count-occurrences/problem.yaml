@@ -1,0 +1,72 @@
+id: 210
+slug: count-occurrences
+difficulty: beginner
+tags: [basics, array, counting]
+title:
+  uz: Necha marta uchraydi?
+  en: Count Occurrences
+function:
+  name: countOccurrences
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: target, type: int}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` va `target` soni berilgan. `target` massivda necha marta uchrashini qaytaring.
+
+    Umuman uchramasa, javob `0`.
+  en: |
+    Given an integer array `nums` and a number `target`, return how many times `target` appears in the array.
+
+    If it does not appear at all, the answer is `0`.
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^9 <= nums[i], target <= 10^9"
+examples:
+  - input: {nums: [3, 7, 3, 1, 3], target: 3}
+    explanation:
+      uz: "3 soni 0-, 2- va 4-indekslarda turibdi, ya'ni uch marta."
+      en: "The number 3 is at indices 0, 2 and 4, so three times."
+  - input: {nums: [5, 6], target: 4}
+hints:
+  - uz: "Hisoblagich o'zgaruvchisini 0 dan boshlang va massivni boshidan oxirigacha ko'rib chiqing."
+    en: "Start a counter at 0 and go through the array from start to end."
+  - uz: "Har bir elementni `target` bilan solishtiring, teng bo'lsa hisoblagichni 1 ga oshiring."
+    en: "Compare each element with `target` and add 1 to the counter when they are equal."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    Qo'lda qanday sanagan bo'lardingiz? Sonlarni birma-bir ko'rib, kerakligi uchraganda barmoq bukasiz. Dasturda barmoq o'rniga **hisoblagich** o'zgaruvchisi bo'ladi.
+
+    ### Qadamlar
+    1. `count = 0`.
+    2. Har bir `x` uchun: `x == target` bo'lsa, `count` ni 1 ga oshiring.
+    3. Sikl tugagach `count` ni qaytaring.
+
+    `[3, 7, 3, 1, 3]` va `target = 3` uchun `count` shunday o'zgaradi: 1, 1, 2, 2, 3.
+
+    ### Ko'p uchraydigan xato
+    `return` ni sikl **ichiga** yozib qo'yish. Shunda funksiya birinchi elementdan keyin to'xtaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, har bir element bir marta ko'riladi.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    How would you count by hand? Look at the numbers one by one and bend a finger each time you see the right one. In a program the finger is a **counter** variable.
+
+    ### Steps
+    1. `count = 0`.
+    2. For every `x`: if `x == target`, add 1 to `count`.
+    3. After the loop return `count`.
+
+    For `[3, 7, 3, 1, 3]` and `target = 3` the counter goes 1, 1, 2, 2, 3.
+
+    ### A common mistake
+    Putting `return` **inside** the loop. The function then stops after the first element.
+
+    ### Complexity
+    - Time: **O(n)**, every element is looked at once.
+    - Space: **O(1)**.

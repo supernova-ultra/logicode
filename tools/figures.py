@@ -2371,6 +2371,74 @@ def fig_buses(theme):
     return c
 
 
+def fig_pivot(theme):
+    c = Canvas(600, 190, theme)
+    nums, p, w = [1, 7, 3, 6, 5, 6], 3, 76
+    x0 = (600 - len(nums) * w) / 2
+    fills = {i: c.t["water_soft"] for i in range(len(nums))}
+    fills[p] = c.t["accent"]
+    cells(c, [v if i != p else "" for i, v in enumerate(nums)], x0, 40, w, fills=fills, size=20, h=52)
+    c.text(x0 + (p + 0.5) * w, 66, str(nums[p]), 20, white(c), path=MONO_BOLD)
+    for i in range(len(nums)):
+        c.text(x0 + (i + 0.5) * w, 24, str(i), 11, c.t["text2"], path=MONO)
+    for a, b, s in ((0, p, "1 + 7 + 3 = 11"), (p + 1, len(nums), "5 + 6 = 11")):
+        l, r = x0 + a * w + 6, x0 + b * w - 6
+        c.line([(l, 108), (l, 118), (r, 118), (r, 108)], c.t["water"], 2)
+        c.text((l + r) / 2, 142, s, 15, c.t["text"], path=MONO_BOLD)
+    return c
+
+
+def fig_ones(theme):
+    c = Canvas(600, 170, theme)
+    nums, flip, win, w = [1, 1, 0, 0, 1, 1, 1, 0, 1], {2, 3}, (0, 6), 58
+    x0 = (600 - len(nums) * w) / 2
+    fills = {i: c.t["accent_soft"] for i in range(win[0], win[1] + 1)}
+    fills.update({i: c.t["orange"] for i in flip})
+    cells(c, ["" if i in flip else v for i, v in enumerate(nums)], x0, 40, w, fills=fills, size=18, h=48)
+    for i in range(len(nums)):
+        x = x0 + (i + 0.5) * w
+        c.text(x, 24, str(i), 11, c.t["text2"], path=MONO)
+        if i in flip:
+            c.text(x, 64, "0→1", 15, (28, 28, 30), path=MONO_BOLD)
+    l, r = x0 + win[0] * w + 4, x0 + (win[1] + 1) * w - 4
+    c.line([(l, 102), (l, 112), (r, 112), (r, 102)], c.t["accent"], 2)
+    c.text((l + r) / 2, 136, str(win[1] - win[0] + 1), 18, c.t["accent"], path=MONO_BOLD)
+    return c
+
+
+def fig_provinces(theme):
+    c = Canvas(600, 220, theme)
+    grid(c, [[1, 1, 0], [1, 1, 0], [0, 0, 1]], 70, 38, 48,
+         fills={(0, 0): c.t["water_soft"], (0, 1): c.t["water_soft"], (1, 0): c.t["water_soft"], (1, 1): c.t["water_soft"],
+                (2, 2): c.t["orange"]})
+    for i in range(3):
+        c.text(94 + i * 48, 24, str(i), 12, c.t["text2"], path=MONO)
+        c.text(54, 62 + i * 48, str(i), 12, c.t["text2"], path=MONO)
+    c.arrow(240, 110, 290, 110, c.t["text2"], 2)
+    pts = {0: (350, 65), 1: (440, 150), 2: (535, 75)}
+    c.line([pts[0], pts[1]], c.t["water"], 4)
+    for i, (x, y) in pts.items():
+        c.circle(x, y, 24, fill=c.t["orange"] if i == 2 else c.t["water"])
+        c.text(x, y, str(i), 18, (28, 28, 30) if i == 2 else white(c), path=MONO_BOLD)
+    return c
+
+
+def fig_split_sum(theme):
+    c = Canvas(600, 180, theme)
+    nums, cut, w, gap = [7, 2, 5, 10, 8], 3, 78, 34
+    x0 = (600 - len(nums) * w - gap) / 2
+    cells(c, nums[:cut], x0, 34, w, fills={i: c.t["water_soft"] for i in range(cut)}, size=20, h=54)
+    x1 = x0 + cut * w + gap
+    cells(c, nums[cut:], x1, 34, w, fills={i: c.t["accent_soft"] for i in range(2)}, size=20, h=54)
+    xm = x0 + cut * w + gap / 2
+    for y in range(20, 106, 14):
+        c.line([(xm, y), (xm, y + 7)], c.t["text2"], 2)
+    for l, n, s, col in ((x0, cut, "14", c.t["text2"]), (x1, 2, "18", c.t["accent"])):
+        c.line([(l + 5, 100), (l + 5, 110), (l + n * w - 5, 110), (l + n * w - 5, 100)], col, 2)
+        c.text(l + n * w / 2, 136, s, 20, col, path=MONO_BOLD)
+    return c
+
+
 FIGURES = {
     "container": ("0025-container-with-most-water", fig_container),
     "trap": ("0021-trapping-rain-water", fig_trap),
@@ -2490,6 +2558,10 @@ FIGURES = {
     "car-pool": ("0206-car-pooling", fig_car_pool),
     "stick": ("0207-minimum-cost-to-cut-a-stick", fig_stick),
     "buses": ("0208-bus-routes", fig_buses),
+    "pivot": ("0214-find-pivot-index", fig_pivot),
+    "ones": ("0217-max-consecutive-ones-iii", fig_ones),
+    "provinces": ("0218-number-of-provinces", fig_provinces),
+    "split-sum": ("0220-split-array-largest-sum", fig_split_sum),
 }
 
 if __name__ == "__main__":

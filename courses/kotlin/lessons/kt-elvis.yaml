@@ -1,0 +1,482 @@
+id: kt-elvis
+title: Elvis operatori, !! va toIntOrNull
+minutes: 22
+goals:
+  - "`?:` bilan bo'sh qiymat o'rniga zaxira qiymat berasiz"
+  - "`toIntOrNull` bilan noto'g'ri kirishda ham qulamaydigan dastur yozasiz"
+  - "`!!` nima uchun xavfli ekanini tushunasiz"
+
+blocks:
+  - md: |
+      O'tgan darsda `?.` bilan bo'shlikdan qulamaslikni o'rgandik. Lekin ekranda `null` ko'rish foydalanuvchiga yoqmaydi. Odatda bizga boshqa narsa kerak: "qiymat bo'lsa — o'zi, bo'lmasa — **mana buni ol**".
+
+  - callout: life
+    title: Zaxira reja
+    text: |
+      "Taksi bo'lsa taksida boramiz, bo'lmasa — avtobusda." Kotlin'da bu bir qator: `val transport = taksi ?: "avtobus"`.
+
+  - md: |
+      ### Elvis operatori `?:`
+
+      `a ?: b` — `a` `null` **bo'lmasa** `a`, `null` **bo'lsa** `b`. Nomi qiziq: yoniga burib qarasangiz, `?:` Elvis Preslining soch turmagi va ko'zlariga o'xshaydi.
+
+  - scenarios:
+      code: |
+        fun salom(ism: String?) {
+            val kim = ism ?: "mehmon"
+            println("Salom, $kim!")
+        }
+
+        fun main() {
+            val s = readln()
+            salom(if (s == "-") null else s)
+        }
+      cases:
+        - label: "ism = \"Aziza\""
+          stdin: "Aziza"
+          note: "`ism` bo'sh emas, chap tomon olinadi."
+        - label: "ism = null"
+          stdin: "-"
+          note: "`ism` — `null`, o'ngdagi zaxira ishlaydi: `mehmon`."
+
+  - md: |
+      `kim` ning turi — oddiy `String`, endi `?` yo'q. Elvis bo'shlikni **tugatadi**. `?.` bilan birga ayniqsa qulay:
+
+  - code: |
+      fun uzunlik(s: String?): Int = s?.length ?: 0
+
+      fun main() {
+          println(uzunlik("Samarqand"))
+          println(uzunlik(null))
+      }
+
+  - trace:
+      code: |
+        fun uzunlik(s: String?): Int {
+            val n = s?.length
+            val javob = n ?: 0
+            return javob
+        }
+
+        fun main() {
+            println(uzunlik(null))
+        }
+      steps:
+        - line: 8
+        - line: 2
+          vars: {s: "null", n: "null"}
+          note: "`s` bo'sh, `length` chaqirilmaydi. `n` — `null`."
+        - line: 3
+          vars: {s: "null", n: "null", javob: "0"}
+          note: "`n` `null`, shuning uchun o'ng tomon: 0."
+        - line: 4
+          vars: {s: "null", n: "null", javob: "0"}
+        - line: 8
+          out: "0\n"
+    title: "?. va ?: birgalikda"
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a: Int? = 0
+            val b: Int? = null
+            println((a ?: 5) + (b ?: 5))
+        }
+      options: ["5", "10", "0", "null"]
+      why: "`a` — 0, bu `null` emas, demak o'zi olinadi. `b` esa bo'sh: 5. 0 + 5 = 5."
+
+  - callout: mistake
+    title: Qavslarni unutmang
+    text: |
+      `?:` qo'shishdan **keyin** bajariladi. `b ?: 5 + 1` — bu `b ?: (5 + 1)`. Shubha bo'lsa, qavs qo'ying.
+
+  - md: |
+      ### toIntOrNull: xavfsiz aylantirish
+
+      `readln().toInt()` foydalanuvchi son o'rniga `abc` yozsa, dasturni qulatadi. `toIntOrNull()` esa bunday holda `null` qaytaradi:
+
+  - scenarios:
+      code: |
+        fun main() {
+            val n = readln().toIntOrNull()
+            if (n == null) {
+                println("Bu son emas!")
+            } else {
+                println("Kvadrati: ${n * n}")
+            }
+        }
+      cases:
+        - label: "12"
+          stdin: "12"
+          note: "Aylantirish muvaffaqiyatli. `else` ichida Kotlin `n` ni oddiy `Int` deb biladi (smart cast)."
+        - label: "abc"
+          stdin: "abc"
+          note: "`toInt()` qulardi, `toIntOrNull()` — `null`."
+        - label: "3.5"
+          stdin: "3.5"
+          note: "Kasr son ham `Int` emas, natija `null`. Kasr uchun `toDoubleOrNull()` bor."
+
+  - callout: tip
+    title: OrNull oilasi
+    text: |
+      Nomida `OrNull` bor funksiyalar xato bermaydi, `null` qaytaradi: `toIntOrNull()`, `toLongOrNull()`, `toDoubleOrNull()`, `firstOrNull()` (bo'sh satrda), `readlnOrNull()` (kirish tugaganda).
+
+  - md: |
+      `readlnOrNull()` nechta qator kelishi oldindan noma'lum bo'lganda kerak: kirish tugaguncha o'qiymiz.
+
+  - code: |
+      fun main() {
+          var s = 0
+          while (true) {
+              val qator = readlnOrNull() ?: break
+              s += qator.toIntOrNull() ?: 0
+          }
+          println(s)
+      }
+    stdin: "10\nxato\n5"
+
+  - md: |
+      Bu yerda ikkita nozik joy bor. `?: break` — qator bo'lmasa, sikldan chiqamiz. O'ng tomonda qiymat o'rniga **`break`, `continue` yoki `return`** ham turishi mumkin! Ikkinchi `?: 0` esa son bo'lmagan qatorni 0 deb hisoblaydi.
+
+  - code: |
+      fun ulush(a: String, b: String): String {
+          val x = a.toIntOrNull() ?: return "Birinchisi son emas"
+          val y = b.toIntOrNull() ?: return "Ikkinchisi son emas"
+          return "${x * 100 / y}%"
+      }
+
+      fun main() {
+          println(ulush("3", "4"))
+          println(ulush("uch", "4"))
+      }
+
+  - md: |
+      Bu juda ko'p ishlatiladigan usul: boshida hamma tekshiruvlar, pastda esa toza hisob. Ichma-ich `if` lar yo'q.
+
+  - md: |
+      ### !! — "men aniq bilaman"
+
+      `x!!` kompilyatorga "bu bo'sh emas, menga ishon" deydi. Adashgan bo'lsangiz, dastur **qulaydi**:
+
+  - code: |
+      fun main() {
+          val n = "besh".toIntOrNull()
+          println(n!! + 1)
+      }
+    error: true
+
+  - callout: warn
+    title: "!! — oxirgi chora"
+    text: |
+      `!!` Kotlin'ning himoyasini o'chirib qo'yadi. Xitob belgisi ikkita bo'lishi bejiz emas. Deyarli har doim `?:`, `?.` yoki `if` yaxshiroq. `!!` ni ko'rsangiz, to'xtab o'ylang: rostdan ham bo'sh bo'lmaydimi?
+
+  - md: |
+      ### Xulosa
+
+      - `a ?: b` — `a` bo'sh bo'lsa, `b`.
+      - `s?.length ?: 0` — eng ko'p uchraydigan juftlik.
+      - `toIntOrNull()` son bo'lmasa `null` qaytaradi, qulamaydi.
+      - `?: return ...`, `?: break`, `?: continue` — erta chiqish.
+      - `!!` bo'sh qiymatda dasturni qulatadi, undan qoching.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s: String? = null
+          println(s ?: "bo'sh")
+          println("matn" ?: "bo'sh")
+      }
+    options: ["bo'sh\nmatn", "null\nmatn", "bo'sh\nbo'sh", "null\nbo'sh"]
+    why: "Birinchisida chap tomon `null` — zaxira. Ikkinchisida chap tomonda qiymat bor."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("42".toIntOrNull())
+          println("4 2".toIntOrNull())
+      }
+    options: ["42\nnull", "42\n42", "42\n4", "null\nnull"]
+    why: "`\"4 2\"` da bo'sh joy bor, bu butun son emas, natija `null`."
+
+  - choice: "`val n = readln().toIntOrNull() ?: 0` satri foydalanuvchi `salom` deb yozsa nima qiladi?"
+    options:
+      - "Dastur xato bilan to'xtaydi"
+      - "`n` ga `null` joylanadi"
+      - "`n` ga 0 joylanadi"
+      - "`n` ga 5 joylanadi"
+    answer: 2
+    why: "`toIntOrNull()` — `null`, Elvis esa zaxirani beradi: 0. `n` ning turi oddiy `Int`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String?): Int = s?.trim()?.length ?: -1
+
+      fun main() {
+          println("${f("  ab ")} ${f(null)} ${f("")}")
+      }
+    options: ["2 -1 0", "5 -1 0", "2 -1 -1", "2 null 0"]
+    why: "`trim()` chetdagi bo'sh joylarni oladi: `ab` — 2. `null` → -1. Bo'sh satr `null` emas, uzunligi 0."
+
+  - choice: "`x!!` qachon dasturni qulatadi?"
+    options:
+      - "Har doim"
+      - "`x` 0 bo'lganda"
+      - "`x` `null` bo'lganda"
+      - "Hech qachon"
+    answer: 2
+    why: "`!!` faqat `null` da `NullPointerException` beradi. Boshqa har qanday qiymatda qiymatning o'zini qaytaradi."
+
+  - fill: "Bo'sh ism o'rniga `Mehmon` ishlatilsin."
+    code: |
+      fun salom(ism: String?) {
+          val kim = ism ___ "Mehmon"
+          println("Salom, $kim")
+      }
+
+      fun main() {
+          salom(null)
+      }
+    answer: ["?:"]
+    why: "Elvis operatori `?:` bo'sh qiymat o'rniga zaxira beradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String): String {
+          val n = s.toIntOrNull() ?: return "xato"
+          return "${n + 1}"
+      }
+
+      fun main() {
+          println(f("9") + " " + f("9a"))
+      }
+    options: ["10 xato", "10 9a1", "91 xato", "10 1"]
+    why: "`\"9\"` → 10. `\"9a\"` son emas: `?: return` funksiyani darhol tugatib, `xato` qaytaradi."
+
+tasks:
+  - id: safe-sum
+    title: Xavfsiz yig'indi
+    level: 1
+    text: |
+      Ikki qator berilgan. Ularning har biri son yoki tushunarsiz matn bo'lishi mumkin. Son bo'lmagan qatorni 0 deb hisoblab, yig'indini chiqaring (sonlar −1000 dan 1000 gacha).
+
+      **Misol:** `5` va `olma` → `5`.
+    solution: |
+      fun main() {
+          val a = readln().toIntOrNull() ?: 0
+          val b = readln().toIntOrNull() ?: 0
+          println(a + b)
+      }
+    tests:
+      - in: "5\nolma"
+      - in: "7\n8"
+      - in: "x\ny"
+      - in: "-3\n1.5"
+    rules:
+      - re: 'toIntOrNull'
+        must: true
+        msg: "`toIntOrNull()` dan foydalaning."
+      - re: '\?:'
+        must: true
+        msg: "Elvis operatori `?:` dan foydalaning."
+    hints:
+      - "`readln().toIntOrNull() ?: 0`"
+
+  - id: default-name
+    title: Standart ism
+    level: 1
+    text: |
+      `qisqa(s: String?): String` funksiyasini yozing: matnning birinchi 3 belgisini qaytarsin, `null` bo'lsa `---`. Matn uzunligi kamida 3 deb hisoblang. Tanasi bitta ifoda bo'lsin (`?.` va `?:`).
+
+      `main` tayyor.
+    starter: |
+      fun qisqa(s: String?): String = ""
+
+      fun main() {
+          println(qisqa(readln()))
+          println(qisqa(null))
+      }
+    solution: |
+      fun qisqa(s: String?): String = s?.substring(0, 3) ?: "---"
+
+      fun main() {
+          println(qisqa(readln()))
+          println(qisqa(null))
+      }
+    tests:
+      - in: "Toshkent"
+      - in: "abc"
+    rules:
+      - re: '\?:'
+        must: true
+        msg: "`?:` dan foydalaning."
+      - re: '\bif\b'
+        must: false
+        msg: "`if` siz yozing."
+    hints:
+      - "`s?.substring(0, 3)` — bo'sh bo'lsa `null`. Keyin `?: \"---\"`."
+
+  - id: until-end
+    title: Oxirigacha o'qi
+    level: 2
+    text: |
+      Nechta qator berilishi oldindan **noma'lum**. Har bir qatorda son yoki matn. Kirish tugaguncha o'qib, faqat **son bo'lgan** qatorlar soni va yig'indisini bitta qatorda chiqaring.
+
+      **Misol:** `4`, `salom`, `6`, `-1` → `3 9`.
+    solution: |
+      fun main() {
+          var soni = 0
+          var s = 0
+          while (true) {
+              val q = readlnOrNull() ?: break
+              val x = q.toIntOrNull() ?: continue
+              soni++
+              s += x
+          }
+          println("$soni $s")
+      }
+    tests:
+      - in: "4\nsalom\n6\n-1"
+      - in: "yo'q\nhech\nqaysi"
+      - in: "0"
+      - in: "0\n0\nx\n0"
+    rules:
+      - re: 'readlnOrNull'
+        must: true
+        msg: "`readlnOrNull()` dan foydalaning."
+    hints:
+      - "`val q = readlnOrNull() ?: break`: kirish tugasa, sikl to'xtaydi."
+      - "`val x = q.toIntOrNull() ?: continue`: son bo'lmasa, keyingi qatorga."
+    wrong:
+      - |
+        fun main() {
+            var soni = 0
+            var s = 0
+            while (true) {
+                val q = readlnOrNull() ?: break
+                val x = q.toIntOrNull() ?: 0
+                if (x != 0) soni++
+                s += x
+            }
+            println("$soni $s")
+        }
+
+  - id: safe-div
+    title: Qulamaydigan kalkulyator
+    level: 2
+    text: |
+      `hisob(satr: String): String` funksiyasini yozing. Satr `a b` ko'rinishida, `a` ni `b` ga butun bo'lish kerak. Tekshiruvlar shu tartibda:
+
+      1. bo'laklar soni 2 bo'lmasa — `format xato`;
+      2. birortasi butun son bo'lmasa — `son emas`;
+      3. `b` 0 bo'lsa — `nolga bo'lish`;
+      4. aks holda — natija.
+
+      `?: return` dan foydalaning.
+    solution: |
+      fun hisob(satr: String): String {
+          val p = satr.split(" ")
+          if (p.size != 2) return "format xato"
+          val a = p[0].toIntOrNull() ?: return "son emas"
+          val b = p[1].toIntOrNull() ?: return "son emas"
+          if (b == 0) return "nolga bo'lish"
+          return "${a / b}"
+      }
+
+      fun main() {
+          println(hisob(readln()))
+      }
+    tests:
+      - in: "17 5"
+      - in: "17 0"
+      - in: "17"
+      - in: "17 besh"
+      - in: "olti 0"
+      - in: "1 2 3"
+      - in: "0 9"
+    rules:
+      - re: '\?:\s*return'
+        must: true
+        msg: "`?: return` dan foydalaning."
+    hints:
+      - "`val a = p[0].toIntOrNull() ?: return \"son emas\"`."
+    wrong:
+      - |
+        fun hisob(satr: String): String {
+            val p = satr.split(" ")
+            if (p.size != 2) return "format xato"
+            val b = p[1].toIntOrNull() ?: return "son emas"
+            if (b == 0) return "nolga bo'lish"
+            val a = p[0].toIntOrNull() ?: return "son emas"
+            return "${a / b}"
+        }
+
+        fun main() {
+            println(hisob(readln()))
+        }
+
+  - id: date-parse
+    title: Sanani tekshirish
+    level: 3
+    bonus: true
+    text: |
+      Sana `kun.oy.yil` ko'rinishida berilgan. `kunSoni(oy: Int, yil: Int): Int?` funksiyasi oydagi kunlar sonini, noto'g'ri oy uchun `null` qaytarsin. Kabisa yil: 4 ga bo'linadi, lekin 100 ga bo'linmaydi, yoki 400 ga bo'linadi.
+
+      Sana mavjud bo'lsa `to'g'ri`, aks holda (format, son yoki sana xato) `xato` chiqaring. Yil 1 dan 9999 gacha bo'lishi kerak.
+
+      Nuqta bo'yicha bo'lish: `split(".")`.
+    solution: |
+      fun kunSoni(oy: Int, yil: Int): Int? = when (oy) {
+          1, 3, 5, 7, 8, 10, 12 -> 31
+          4, 6, 9, 11 -> 30
+          2 -> if (yil % 4 == 0 && yil % 100 != 0 || yil % 400 == 0) 29 else 28
+          else -> null
+      }
+
+      fun togri(s: String): Boolean {
+          val p = s.split(".")
+          if (p.size != 3) return false
+          val kun = p[0].toIntOrNull() ?: return false
+          val oy = p[1].toIntOrNull() ?: return false
+          val yil = p[2].toIntOrNull() ?: return false
+          val oxirgi = kunSoni(oy, yil) ?: return false
+          return kun in 1..oxirgi && yil in 1..9999
+      }
+
+      fun main() {
+          println(if (togri(readln())) "to'g'ri" else "xato")
+      }
+    tests:
+      - in: "29.02.2024"
+      - in: "29.02.2023"
+      - in: "31.04.2020"
+      - in: "29.02.1900"
+      - in: "29.02.2000"
+      - in: "1.13.2020"
+      - in: "0.01.2020"
+      - in: "10.10"
+      - in: "o'n.10.2020"
+      - in: "31.12.0"
+    rules:
+      - re: 'fun\s+kunSoni\s*\([^)]*\)\s*:\s*Int\?'
+        must: true
+        msg: "`kunSoni` funksiyasi `Int?` qaytarsin."
+    hints:
+      - "`kunSoni` da `when (oy) { ...; else -> null }`."
+      - "Har bosqichda `?: return false`."
+    wrong:
+      - |
+        fun kunSoni(oy: Int, yil: Int): Int? = when (oy) {
+            1, 3, 5, 7, 8, 10, 12 -> 31
+            4, 6, 9, 11 -> 30
+            2 -> if (yil % 4 == 0) 29 else 28
+            else -> null
+        }
+
+        fun main() {
+            val p = readln().split(".")
+            val ok = p.size == 3 && p[0].toIntOrNull() != null &&
+                (p[0].toInt() in 1..(kunSoni(p[1].toInt(), p[2].toInt()) ?: 0)) && p[2].toInt() > 0
+            println(if (ok) "to'g'ri" else "xato")
+        }

@@ -1,0 +1,117 @@
+id: 220
+slug: split-array-largest-sum
+difficulty: hard
+tags: [array, binary-search, greedy, prefix-sum]
+title:
+  uz: Massivni teng bo'lish
+  en: Split Array Largest Sum
+function:
+  name: splitArray
+  params:
+    - {name: nums, type: "int[]"}
+    - {name: k, type: int}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan butun sonlar massivi `nums` va `k` soni berilgan. Massivni tartibini o'zgartirmasdan **aynan `k` ta** ketma-ket, bo'sh bo'lmagan bo'lakka ajrating.
+
+    Buni shunday qilingki, eng katta bo'lak yig'indisi **eng kichik** bo'lsin. Shu yig'indini qaytaring.
+
+    Hayotiy misol: kitob boblarini `k` kunga bo'lib o'qiysiz, boblar tartib bilan o'qiladi. Eng og'ir kunda kamida necha bet o'qishga to'g'ri keladi?
+
+    ![1-misol: 7, 2, 5 va 10, 8 — yig'indilar 14 va 18](img/split-sum.webp)
+  en: |
+    You are given an array `nums` of non-negative integers and a number `k`. Without changing the order, split the array into **exactly `k`** consecutive non-empty parts.
+
+    Do it so that the largest sum of a part is **as small as possible**, and return that sum.
+
+    In real life: you read a book over `k` days, chapters in order. What is the smallest number of pages for the heaviest day?
+
+    ![Example 1: 7, 2, 5 and 10, 8 — the sums are 14 and 18](img/split-sum.webp)
+constraints:
+  - "1 <= nums.length <= 10^4"
+  - "0 <= nums[i] <= 10^5"
+  - "1 <= k <= nums.length"
+examples:
+  - input: {nums: [7, 2, 5, 10, 8], k: 2}
+    explanation:
+      uz: "[7, 2, 5] va [10, 8]: 14 va 18. Boshqa har qanday bo'lishda eng katta yig'indi 18 dan katta."
+      en: "[7, 2, 5] and [10, 8]: 14 and 18. Any other split has a part larger than 18."
+  - input: {nums: [1, 2, 3, 4, 5], k: 5}
+    explanation:
+      uz: "Har bir son alohida bo'lak, eng kattasi 5."
+      en: "Every number is its own part, and the largest is 5."
+  - input: {nums: [1, 4, 4], k: 1}
+hints:
+  - uz: "Teskari savol osonroq: har bir bo'lak yig'indisi `X` dan oshmasin desak, kamida nechta bo'lak kerak?"
+    en: "The reverse question is easier: if no part may exceed `X`, how many parts do you need at least?"
+  - uz: "Bunga ochko'z usul javob beradi: joriy bo'lakka sig'guncha qo'shing, sig'masa yangisini boshlang."
+    en: "A greedy walk answers it: keep adding to the current part while it fits, otherwise start a new one."
+  - uz: "`X` oshsa, kerakli bo'laklar soni kamayadi yoki o'zgarmaydi. Demak eng kichik yaroqli `X` ni ikkilik qidiruv bilan topish mumkin."
+    en: "As `X` grows, the number of parts needed never grows. So the smallest valid `X` can be found with binary search."
+complexity: {time: "O(n log S)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Javobni taxmin qilamiz
+    Eng yaxshi bo'linishni to'g'ridan-to'g'ri topish qiyin. Lekin javob `X` ni **taxmin qilib, tekshirish** oson: "Har bir bo'lak `X` dan oshmasa, `k` ta bo'lak yetadimi?"
+
+    ### Tekshirish — ochko'z usul
+    Sonlarni ketma-ket qo'shib boramiz. Navbatdagi son bilan yig'indi `X` dan oshsa, yangi bo'lak boshlaymiz. Bo'lakni imkon qadar to'ldirish har doim foydali: keyingi bo'laklarga kamroq son qoladi. Shuning uchun bu **eng kam** bo'laklar sonini beradi.
+
+    Bo'laklar `k` dan **kam** chiqsa-chi? Muammo emas: `n >= k` bo'lgani uchun bo'laklarni yana maydalash mumkin, sonlar manfiy bo'lmagani uchun yig'indilar oshmaydi.
+
+    ### Ikkilik qidiruv
+    `X` yaroqli bo'lsa, undan kattasi ham yaroqli: `yo'q, yo'q, ..., yo'q, ha, ha, ...`. Birinchi "ha" ni qidiramiz.
+    - Eng kichik chegara: `max(nums)`, chunki eng katta son qaysidir bo'lakka kiradi.
+    - Eng katta chegara: hamma sonlar yig'indisi (bitta bo'lak).
+
+    `[7, 2, 5, 10, 8]`, `k = 2`, oraliq 10..32:
+
+    | X | bo'laklar soni | natija |
+    |---|---|---|
+    | 21 | 2 | yaroqli, chapga |
+    | 15 | 3 | kam, o'ngga |
+    | 18 | 2 | yaroqli, chapga |
+    | 17 | 3 | kam, o'ngga → **18** |
+
+    ### Dinamik dasturlash bilan solishtirish
+    `dp[i][j]` — birinchi `i` ta sonni `j` ta bo'lakka ajratish. To'g'ri, lekin **O(n² · k)**, `n = 10^4` uchun juda sekin.
+
+    ### Bu usul qayerda yana ishlaydi?
+    "Eng kattasini eng kichik qil" yoki "eng kichigini eng katta qil" degan savollarda birinchi navbatda **javob bo'yicha ikkilik qidiruv** haqida o'ylang.
+
+    ### Murakkablik
+    - Vaqt: **O(n log S)**, `S` — yig'indi (ko'pi bilan 30 ta tekshiruv).
+    - Xotira: **O(1)**.
+  en: |
+    ### Guess the answer
+    Finding the best split directly is hard. But it is easy to **guess an answer `X` and check it**: "If no part exceeds `X`, are `k` parts enough?"
+
+    ### The check is greedy
+    Keep adding numbers. When the next one would push the sum above `X`, start a new part. Filling a part as much as possible always helps, since less is left for the later parts. So this gives the **smallest** number of parts.
+
+    What if we need **fewer** than `k` parts? That is fine: since `n >= k`, parts can be split further, and since the numbers are not negative, the sums do not grow.
+
+    ### Binary search
+    If `X` works, every larger value works too: `no, no, ..., no, yes, yes, ...`. We look for the first "yes".
+    - Lower bound: `max(nums)`, because the largest number is in some part.
+    - Upper bound: the sum of everything (a single part).
+
+    `[7, 2, 5, 10, 8]`, `k = 2`, range 10..32:
+
+    | X | parts | result |
+    |---|---|---|
+    | 21 | 2 | works, go left |
+    | 15 | 3 | too small, go right |
+    | 18 | 2 | works, go left |
+    | 17 | 3 | too small, go right → **18** |
+
+    ### Compared with dynamic programming
+    `dp[i][j]` — split the first `i` numbers into `j` parts. It is correct but takes **O(n² · k)**, far too slow for `n = 10^4`.
+
+    ### Where else does this work?
+    When a question says "make the largest as small as possible" or "the smallest as large as possible", think of **binary search on the answer** first.
+
+    ### Complexity
+    - Time: **O(n log S)**, where `S` is the sum (at most 30 checks).
+    - Space: **O(1)**.

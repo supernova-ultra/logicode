@@ -1,0 +1,573 @@
+id: kt-return
+title: Natija qaytarish — return
+minutes: 25
+goals:
+  - "`return` bilan funksiyadan qiymat qaytarasiz"
+  - "Chiqarish (`println`) va qaytarish (`return`) farqini aniq tushunasiz"
+  - Bir ifodali qisqa funksiyalar yozishni o'rganasiz
+
+blocks:
+  - md: |
+      Oldingi darsdagi funksiyalar natijani **ekranga chiqarardi**. Lekin ko'pincha natija ekranga emas, **keyingi hisob uchun** kerak bo'ladi. `readln()` ni eslang: u o'qilgan matnni bizga *beradi*, biz esa uni o'zgaruvchiga joylaymiz. O'z funksiyamiz ham shunday qila oladi.
+
+  - callout: life
+    title: Do'konga yuborilgan uka
+    text: |
+      Ukangizni do'konga yubordingiz. Ikki holat bor:
+
+      - U nonning narxini do'konda **baqirib aytdi** va qo'li bo'sh qaytdi. Bu `println`: hamma eshitdi, lekin sizda hech narsa yo'q.
+      - U nonni **olib keldi**. Endi uni yeysiz, bo'lasiz, dasturxonga qo'yasiz. Bu `return`: natija qo'lingizda.
+
+  - code: |
+      fun yigindi(a: Int, b: Int): Int {
+          return a + b
+      }
+
+      fun main() {
+          val s = yigindi(3, 4)
+          println(s)
+          println(yigindi(10, 20) * 2)
+      }
+
+  - md: |
+      Ikkita yangilik bor:
+
+      - Qavsdan keyin **`: Int`** — funksiya qanday turdagi qiymat qaytarishi.
+      - **`return a + b`** — funksiyani tugatadi va qiymatni chaqirilgan joyga beradi.
+
+      Chaqiruv o'rniga go'yo natijaning o'zi qo'yiladi: `yigindi(10, 20) * 2` → `30 * 2` → `60`.
+
+  - trace:
+      code: |
+        fun katta(a: Int, b: Int): Int {
+            if (a > b) {
+                return a
+            }
+            return b
+        }
+
+        fun main() {
+            val m = katta(7, 3)
+            println(m)
+            println(katta(m, 10))
+        }
+      steps:
+        - line: 9
+          note: "`m` ning qiymatini bilish uchun avval `katta(7, 3)` bajariladi."
+        - line: 1
+          vars: {a: "7", b: "3"}
+        - line: 2
+          vars: {a: "7", b: "3"}
+          note: "7 > 3 — rost."
+        - line: 3
+          vars: {a: "7", b: "3"}
+          note: "`return a`: funksiya **shu zahoti tugaydi**. 5-qatorga yetib bormaydi."
+        - line: 9
+          vars: {m: "7"}
+          note: "Chaqiruv o'rniga 7 keldi: `val m = 7`."
+        - line: 10
+          vars: {m: "7"}
+          out: "7\n"
+        - line: 11
+          vars: {m: "7"}
+          note: "Endi `katta(7, 10)`."
+        - line: 2
+          vars: {a: "7", b: "10"}
+          note: "7 > 10 — yolg'on, blok tashlab ketiladi."
+        - line: 5
+          vars: {a: "7", b: "10"}
+          note: "`return b` → 10."
+        - line: 11
+          vars: {m: "7"}
+          out: "10\n"
+    title: Qiymat qanday qaytadi?
+
+  - callout: remember
+    text: |
+      `return` ikki ish qiladi: qiymatni **qaytaradi** va funksiyani **darhol tugatadi**. Undan keyingi qatorlar bajarilmaydi.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun f(n: Int): Int {
+            if (n < 0) return 0
+            return n * n
+        }
+
+        fun main() {
+            println(f(-3) + f(4))
+        }
+      options: ["16", "25", "9", "0"]
+      why: "`f(-3)` darhol 0 qaytaradi. `f(4)` = 16. Yig'indi: 0 + 16 = 16."
+
+  - md: |
+      ### println yoki return?
+
+      Bu boshlovchilar eng ko'p adashadigan joy. Funksiya ichida `println` qilsangiz, natijani **boshqa hisobda ishlatib bo'lmaydi**:
+
+  - compare:
+      - label: Chiqaradi, lekin bermaydi
+        good: false
+        code: |
+          fun kvadrat(x: Int) {
+              println(x * x)
+          }
+
+          // kvadrat(3) + kvadrat(4)
+          // xato: qo'shadigan narsa yo'q
+      - label: Qaytaradi
+        good: true
+        code: |
+          fun kvadrat(x: Int): Int {
+              return x * x
+          }
+
+          // kvadrat(3) + kvadrat(4)
+          // 9 + 16 = 25
+    note: "Qoida: hisoblaydigan funksiya **qaytarsin**, chiqarish ishini `main` ga qoldiring. Shunda bitta funksiya ham ekranga chiqarish, ham boshqa hisoblar uchun yaraydi."
+
+  - callout: deep
+    title: Unit nima?
+    text: |
+      Qaytish turi yozilmagan funksiya aslida `Unit` turini qaytaradi, ya'ni "foydali qiymat yo'q". `fun salom() { ... }` va `fun salom(): Unit { ... }` bir xil. Bunday funksiyada `return` ni qiymatsiz yozish mumkin: u shunchaki funksiyani erta tugatadi.
+
+  - md: |
+      ### Hamma yo'llar qaytishi kerak
+
+      Qaytish turi yozilgan bo'lsa, funksiya **har qanday holatda** qiymat qaytarishi shart. Bitta holat unutilsa, kompilyator topadi:
+
+  - code: |
+      fun ishora(n: Int): String {
+          if (n > 0) return "musbat"
+          if (n < 0) return "manfiy"
+      }
+
+      fun main() {
+          println(ishora(5))
+      }
+    error: true
+
+  - md: |
+      Kompilyator "return yetishmayapti" deyapti: `n == 0` bo'lsa nima qaytishi noma'lum. Oxiriga `return "nol"` qo'shsak, tuzaladi.
+
+  - md: |
+      ### Bir ifodali funksiya
+
+      Tana faqat bitta `return` dan iborat bo'lsa, Kotlin uni juda qisqa yozishga ruxsat beradi: qavslar va `return` o'rniga `=`.
+
+  - compare:
+      - label: To'liq yozuv
+        good: true
+        code: |
+          fun kvadrat(x: Int): Int {
+              return x * x
+          }
+      - label: Qisqa yozuv
+        good: true
+        code: |
+          fun kvadrat(x: Int) = x * x
+    note: "Ikkalasi bir xil ishlaydi. Qisqa yozuvda qaytish turini yozish shart emas, Kotlin uni ifodadan o'zi biladi."
+
+  - md: |
+      `if` va `when` ham ifoda bo'lgani uchun (2-bo'limdan eslang) ular bilan juda chiroyli funksiyalar chiqadi:
+
+  - code: |
+      fun katta(a: Int, b: Int) = if (a > b) a else b
+
+      fun juftmi(n: Int) = n % 2 == 0
+
+      fun fasl(oy: Int) = when (oy) {
+          12, 1, 2 -> "qish"
+          in 3..5 -> "bahor"
+          in 6..8 -> "yoz"
+          else -> "kuz"
+      }
+
+      fun main() {
+          println(katta(8, 5))
+          println(juftmi(7))
+          println(fasl(4))
+      }
+
+  - callout: tip
+    title: Savolga o'xshash funksiyalar
+    text: |
+      `juftmi` `Boolean` qaytaradi, shuning uchun uni to'g'ridan-to'g'ri shartga qo'yish mumkin: `if (juftmi(n)) ...`. Kod o'zbekcha gapdek o'qiladi. `if (juftmi(n) == true)` yozish ortiqcha.
+
+  - callout: mistake
+    title: Qiymat tashlab yuborildi
+    text: |
+      `yigindi(3, 4)` ni alohida qatorda yozib qo'ysangiz, funksiya bajariladi, lekin 7 hech qayerga ketmaydi va ekranga ham chiqmaydi. Natijani o'zgaruvchiga joylang yoki `println` ga bering.
+
+  - md: |
+      ### Xulosa
+
+      - `fun nom(...): Tur { ... return qiymat }` — natija qaytaradi.
+      - `return` funksiyani darhol tugatadi.
+      - Hisoblaydigan funksiya qaytarsin, `println` esa `main` da qolsin.
+      - Bitta ifoda yetsa: `fun kvadrat(x: Int) = x * x`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Int): Int {
+          return x + 1
+      }
+
+      fun main() {
+          println(f(f(f(0))))
+      }
+    options: ["3", "1", "0", "111"]
+    why: "Ichkaridan tashqariga: `f(0)` = 1, `f(1)` = 2, `f(2)` = 3."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(): Int {
+          println("ichkarida")
+          return 5
+      }
+
+      fun main() {
+          val x = f()
+          println(x + 1)
+      }
+    options: ["ichkarida\n6", "6", "ichkarida\n5", "6\nichkarida"]
+    why: "`val x = f()` da funksiya bajariladi (matn chiqadi) va 5 qaytadi. Keyin 5 + 1 = 6."
+
+  - choice: "`fun kub(x: Int) { return x * x * x }` nega xato?"
+    options:
+      - "`x * x * x` yozib bo'lmaydi"
+      - "Qaytish turi yozilmagan: `: Int` kerak"
+      - "`return` qavs ichida bo'lishi kerak"
+      - "Funksiya nomi bosh harf bilan boshlanishi kerak"
+    answer: 1
+    why: "`{ }` tanali funksiya qiymat qaytarsa, turini yozish shart: `fun kub(x: Int): Int { ... }`. Faqat `=` li qisqa yozuvda turni tashlab ketish mumkin."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun baho(b: Int): String {
+          if (b >= 60) return "o'tdi"
+          if (b >= 90) return "a'lo"
+          return "yiqildi"
+      }
+
+      fun main() {
+          println(baho(95))
+      }
+    options: ["o'tdi", "a'lo", "yiqildi", "o'tdi\na'lo"]
+    why: "95 ≥ 60 rost, shuning uchun birinchi `return` darhol ishlaydi. `a'lo` ga hech qachon yetib bo'lmaydi, shartlar tartibi noto'g'ri."
+
+  - fill: "Qisqa yozuvda funksiyani tugating: `n` ning oxirgi raqami."
+    code: |
+      fun oxirgi(n: Int) = ___
+
+      fun main() {
+          println(oxirgi(1234))
+      }
+    answer: ["n % 10", "(n % 10)"]
+    why: "10 ga bo'lgandagi qoldiq — oxirgi raqam: 1234 % 10 = 4."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun katta(a: Int, b: Int) = if (a > b) a else b
+
+      fun main() {
+          println(katta(katta(3, 9), katta(7, 2)))
+      }
+    options: ["9", "7", "3", "2"]
+    why: "`katta(3, 9)` = 9, `katta(7, 2)` = 7, `katta(9, 7)` = 9. Ikki sonli funksiyadan to'rtta sonning eng kattasi chiqdi."
+
+  - choice: "Funksiya ichida `println(x * x)` o'rniga `return x * x` yozishning asosiy foydasi nima?"
+    options:
+      - "Dastur tezroq ishlaydi"
+      - "Kod qisqaroq bo'ladi"
+      - "Natijani boshqa hisoblarda ishlatish mumkin"
+      - "Farqi yo'q"
+    answer: 2
+    why: "Qaytarilgan qiymatni qo'shish, taqqoslash, o'zgaruvchiga joylash yoki chiqarish mumkin. Chiqarilgan qiymat esa faqat ekranda qoladi."
+
+  - order: "Kvadrat yuzasini hisoblaydigan funksiya va uni ishlatadigan dasturni tuzing."
+    lines:
+      - "fun yuza(tomon: Int): Int {"
+      - "    val s = tomon * tomon"
+      - "    return s"
+      - "}"
+      - "fun main() {"
+      - "    println(yuza(6))"
+      - "}"
+    why: "Avval hisob, keyin `return`. `return` dan keyin yozilgan narsa bajarilmaydi."
+
+tasks:
+  - id: max-fn
+    title: Kattasini qaytar
+    level: 1
+    text: |
+      `katta(a: Int, b: Int): Int` funksiyasini yozing: u ikki sondan kattasini **qaytarsin**. `main` tayyor, uni o'zgartirmang.
+    starter: |
+      fun katta(a: Int, b: Int): Int {
+          return 0
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          println(katta(p[0].toInt(), p[1].toInt()))
+      }
+    solution: |
+      fun katta(a: Int, b: Int): Int {
+          if (a > b) return a
+          return b
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          println(katta(p[0].toInt(), p[1].toInt()))
+      }
+    tests:
+      - in: "3 8"
+      - in: "10 -5"
+      - in: "4 4"
+      - in: "-7 -2"
+    rules:
+      - re: 'fun\s+katta\s*\('
+        must: true
+        msg: "`katta` funksiyasi bo'lishi kerak."
+    hints:
+      - "`if (a > b) return a`, aks holda `return b`."
+      - "Qisqasi: `fun katta(a: Int, b: Int) = if (a > b) a else b`."
+
+  - id: is-even-fn
+    title: Juftmi?
+    level: 1
+    text: |
+      `juftmi(n: Int): Boolean` funksiyasini **bir ifodali** qilib yozing. `main` da `n` ni o'qib, juft bo'lsa `ha`, aks holda `yo'q` chiqaring.
+    solution: |
+      fun juftmi(n: Int) = n % 2 == 0
+
+      fun main() {
+          val n = readln().toInt()
+          println(if (juftmi(n)) "ha" else "yo'q")
+      }
+    tests:
+      - in: "4"
+      - in: "7"
+      - in: "0"
+      - in: "-3"
+    rules:
+      - re: 'fun\s+juftmi\s*\([^)]*\)\s*(:\s*Boolean\s*)?='
+        must: true
+        msg: "`juftmi` ni bir ifodali qilib yozing: `fun juftmi(n: Int) = ...`."
+    hints:
+      - "`n % 2 == 0` ifodasining o'zi `Boolean`, `if` kerak emas."
+
+  - id: digit-sum-fn
+    title: Raqamlar yig'indisi funksiyasi
+    level: 2
+    text: |
+      `raqamlar(n: Int): Int` funksiyasini yozing: u `n` ning raqamlari yig'indisini qaytarsin (n ≥ 0).
+
+      Kirishda ikki son bor (har biri alohida qatorda, 0 dan 2·10⁹ gacha). Qaysi birining raqamlari yig'indisi katta bo'lsa, **o'sha sonni** chiqaring. Teng bo'lsa, `teng`.
+    solution: |
+      fun raqamlar(n: Int): Int {
+          var x = n
+          var s = 0
+          while (x > 0) {
+              s += x % 10
+              x /= 10
+          }
+          return s
+      }
+
+      fun main() {
+          val a = readln().toInt()
+          val b = readln().toInt()
+          val ra = raqamlar(a)
+          val rb = raqamlar(b)
+          println(if (ra > rb) "$a" else if (rb > ra) "$b" else "teng")
+      }
+    tests:
+      - in: "99\n1000"
+      - in: "123\n321"
+      - in: "0\n5"
+      - in: "2000000000\n1999999999"
+    rules:
+      - re: 'fun\s+raqamlar\s*\('
+        must: true
+        msg: "`raqamlar` funksiyasini yozing."
+    hints:
+      - "Parametrni o'zgartirib bo'lmaydi: `var x = n` bilan nusxa oling."
+      - "`while (x > 0) { s += x % 10; x /= 10 }`, keyin `return s`."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().toInt()
+            val b = readln().toInt()
+            println(if (a > b) "$a" else "$b")
+        }
+        fun raqamlar(n: Int) = n
+
+  - id: is-prime-fn
+    title: Tub sonlar soni
+    level: 2
+    text: |
+      `tubmi(n: Int): Boolean` funksiyasini yozing. `main` da `n` ni o'qib (1 ≤ n ≤ 100 000), 1 dan `n` gacha nechta **tub son** borligini chiqaring.
+
+      **Misol:** `10` → `4` (2, 3, 5, 7).
+    solution: |
+      fun tubmi(n: Int): Boolean {
+          if (n < 2) return false
+          var i = 2
+          while (i * i <= n) {
+              if (n % i == 0) return false
+              i++
+          }
+          return true
+      }
+
+      fun main() {
+          val n = readln().toInt()
+          var k = 0
+          for (x in 1..n) {
+              if (tubmi(x)) k++
+          }
+          println(k)
+      }
+    explain: |
+      Funksiyasiz bu masala ichma-ich sikl, bayroq o'zgaruvchi va `break` talab qilardi. Funksiyada esa bo'luvchi topilishi bilan `return false` hammasini to'xtatadi. `main` esa gapdek o'qiladi: "agar `x` tub bo'lsa, sana".
+    tests:
+      - in: "10"
+      - in: "1"
+      - in: "2"
+      - in: "100"
+      - in: "100000"
+    rules:
+      - re: 'fun\s+tubmi\s*\('
+        must: true
+        msg: "`tubmi` funksiyasini yozing."
+    hints:
+      - "Bo'luvchi topilsa — darhol `return false`. Sikl oxirigacha borsa — `return true`."
+      - "1 tub emas: boshida `if (n < 2) return false`."
+      - "Bo'luvchilarni `i * i <= n` gacha tekshirish yetarli."
+    wrong:
+      - |
+        fun tubmi(n: Int): Boolean {
+            var i = 2
+            while (i * i <= n) {
+                if (n % i == 0) return false
+                i++
+            }
+            return true
+        }
+
+        fun main() {
+            val n = readln().toInt()
+            var k = 0
+            for (x in 1..n) if (tubmi(x)) k++
+            println(k)
+        }
+      - |
+        fun tubmi(n: Int): Boolean {
+            if (n < 2) return false
+            var i = 2
+            while (i * i < n) {
+                if (n % i == 0) return false
+                i++
+            }
+            return true
+        }
+
+        fun main() {
+            val n = readln().toInt()
+            var k = 0
+            for (x in 1..n) if (tubmi(x)) k++
+            println(k)
+        }
+
+  - id: palindrome-fn
+    title: Palindrom funksiyasi
+    level: 2
+    text: |
+      `palindrommi(s: String): Boolean` funksiyasini yozing: matn o'ngdan ham, chapdan ham bir xil o'qilsa `true`. `reversed()` dan foydalanmang, sikl va erta `return` ishlating.
+
+      `main` da so'zni o'qib, `ha` yoki `yo'q` chiqaring.
+    solution: |
+      fun palindrommi(s: String): Boolean {
+          for (i in 0..<s.length / 2) {
+              if (s[i] != s[s.length - 1 - i]) return false
+          }
+          return true
+      }
+
+      fun main() {
+          println(if (palindrommi(readln())) "ha" else "yo'q")
+      }
+    tests:
+      - in: "kiyik"
+      - in: "kotlin"
+      - in: "a"
+      - in: "abba"
+      - in: "abca"
+    rules:
+      - re: 'fun\s+palindrommi\s*\('
+        must: true
+        msg: "`palindrommi` funksiyasini yozing."
+      - re: 'reversed'
+        must: false
+        msg: "`reversed()` siz yeching."
+    hints:
+      - "Birinchi belgini oxirgisi bilan, ikkinchisini oxiridan ikkinchisi bilan solishtiring."
+      - "`s[i]` ning jufti — `s[s.length - 1 - i]`. Farq topilsa, `return false`."
+    wrong:
+      - |
+        fun palindrommi(s: String): Boolean {
+            return s[0] == s[s.length - 1]
+        }
+
+        fun main() {
+            println(if (palindrommi(readln())) "ha" else "yo'q")
+        }
+
+  - id: perfect
+    title: Mukammal sonlar
+    level: 3
+    bonus: true
+    text: |
+      O'zidan kichik bo'luvchilari yig'indisi o'ziga teng son **mukammal** deyiladi: 6 = 1 + 2 + 3.
+
+      Ikki funksiya yozing: `boluvchilar(n: Int): Int` (o'zidan kichik bo'luvchilar yig'indisi) va `mukammalmi(n: Int): Boolean` (birinchisidan foydalanadi). `n` gacha (1 ≤ n ≤ 10 000) barcha mukammal sonlarni har birini alohida qatorda chiqaring. Bitta ham bo'lmasa, `yo'q`.
+    solution: |
+      fun boluvchilar(n: Int): Int {
+          var s = 0
+          for (i in 1..n / 2) {
+              if (n % i == 0) s += i
+          }
+          return s
+      }
+
+      fun mukammalmi(n: Int) = n > 1 && boluvchilar(n) == n
+
+      fun main() {
+          val n = readln().toInt()
+          var topildi = false
+          for (x in 1..n) {
+              if (mukammalmi(x)) {
+                  println(x)
+                  topildi = true
+              }
+          }
+          if (!topildi) println("yo'q")
+      }
+    tests:
+      - in: "30"
+      - in: "5"
+      - in: "6"
+      - in: "10000"
+    rules:
+      - re: 'fun\s+boluvchilar\s*\('
+        must: true
+        msg: "`boluvchilar` funksiyasini yozing."
+      - re: 'fun\s+mukammalmi\s*\('
+        must: true
+        msg: "`mukammalmi` funksiyasini yozing."
+    hints:
+      - "`n` ning o'zidan kichik bo'luvchilari `n / 2` dan oshmaydi."
+      - "`fun mukammalmi(n: Int) = boluvchilar(n) == n`: funksiya ichida boshqa funksiya chaqirilyapti."

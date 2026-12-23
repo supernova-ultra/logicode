@@ -1,0 +1,80 @@
+id: 211
+slug: sum-of-multiples
+difficulty: beginner
+tags: [basics, math]
+title:
+  uz: 3 yoki 5 ga bo'linadiganlar
+  en: Sum of Multiples
+function:
+  name: sumOfMultiples
+  params:
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    Musbat butun son `n` berilgan. 1 dan `n` gacha (`n` ham kiradi) bo'lgan, **3 ga yoki 5 ga** bo'linadigan barcha sonlarning yig'indisini qaytaring.
+
+    Ikkalasiga ham bo'linadigan son (masalan, 15) faqat **bir marta** qo'shiladi.
+  en: |
+    Given a positive integer `n`, return the sum of all numbers from 1 to `n` (inclusive) that are divisible by **3 or 5**.
+
+    A number divisible by both (such as 15) is added only **once**.
+constraints:
+  - "1 <= n <= 10^4"
+examples:
+  - input: {n: 10}
+    explanation:
+      uz: "3 + 5 + 6 + 9 + 10 = 33."
+      en: "3 + 5 + 6 + 9 + 10 = 33."
+  - input: {n: 15}
+    explanation:
+      uz: "33 + 12 + 15 = 60. 15 faqat bir marta qo'shildi."
+      en: "33 + 12 + 15 = 60. The number 15 is added only once."
+  - input: {n: 2}
+hints:
+  - uz: "1 dan `n` gacha sikl yozing va har bir sonni tekshiring."
+    en: "Loop from 1 to `n` and check every number."
+  - uz: "Shartlarni \"yoki\" bilan birlashtiring: `i % 3 == 0 || i % 5 == 0`. Ikkita alohida `if` yozsangiz, 15 ikki marta qo'shiladi."
+    en: "Join the conditions with \"or\": `i % 3 == 0 || i % 5 == 0`. With two separate `if`s the number 15 is added twice."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### G'oya
+    Har bir sonni alohida tekshiramiz: 3 ga **yoki** 5 ga bo'linsa, yig'indiga qo'shamiz.
+
+    ### Tuzoq: ikki marta qo'shish
+    Bunday yozish xato:
+
+    ```
+    if (i % 3 == 0) sum += i
+    if (i % 5 == 0) sum += i
+    ```
+
+    `i = 15` da ikkala shart ham rost va 15 ikki marta qo'shiladi. Bitta shart kerak: `i % 3 == 0 || i % 5 == 0`.
+
+    ### Siklsiz yechim
+    `k` ga bo'linadigan sonlar yig'indisi: `S(k) = k · m · (m + 1) / 2`, bu yerda `m = n / k` (butun bo'linma). Javob: `S(3) + S(5) − S(15)`, chunki 15 ga bo'linadiganlar ikki marta sanalgan. Bu usul **O(1)** va juda katta `n` uchun ham ishlaydi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, formula bilan **O(1)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Idea
+    Check every number on its own: if it is divisible by 3 **or** 5, add it to the sum.
+
+    ### The trap: adding twice
+    This is wrong:
+
+    ```
+    if (i % 3 == 0) sum += i
+    if (i % 5 == 0) sum += i
+    ```
+
+    For `i = 15` both conditions hold and 15 is added twice. Use a single condition: `i % 3 == 0 || i % 5 == 0`.
+
+    ### Without a loop
+    The sum of multiples of `k` is `S(k) = k · m · (m + 1) / 2`, where `m = n / k` (integer division). The answer is `S(3) + S(5) − S(15)`, because multiples of 15 were counted twice. This takes **O(1)** and works for huge `n` too.
+
+    ### Complexity
+    - Time: **O(n)**, or **O(1)** with the formula.
+    - Space: **O(1)**.

@@ -1,0 +1,105 @@
+id: 214
+slug: find-pivot-index
+difficulty: easy
+tags: [array, prefix-sum]
+title:
+  uz: Muvozanat nuqtasi
+  en: Find Pivot Index
+function:
+  name: pivotIndex
+  params:
+    - {name: nums, type: "int[]"}
+  returns: int
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Indeks **muvozanat nuqtasi** deyiladi, agar undan **chapdagi** barcha sonlar yig'indisi **o'ngdagi** barcha sonlar yig'indisiga teng bo'lsa. Shu indeksdagi sonning o'zi hech qaysi tomonga kirmaydi.
+
+    Chetdagi indeks uchun bo'sh tomonning yig'indisi `0` hisoblanadi.
+
+    **Eng chapdagi** muvozanat nuqtasini qaytaring. Bunday indeks bo'lmasa, `-1`.
+
+    ![1-misol: 3-indeksdan chapda ham, o'ngda ham yig'indi 11](img/pivot.webp)
+  en: |
+    Given an integer array `nums`, an index is a **pivot** if the sum of all numbers **to its left** equals the sum of all numbers **to its right**. The number at the index itself belongs to neither side.
+
+    For an index at the edge, the sum of the empty side is `0`.
+
+    Return the **leftmost** pivot index, or `-1` if there is none.
+
+    ![Example 1: both sides of index 3 add up to 11](img/pivot.webp)
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [1, 7, 3, 6, 5, 6]}
+    explanation:
+      uz: "3-indeks: chapda 1 + 7 + 3 = 11, o'ngda 5 + 6 = 11."
+      en: "Index 3: on the left 1 + 7 + 3 = 11, on the right 5 + 6 = 11."
+  - input: {nums: [1, 2, 3]}
+  - input: {nums: [2, 1, -1]}
+    explanation:
+      uz: "0-indeks: chapda hech narsa yo'q (0), o'ngda 1 + (−1) = 0."
+      en: "Index 0: nothing on the left (0), and 1 + (−1) = 0 on the right."
+hints:
+  - uz: "Butun massiv yig'indisi `total` ni bir marta hisoblang. Chap yig'indi ma'lum bo'lsa, o'ng yig'indini qanday topasiz?"
+    en: "Compute the total sum of the array once. If you know the left sum, how do you get the right sum?"
+  - uz: "O'ng = `total − left − nums[i]`. Ya'ni `left == total − left − nums[i]` ni tekshiring, so'ng `left` ga `nums[i]` ni qo'shing."
+    en: "Right = `total − left − nums[i]`. So check `left == total − left − nums[i]`, then add `nums[i]` to `left`."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Sekin yechim
+    Har bir indeks uchun ikki tomonni qaytadan yig'ish — **O(n²)**, `10^5` element uchun juda sekin.
+
+    ### G'oya
+    Umumiy yig'indi `total` ni oldindan hisoblaymiz. Chapdan o'ngga yurib, `left` ni yangilab boramiz. O'ng tomonni yig'ish shart emas:
+
+    `right = total − left − nums[i]`
+
+    ### Kuzatamiz
+    `[1, 7, 3, 6, 5, 6]`, `total = 28`:
+
+    | i | left | nums[i] | right |
+    |---|---|---|---|
+    | 0 | 0 | 1 | 27 |
+    | 1 | 1 | 7 | 20 |
+    | 2 | 8 | 3 | 17 |
+    | 3 | 11 | 6 | **11** |
+
+    Chapdan yurganimiz uchun birinchi topilgani — eng chapdagisi.
+
+    ### Tuzoqlar
+    - `left` ni tekshiruvdan **keyin** yangilang, aks holda `nums[i]` chap tomonga qo'shilib qoladi.
+    - Sonlar manfiy bo'lishi mumkin, shuning uchun "left right dan oshib ketdi, to'xtaymiz" degan qisqartirish noto'g'ri.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### The slow way
+    Adding up both sides again for each index is **O(n²)**, far too slow for `10^5` elements.
+
+    ### Idea
+    Compute the total sum first. Walk from left to right and keep `left` up to date. There is no need to add up the right side:
+
+    `right = total − left − nums[i]`
+
+    ### Walkthrough
+    `[1, 7, 3, 6, 5, 6]`, `total = 28`:
+
+    | i | left | nums[i] | right |
+    |---|---|---|---|
+    | 0 | 0 | 1 | 27 |
+    | 1 | 1 | 7 | 20 |
+    | 2 | 8 | 3 | 17 |
+    | 3 | 11 | 6 | **11** |
+
+    We walk from the left, so the first one found is the leftmost.
+
+    ### Traps
+    - Update `left` **after** the check, otherwise `nums[i]` ends up on the left side.
+    - Numbers can be negative, so stopping early because "left is already bigger than right" is wrong.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)**.

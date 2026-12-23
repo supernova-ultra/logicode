@@ -1,0 +1,395 @@
+id: kt-m4-exam
+kind: exam
+title: "4-bo'lim imtihoni: Funksiyalar"
+minutes: 40
+goals:
+  - Funksiyalar, return, argumentlar va rekursiya bo'yicha bilimingizni tekshirasiz
+  - Masalani kichik funksiyalarga ajratib yechasiz
+
+blocks:
+  - md: |
+      Endi siz katta masalani kichik bo'laklarga ajrata olasiz, bu dasturchining eng muhim odati. Imtihondagi topshiriqlarda avval o'ylang: **qaysi kichik savolga javob beradigan funksiya** kerak? Uni yozing, keyin `main` da ishlating.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun a(x: Int) = x + 2
+      fun b(x: Int) = x * 3
+
+      fun main() {
+          println(a(b(2)) - b(a(2)))
+      }
+    options: ["-4", "4", "0", "-6"]
+    why: "`a(b(2))` = 6 + 2 = 8, `b(a(2))` = 4 · 3 = 12. 8 - 12 = -4."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(n: Int): String {
+          for (i in 2..<n) {
+              if (n % i == 0) return "$i"
+          }
+          return "tub"
+      }
+
+      fun main() {
+          println(f(35) + " " + f(13))
+      }
+    options: ["5 tub", "7 tub", "5 13", "tub tub"]
+    why: "35 uchun birinchi bo'luvchi 5, `return` siklni ham, funksiyani ham to'xtatadi. 13 tub."
+
+  - choice: "Qaysi yozuv kompilyatsiya **bo'lmaydi**?"
+    options:
+      - "`fun f(x: Int) = x * 2`"
+      - "`fun f(x: Int): Int { return x * 2 }`"
+      - "`fun f(x: Int) { return x * 2 }`"
+      - "`fun f(x: Int): Int = x * 2`"
+    answer: 2
+    why: "Qavsli tanada qaytish turi yozilmasa, funksiya `Unit` hisoblanadi va son qaytara olmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun n(a: Int = 1, b: Int = a * 10) = a + b
+
+      fun main() {
+          println("${n()} ${n(2)} ${n(b = 0)}")
+      }
+    options: ["11 22 1", "11 12 1", "1 2 0", "11 22 0"]
+    why: "Standart qiymat oldingi parametrdan foydalanishi mumkin. `n()` = 1 + 10, `n(2)` = 2 + 20, `n(b = 0)` = 1 + 0."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(vararg x: Int): Int {
+          var k = 0
+          for (a in x) if (a % 2 != 0) k++
+          return k
+      }
+
+      fun main() {
+          println(f(1, 2, 3, 4, 5) + f(2, 4))
+      }
+    options: ["3", "5", "2", "7"]
+    why: "Funksiya toq argumentlarni sanaydi: 1, 3, 5 — uchta. `f(2, 4)` = 0."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String): String {
+          if (s.length <= 1) return s
+          return f(s.substring(1)) + s[0]
+      }
+
+      fun main() {
+          println(f("olma"))
+      }
+    options: ["amlo", "olma", "lmao", "a"]
+    why: "Birinchi belgi doim oxiriga o'tadi: matn teskari o'giriladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Int) {
+          var x2 = x
+          x2 = 100
+      }
+
+      fun main() {
+          val x = 5
+          f(x)
+          println(x)
+      }
+    options: ["5", "100", "0", "105"]
+    why: "Funksiya faqat o'z ichidagi o'zgaruvchini o'zgartirdi, `main` dagi `x` ga ta'siri yo'q."
+
+  - fill: "Rekursiv funksiya `n` ning ikkinchi darajasini 2 ga ko'paytirishlar bilan hisoblaydi: 2ⁿ. Rekursiv qadamni yozing."
+    code: |
+      fun ikkiDaraja(n: Int): Int {
+          if (n == 0) return 1
+          return 2 * ___
+      }
+
+      fun main() {
+          println(ikkiDaraja(10))
+      }
+    answer: ["ikkiDaraja(n - 1)"]
+    why: "2ⁿ = 2 · 2ⁿ⁻¹, har qadamda `n` bittaga kamayadi."
+
+  - choice: "`fun sana(n: Int) { println(n); sana(n - 1) }` funksiyasining kamchiligi nima?"
+    options:
+      - "Qaytish turi yo'q"
+      - "To'xtash sharti yo'q, `StackOverflowError` bo'ladi"
+      - "Parametrni o'zgartiryapti"
+      - "Kamchiligi yo'q"
+    answer: 1
+    why: "`n` cheksiz kamayadi. `if (n == 0) return` kabi shart kerak."
+
+  - order: "`x` ning mutlaq qiymatini qaytaradigan funksiya va dasturni tuzing."
+    lines:
+      - "fun mutlaq(x: Int): Int {"
+      - "    if (x < 0) {"
+      - "        return -x"
+      - "    }"
+      - "    return x"
+      - "}"
+      - "fun main() {"
+      - "    println(mutlaq(-8))"
+      - "}"
+    why: "Manfiy bo'lsa darhol ishorasi almashtirilib qaytadi, aks holda sonning o'zi."
+
+tasks:
+  - id: abs-diff
+    title: Uchta sonning farqi
+    level: 1
+    text: |
+      `farq(vararg x: Int): Int` funksiyasini yozing: argumentlarning eng kattasi va eng kichigi farqini qaytarsin.
+
+      Kirishda bitta qatorda to'rtta butun son (−10⁶ dan 10⁶ gacha). Ularning farqini chiqaring.
+    solution: |
+      fun farq(vararg x: Int): Int {
+          var katta = x[0]
+          var kichik = x[0]
+          for (a in x) {
+              if (a > katta) katta = a
+              if (a < kichik) kichik = a
+          }
+          return katta - kichik
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          println(farq(p[0].toInt(), p[1].toInt(), p[2].toInt(), p[3].toInt()))
+      }
+    tests:
+      - in: "3 9 1 4"
+      - in: "5 5 5 5"
+      - in: "-10 -3 -7 -4"
+      - in: "-1000000 0 1000000 5"
+    rules:
+      - re: 'fun\s+farq\s*\(\s*vararg'
+        must: true
+        msg: "`farq(vararg x: Int)` funksiyasini yozing."
+    hints:
+      - "Eng katta va eng kichikni `x[0]` dan boshlang."
+    wrong:
+      - |
+        fun farq(vararg x: Int): Int {
+            var katta = 0
+            var kichik = 0
+            for (a in x) {
+                if (a > katta) katta = a
+                if (a < kichik) kichik = a
+            }
+            return katta - kichik
+        }
+
+        fun main() {
+            val p = readln().split(" ")
+            println(farq(p[0].toInt(), p[1].toInt(), p[2].toInt(), p[3].toInt()))
+        }
+
+  - id: password
+    title: Kuchli parol
+    level: 2
+    text: |
+      Parol kuchli hisoblanadi, agar:
+      - uzunligi kamida 8 bo'lsa;
+      - ichida kamida bitta raqam bo'lsa;
+      - ichida kamida bitta katta lotin harfi (`A`–`Z`) bo'lsa.
+
+      Raqam va katta harf uchun **ikkita alohida `Boolean` funksiya** yozing: `raqamBormi(s: String)` va `kattaBormi(s: String)`. Kuchli bo'lsa `kuchli`, aks holda `zaif` chiqaring.
+    solution: |
+      fun raqamBormi(s: String): Boolean {
+          for (c in s) if (c in '0'..'9') return true
+          return false
+      }
+
+      fun kattaBormi(s: String): Boolean {
+          for (c in s) if (c in 'A'..'Z') return true
+          return false
+      }
+
+      fun main() {
+          val s = readln()
+          val kuchli = s.length >= 8 && raqamBormi(s) && kattaBormi(s)
+          println(if (kuchli) "kuchli" else "zaif")
+      }
+    tests:
+      - in: "Kotlin2024"
+      - in: "kotlin2024"
+      - in: "Kotlin1"
+      - in: "KOTLINKOTLIN"
+      - in: "abcdefg1Z"
+    rules:
+      - re: 'fun\s+raqamBormi\s*\('
+        must: true
+        msg: "`raqamBormi` funksiyasini yozing."
+      - re: 'fun\s+kattaBormi\s*\('
+        must: true
+        msg: "`kattaBormi` funksiyasini yozing."
+    hints:
+      - "Topilishi bilan `return true`, sikl tugagach `return false`."
+      - "Belgini tekshirish: `c in '0'..'9'`."
+    wrong:
+      - |
+        fun raqamBormi(s: String): Boolean {
+            for (c in s) return c in '0'..'9'
+            return false
+        }
+
+        fun kattaBormi(s: String): Boolean {
+            for (c in s) return c in 'A'..'Z'
+            return false
+        }
+
+        fun main() {
+            val s = readln()
+            println(if (s.length >= 8 && raqamBormi(s) && kattaBormi(s)) "kuchli" else "zaif")
+        }
+
+  - id: next-prime
+    title: Keyingi tub son
+    level: 2
+    text: |
+      `n` berilgan (1 ≤ n ≤ 10⁹). `n` dan **katta** eng kichik tub sonni chiqaring. `tubmi` funksiyasini yozib, undan foydalaning.
+
+      **Misol:** `7` → `11`.
+    solution: |
+      fun tubmi(n: Int): Boolean {
+          if (n < 2) return false
+          var i = 2
+          while (i * i <= n) {
+              if (n % i == 0) return false
+              i++
+          }
+          return true
+      }
+
+      fun main() {
+          var x = readln().toInt() + 1
+          while (!tubmi(x)) x++
+          println(x)
+      }
+    tests:
+      - in: "7"
+      - in: "1"
+      - in: "14"
+      - in: "24"
+      - in: "1000000000"
+    rules:
+      - re: 'fun\s+tubmi\s*\('
+        must: true
+        msg: "`tubmi` funksiyasini yozing."
+    hints:
+      - "`x = n + 1` dan boshlab, tub bo'lmaguncha oshiring: `while (!tubmi(x)) x++`."
+    wrong:
+      - |
+        fun tubmi(n: Int): Boolean {
+            var i = 2
+            while (i * i <= n) {
+                if (n % i == 0) return false
+                i++
+            }
+            return true
+        }
+
+        fun main() {
+            var x = readln().toInt()
+            while (!tubmi(x)) x++
+            println(x)
+        }
+
+  - id: digital-root
+    title: Bitta raqamgacha
+    level: 2
+    text: |
+      `n` ning raqamlarini qo'shing. Natija bir xonali bo'lmasa, uning raqamlarini yana qo'shing va hokazo. Oxirida qolgan bitta raqamni chiqaring (0 ≤ n ≤ 10¹⁸).
+
+      Ikki funksiya yozing: `raqamlar(n: Long): Long` (raqamlar yig'indisi) va rekursiv `ildiz(n: Long): Long`.
+
+      **Misol:** `987` → 24 → `6`.
+    solution: |
+      fun raqamlar(n: Long): Long = if (n == 0L) 0 else n % 10 + raqamlar(n / 10)
+
+      fun ildiz(n: Long): Long = if (n < 10) n else ildiz(raqamlar(n))
+
+      fun main() {
+          println(ildiz(readln().toLong()))
+      }
+    tests:
+      - in: "987"
+      - in: "0"
+      - in: "9"
+      - in: "10"
+      - in: "999999999999999999"
+    rules:
+      - re: 'fun\s+raqamlar\s*\('
+        must: true
+        msg: "`raqamlar` funksiyasini yozing."
+      - re: 'fun\s+ildiz\s*\('
+        must: true
+        msg: "`ildiz` funksiyasini yozing."
+    hints:
+      - "`ildiz`: `n < 10` bo'lsa tayyor, aks holda `ildiz(raqamlar(n))`."
+    wrong:
+      - |
+        fun raqamlar(n: Long): Long = if (n == 0L) 0 else n % 10 + raqamlar(n / 10)
+        fun ildiz(n: Long): Long = raqamlar(n)
+
+        fun main() {
+            println(ildiz(readln().toLong()))
+        }
+
+  - id: fast-power
+    title: Tez daraja
+    level: 3
+    text: |
+      `a`, `n`, `m` berilgan (1 ≤ a, m ≤ 10⁹, 0 ≤ n ≤ 10¹⁸). `aⁿ` ni `m` ga bo'lgandagi qoldiqni chiqaring.
+
+      Oddiy sikl 10¹⁸ marta aylanishi kerak, bunga yillar ketadi. Rekursiya bilan yarmiga bo'ling:
+
+      - `n` juft: `aⁿ = (a^(n/2))²`;
+      - `n` toq: `aⁿ = a · aⁿ⁻¹`;
+      - `n = 0`: `1`.
+
+      Har bir ko'paytirishdan keyin `% m` oling.
+
+      **Misol:** `2 10 1000` → `24`.
+    solution: |
+      fun daraja(a: Long, n: Long, m: Long): Long {
+          if (n == 0L) return 1 % m
+          if (n % 2 == 0L) {
+              val yarim = daraja(a, n / 2, m)
+              return yarim * yarim % m
+          }
+          return a % m * daraja(a, n - 1, m) % m
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          println(daraja(p[0].toLong(), p[1].toLong(), p[2].toLong()))
+      }
+    explain: |
+      `n` har ikki qadamda kamida ikki baravar kamayadi, shuning uchun 10¹⁸ uchun ham atigi ~120 chaqiruv yetadi.
+
+      `yarim` ni o'zgaruvchiga saqlash muhim: `daraja(a, n / 2, m) * daraja(a, n / 2, m)` yozilsa, ikki chaqiruv bo'ladi va tezlik butunlay yo'qoladi (Fibonachchidagi kabi).
+    tests:
+      - in: "2 10 1000"
+      - in: "5 0 7"
+      - in: "7 1 5"
+      - in: "3 1000000000000000000 1000000000"
+      - in: "9 5 1"
+    hints:
+      - "`val yarim = daraja(a, n / 2, m)`, keyin `yarim * yarim % m`."
+      - "10⁹ · 10⁹ = 10¹⁸ `Long` ga sig'adi, lekin yana ko'paytirishdan oldin `% m` shart."
+    wrong:
+      - |
+        fun daraja(a: Long, n: Long, m: Long): Long {
+            if (n == 0L) return 1
+            if (n % 2 == 0L) {
+                val yarim = daraja(a, n / 2, m)
+                return yarim * yarim
+            }
+            return a * daraja(a, n - 1, m)
+        }
+
+        fun main() {
+            val p = readln().split(" ")
+            println(daraja(p[0].toLong(), p[1].toLong(), p[2].toLong()) % p[2].toLong())
+        }

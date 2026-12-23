@@ -35,13 +35,15 @@ modules:
   - id: m4
     title: Funksiyalar
     icon: function
-    goal: Kodni qayta ishlatiladigan bo'laklarga ajratish.
-    topics: [fun, parametrlar, return, standart qiymatli va nomli argumentlar, bir ifodali funksiyalar, Unit, rekursiya, vararg, lokal funksiyalar]
+    goal: Kodni qayta ishlatiladigan bo'laklarga ajratasiz — parametrlar, return, standart va nomli argumentlar, vararg va rekursiya.
+    lessons: [kt-fun, kt-return, kt-args, kt-recursion]
+    exam: kt-m4-exam
   - id: m5
     title: Null xavfsizligi
     icon: shield
-    goal: Kotlin'ning eng mashhur xususiyati — NullPointerException'dan himoya.
-    topics: [nullable turlar, "?.", "?:", "!!", smart cast, toIntOrNull, let]
+    goal: Kotlin'ning eng mashhur xususiyatini o'rganasiz — qiymat yo'q bo'lgan holatlarda ham dastur qulamaydi.
+    lessons: [kt-null, kt-elvis, kt-safe]
+    exam: kt-m5-exam
   - id: m6
     title: Massivlar va kolleksiyalar
     icon: list

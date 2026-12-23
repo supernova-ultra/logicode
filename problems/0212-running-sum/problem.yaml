@@ -1,0 +1,69 @@
+id: 212
+slug: running-sum
+difficulty: beginner
+tags: [basics, array, prefix-sum]
+title:
+  uz: Yig'ilib boruvchi yig'indi
+  en: Running Sum
+function:
+  name: runningSum
+  params:
+    - {name: nums, type: "int[]"}
+  returns: "int[]"
+statement:
+  uz: |
+    Butun sonlar massivi `nums` berilgan. Shunday `result` massivini qaytaringki, `result[i]` — `nums` ning 0-dan `i`-gacha (`i` ham kiradi) bo'lgan elementlari yig'indisi bo'lsin.
+
+    Buni jamg'armaga o'xshatish mumkin: `nums[i]` — `i`-kuni qo'yilgan (yoki olingan) pul, `result[i]` — o'sha kun oxiridagi qoldiq.
+  en: |
+    Given an integer array `nums`, return an array `result` where `result[i]` is the sum of the elements of `nums` from index 0 up to `i` (inclusive).
+
+    Think of a piggy bank: `nums[i]` is the money put in (or taken out) on day `i`, and `result[i]` is the balance at the end of that day.
+constraints:
+  - "1 <= nums.length <= 10^5"
+  - "-10^4 <= nums[i] <= 10^4"
+examples:
+  - input: {nums: [3, 1, 4, 2]}
+    explanation:
+      uz: "3, 3 + 1 = 4, 4 + 4 = 8, 8 + 2 = 10."
+      en: "3, 3 + 1 = 4, 4 + 4 = 8, 8 + 2 = 10."
+  - input: {nums: [5, -2, -3, 6]}
+hints:
+  - uz: "`result[i]` ni har safar boshidan qo'shib chiqish shartmi? `result[i - 1]` da deyarli hamma ish qilib bo'lingan."
+    en: "Do you need to add everything from the start for each `result[i]`? `result[i - 1]` already holds almost all of the work."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Sekin yechim
+    Har bir `i` uchun boshidan yig'ib chiqish: 1 + 2 + ... + n ta amal, ya'ni **O(n²)**. `n = 10^5` da bu 5 milliard qo'shish.
+
+    ### Yaxshiroq g'oya
+    Bugungi qoldiq = kechagi qoldiq + bugungi o'zgarish:
+
+    `result[i] = result[i − 1] + nums[i]`
+
+    Bitta `sum` o'zgaruvchisi yetarli: har elementni unga qo'shib, joriy qiymatini yozib boramiz.
+
+    ### Bu nimaga kerak?
+    Bunday massiv **prefiks yig'indi** deyiladi. U tayyor bo'lsa, istalgan `l..r` bo'lakning yig'indisi bitta ayirish bilan topiladi: `result[r] − result[l − 1]`. Ko'p qiyinroq masalalar shu usulga tayanadi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(1)**, javob massividan tashqari.
+  en: |
+    ### The slow way
+    Adding from the start for every `i` takes 1 + 2 + ... + n steps, which is **O(n²)**. For `n = 10^5` that is 5 billion additions.
+
+    ### A better idea
+    Today's balance = yesterday's balance + today's change:
+
+    `result[i] = result[i − 1] + nums[i]`
+
+    One variable `sum` is enough: add each element to it and write down its current value.
+
+    ### What is it for?
+    Such an array is called **prefix sums**. Once you have it, the sum of any part `l..r` takes a single subtraction: `result[r] − result[l − 1]`. Many harder problems rely on this.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(1)** besides the answer.

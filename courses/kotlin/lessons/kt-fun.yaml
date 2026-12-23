@@ -1,0 +1,581 @@
+id: kt-fun
+title: Funksiya nima? fun bilan tanishuv
+minutes: 20
+goals:
+  - Funksiya nima uchun kerakligini tushunasiz
+  - "`fun` bilan o'z buyruqlaringizni yaratasiz va chaqirasiz"
+  - Funksiyaga parametrlar orqali ma'lumot berishni o'rganasiz
+
+blocks:
+  - md: |
+      Shu paytgacha siz funksiyalardan ko'p foydalandingiz: `println()`, `readln()`, `repeat()`. Ularni kimdir oldindan yozib qo'ygan, siz esa faqat **nomini aytib chaqirgansiz**. Endi o'z funksiyalaringizni yozasiz.
+
+  - callout: life
+    title: Choy damlash
+    text: |
+      Uyda kimdir "choy damla" desa, u sizga har bir qadamni aytib o'tirmaydi: suvni qaynat, choynakni chay, choy sol, ustiga suv quy. Bu qadamlar **bitta nomga** yig'ilgan: "choy damlash". Bir marta o'rgangansiz, keyin faqat nomini aytish kifoya.
+
+      Funksiya ham shu: bir nechta buyruq bitta nom ostida. Bir marta yoziladi, istagancha chaqiriladi.
+
+  - md: |
+      ### Birinchi funksiya
+
+      Tasavvur qiling, dasturda bir xil chiziqni uch joyda chiqarish kerak. Funksiyasiz `println("==========")` ni uch marta yozamiz. Chiziqni o'zgartirmoqchi bo'lsak, uch joyni tuzatamiz. Funksiya bilan esa bitta joyni:
+
+  - code: |
+      fun chiziq() {
+          println("==========")
+      }
+
+      fun main() {
+          chiziq()
+          println("LogiCode")
+          chiziq()
+          println("Xush kelibsiz!")
+          chiziq()
+      }
+
+  - flow:
+      - icon: code
+        title: fun
+        text: "Funksiya yaratilishini bildiradi (inglizcha *function* so'zidan)."
+      - icon: doc
+        title: chiziq — nom
+        text: "Nomi. Nima ish qilishini aytib tursin. Kichik harf bilan boshlanadi."
+      - icon: box
+        title: "( ) — parametrlar"
+        text: "Qavslar. Funksiyaga ma'lumot kerak bo'lsa, shu yerga yoziladi. Hozircha bo'sh."
+      - icon: gear
+        title: "{ } — tana"
+        text: "Tanasi. Funksiya chaqirilganda bajariladigan buyruqlar."
+    title: Funksiya qismlari
+
+  - callout: remember
+    title: Yozish va chaqirish
+    text: |
+      Funksiyani **yozish** uni bajarmaydi, bu faqat retsept. U faqat **chaqirilganda** ishlaydi: `chiziq()`. Dastur har doim `main` dan boshlanadi, funksiyalar faylda `main` dan oldin tursa ham, keyin tursa ham farqi yo'q.
+
+  - trace:
+      code: |
+        fun salom() {
+            println("Salom!")
+        }
+
+        fun main() {
+            println("Bosh")
+            salom()
+            println("Oxir")
+        }
+      steps:
+        - line: 5
+          note: "Dastur **`main`** dan boshlanadi. `salom` tepada tursa ham, hali bajarilmaydi."
+        - line: 6
+          out: "Bosh\n"
+        - line: 7
+          note: "`salom()` chaqirildi. `main` shu joyda **to'xtab turadi**, boshqaruv `salom` ga o'tadi."
+        - line: 2
+          out: "Salom!\n"
+        - line: 3
+          note: "`salom` tugadi. Endi `main` ga, qolgan joyimizga **qaytamiz**."
+        - line: 8
+          out: "Oxir\n"
+    title: Boshqaruv qayerga o'tadi?
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun a() {
+            println("A")
+        }
+
+        fun b() {
+            println("B")
+        }
+
+        fun main() {
+            b()
+            a()
+            b()
+        }
+      options: ["B\nA\nB", "A\nB", "A\nB\nB", "B\nA"]
+      why: "Tartibni `main` dagi **chaqiruvlar** belgilaydi, funksiyalar faylda qaysi tartibda yozilgani emas."
+
+  - md: |
+      ### Parametr: funksiyaga ma'lumot berish
+
+      `chiziq()` doim bir xil chiziq chiqaradi. Uzunligini har safar o'zimiz tanlasak-chi? Buning uchun qavs ichiga **parametr** yozamiz: nomi va turi.
+
+  - code: |
+      fun chiziq(uzunlik: Int) {
+          println("=".repeat(uzunlik))
+      }
+
+      fun main() {
+          chiziq(5)
+          chiziq(12)
+          val n = 3
+          chiziq(n * 2)
+      }
+
+  - md: |
+      `chiziq(5)` chaqirilganda `uzunlik` ga 5 joylanadi va tana shu qiymat bilan bajariladi. Funksiyadagi `uzunlik` — **parametr**, chaqiruvda berilgan `5` esa **argument** deyiladi. Argument tayyor son, o'zgaruvchi yoki butun ifoda bo'lishi mumkin.
+
+  - callout: life
+    title: Kofe apparati
+    text: |
+      Apparatda "shakar miqdori" tugmasi bor. Apparat bitta, lekin siz tanlagan songa qarab kofe har xil chiqadi. Tugma — parametr, siz bosgan son — argument.
+
+  - md: |
+      Parametrlar bir nechta bo'lsa, vergul bilan ajratiladi. **Har birining turi yozilishi shart**, va argumentlar **o'sha tartibda** beriladi:
+
+  - code: |
+      fun tabrik(ism: String, yosh: Int) {
+          println("$ism, $yosh yoshingiz muborak!")
+      }
+
+      fun main() {
+          tabrik("Nodira", 20)
+          tabrik("Temur", 15)
+      }
+
+  - md: |
+      Tartib adashsa, kompilyator darhol to'xtatadi, chunki turlar mos kelmaydi:
+
+  - code: |
+      fun tabrik(ism: String, yosh: Int) {
+          println("$ism, $yosh yoshingiz muborak!")
+      }
+
+      fun main() {
+          tabrik(20, "Nodira")
+      }
+    error: true
+
+  - trace:
+      code: |
+        fun kvadrat(x: Int) {
+            val k = x * x
+            println(k)
+        }
+
+        fun main() {
+            val a = 4
+            kvadrat(a)
+            kvadrat(a + 1)
+        }
+      steps:
+        - line: 7
+          vars: {a: "4"}
+        - line: 8
+          vars: {a: "4"}
+          note: "`kvadrat(4)` chaqiriladi."
+        - line: 1
+          vars: {x: "4"}
+          note: "`kvadrat` ning o'z xotirasi bor: unda `x` = 4. `main` dagi `a` bu yerda **ko'rinmaydi**."
+        - line: 2
+          vars: {x: "4", k: "16"}
+        - line: 3
+          vars: {x: "4", k: "16"}
+          out: "16\n"
+        - line: 9
+          vars: {a: "4"}
+          note: "`main` ga qaytdik, `x` va `k` yo'q bo'ldi. Endi `a + 1` = 5 hisoblanib, `kvadrat` ga beriladi."
+        - line: 2
+          vars: {x: "5", k: "25"}
+          note: "Bu yangi chaqiruv, `x` ham yangi: 5."
+        - line: 3
+          vars: {x: "5", k: "25"}
+          out: "25\n"
+    title: Har bir chaqiruvning o'z xotirasi
+
+  - md: |
+      ### O'zgaruvchi qayerda ko'rinadi?
+
+      Animatsiyada ko'rdingiz: funksiya ichida yaratilgan o'zgaruvchi **faqat shu funksiya ichida** yashaydi. Boshqa funksiya uni ko'rmaydi:
+
+  - code: |
+      fun hisobla() {
+          val natija = 42
+      }
+
+      fun main() {
+          hisobla()
+          println(natija)
+      }
+    error: true
+
+  - callout: tip
+    title: Bu yaxshi narsa
+    text: |
+      Har bir funksiya o'z xonasida ishlaydi. Ikki funksiyada `i` yoki `n` nomli o'zgaruvchi bo'lsa ham, ular bir-biriga xalaqit bermaydi. Funksiyaga biror qiymat kerak bo'lsa, uni **parametr orqali** bering.
+
+  - callout: mistake
+    title: Parametrni o'zgartirib bo'lmaydi
+    text: |
+      Kotlin'da parametr `val` kabi: `x = x + 1` deb yozsangiz, kompilyator `'val' cannot be reassigned` deydi. Qiymatni o'zgartirish kerak bo'lsa, ichkarida yangi o'zgaruvchi oching: `var y = x`.
+
+  - callout: java
+    text: |
+      Java'da har bir metod albatta sinf ichida bo'lishi kerak va parametrda tur oldin yoziladi (`int x`). Kotlin'da funksiya faylda mustaqil turadi, tur esa nomdan keyin: `x: Int`.
+
+  - md: |
+      ### Xulosa
+
+      - Funksiya — nom berilgan buyruqlar to'plami: `fun nom() { ... }`.
+      - Yozish — retsept, `nom()` — chaqirish. Dastur `main` dan boshlanadi.
+      - Parametr: `fun nom(x: Int, s: String)`. Turi shart, argumentlar shu tartibda beriladi.
+      - Funksiya ichidagi o'zgaruvchi tashqarida ko'rinmaydi, parametrni o'zgartirib bo'lmaydi.
+
+quiz:
+  - choice: "`fun salom() { println(\"Salom\") }` yozildi, lekin `main` da chaqirilmadi. Nima bo'ladi?"
+    options:
+      - "Hech narsa: funksiya chaqirilmaguncha bajarilmaydi"
+      - "Dastur boshida `Salom` chiqadi"
+      - "Dastur oxirida `Salom` chiqadi"
+      - "Dastur kompilyatsiya bo'lmaydi"
+    answer: 0
+    why: "Funksiyani yozish — faqat retsept. U `salom()` deb chaqirilgandagina ishlaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun x() {
+          println("X")
+      }
+
+      fun main() {
+          println("1")
+          x()
+          println("2")
+      }
+    options: ["1\nX\n2", "X\n1\n2", "1\n2\nX", "1\n2"]
+    why: "`main` boshidan: `1`, keyin `x()` ichiga kirib `X`, so'ng `main` davom etadi: `2`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun yoz(s: String, n: Int) {
+          println(s.repeat(n))
+      }
+
+      fun main() {
+          yoz("ab", 2)
+          yoz("-", 3)
+      }
+    options: ["abab\n---", "ab2\n-3", "ab\n-", "abab---"]
+    why: "Birinchi chaqiruvda `s` = `ab`, `n` = 2 → `abab`. Ikkinchisida `-` uch marta."
+
+  - choice: "`fun f(a: Int, b: String)` funksiyasini qaysi chaqiruv to'g'ri?"
+    options: ["`f(\"5\", 5)`", "`f(5)`", "`f(5, \"5\")`", "`f 5, \"5\"`"]
+    answer: 2
+    why: "Avval `Int`, keyin `String`, aynan e'lon qilingan tartibda. Ikkala argument ham berilishi va qavslar bo'lishi shart."
+
+  - fill: "Parametr turini yozing: `n` — butun son."
+    code: |
+      fun ikkiBarobar(n: ___) {
+          println(n * 2)
+      }
+
+      fun main() {
+          ikkiBarobar(21)
+      }
+    answer: [Int, Long]
+    why: "Butun son turi — `Int`. Kotlin'da har bir parametrning turi yozilishi shart."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Int) {
+          var y = x
+          y += 10
+          println(y)
+      }
+
+      fun main() {
+          val x = 1
+          f(5)
+          println(x)
+      }
+    options: ["15\n1", "11\n1", "15\n5", "15\n15"]
+    why: "`f` dagi `x` — 5, u `main` dagi `x` bilan bog'liq emas. `main` dagi `x` esa 1 ligicha qoladi."
+
+  - order: "`Salom, Ali!` va `Salom, Vali!` chiqaradigan dasturni tuzing."
+    lines:
+      - "fun salom(ism: String) {"
+      - '    println("Salom, $ism!")'
+      - "}"
+      - "fun main() {"
+      - '    salom("Ali")'
+      - '    salom("Vali")'
+      - "}"
+    why: "Funksiya parametr oladi, `main` uni ikki xil argument bilan chaqiradi."
+
+tasks:
+  - id: line
+    title: O'z chizig'im
+    level: 1
+    text: |
+      `chiziq` nomli funksiya yozing: u `----------` (10 ta chiziqcha) chiqarsin. `main` da uni **ikki marta** chaqiring, orasida `Menyu` so'zini chiqaring:
+
+      ```
+      ----------
+      Menyu
+      ----------
+      ```
+    starter: |
+      // chiziq funksiyasini shu yerga yozing
+
+      fun main() {
+
+      }
+    solution: |
+      fun chiziq() {
+          println("----------")
+      }
+
+      fun main() {
+          chiziq()
+          println("Menyu")
+          chiziq()
+      }
+    rules:
+      - re: 'fun\s+chiziq\s*\(\s*\)'
+        must: true
+        msg: "`chiziq` nomli, parametrsiz funksiya yozing."
+      - re: '(chiziq\s*\(\s*\)[\s\S]*){3}'
+        must: true
+        msg: "`chiziq()` ni ikki marta chaqiring."
+    hints:
+      - "`fun chiziq() { println(\"----------\") }`. U `main` dan tashqarida turadi."
+      - "`main` ichida: `chiziq()`, `println(\"Menyu\")`, yana `chiziq()`."
+
+  - id: greet-many
+    title: Uch kishiga salom
+    level: 1
+    text: |
+      `salom(ism: String)` funksiyasini yozing: u `Assalomu alaykum, <ism>!` chiqarsin.
+
+      Kirishda uchta ism bor, har biri alohida qatorda. Har biriga salom bering.
+    starter: |
+      fun salom(ism: String) {
+
+      }
+
+      fun main() {
+
+      }
+    solution: |
+      fun salom(ism: String) {
+          println("Assalomu alaykum, $ism!")
+      }
+
+      fun main() {
+          repeat(3) {
+              salom(readln())
+          }
+      }
+    tests:
+      - in: "Ali\nLola\nJasur"
+      - in: "Zuhra\nBek\nOy"
+    rules:
+      - re: 'fun\s+salom\s*\(\s*\w+\s*:\s*String\s*\)'
+        must: true
+        msg: "`salom(ism: String)` funksiyasini yozing."
+    hints:
+      - "Funksiya ichida: `println(\"Assalomu alaykum, $ism!\")`."
+      - "`repeat(3) { salom(readln()) }`: o'qilgan qator to'g'ridan-to'g'ri argument bo'ladi."
+    wrong:
+      - |
+        fun salom(ism: String) {
+            println("Assalomu alaykum, $ism!")
+        }
+
+        fun main() {
+            val ism = readln()
+            repeat(3) { salom(ism) }
+        }
+
+  - id: rect-area
+    title: Xona yuzasi
+    level: 1
+    text: |
+      `yuza(a: Int, b: Int)` funksiyasini yozing: u tomonlari `a` va `b` bo'lgan xonaning yuzasini `Yuza: 12` ko'rinishida chiqarsin.
+
+      **Kirish:** bitta qatorda ikki butun son (1 ≤ a, b ≤ 10 000).
+    solution: |
+      fun yuza(a: Int, b: Int) {
+          println("Yuza: ${a * b}")
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          yuza(p[0].toInt(), p[1].toInt())
+      }
+    tests:
+      - in: "3 4"
+      - in: "1 1"
+      - in: "10000 10000"
+    rules:
+      - re: 'fun\s+yuza\s*\('
+        must: true
+        msg: "`yuza` funksiyasini yozing."
+    hints:
+      - "Shablon ichida hisoblash mumkin: `\"Yuza: ${a * b}\"`."
+    wrong:
+      - |
+        fun yuza(a: Int, b: Int) {
+            println("Yuza: ${a + b}")
+        }
+
+        fun main() {
+            val p = readln().split(" ")
+            yuza(p[0].toInt(), p[1].toInt())
+        }
+
+  - id: frame
+    title: Ramkali matn
+    level: 2
+    text: |
+      `ramka(matn: String)` funksiyasini yozing. U matnni ramka ichida chiqarsin. Masalan, `Kotlin` uchun:
+
+      ```
+      **********
+      * Kotlin *
+      **********
+      ```
+
+      Kirishda ikkita matn bor (har biri alohida qatorda), har birini ramkaga oling.
+    solution: |
+      fun ramka(matn: String) {
+          val chet = "*".repeat(matn.length + 4)
+          println(chet)
+          println("* $matn *")
+          println(chet)
+      }
+
+      fun main() {
+          ramka(readln())
+          ramka(readln())
+      }
+    tests:
+      - in: "Kotlin\nSalom"
+      - in: "A\nLogiCode ilovasi"
+    rules:
+      - re: 'fun\s+ramka\s*\(\s*\w+\s*:\s*String\s*\)'
+        must: true
+        msg: "`ramka(matn: String)` funksiyasini yozing."
+    hints:
+      - "Ramka eni matn uzunligidan 4 taga ko'p: ikki yulduzcha va ikki bo'sh joy."
+      - "`val chet = \"*\".repeat(matn.length + 4)`."
+    wrong:
+      - |
+        fun ramka(matn: String) {
+            println("**********")
+            println("* $matn *")
+            println("**********")
+        }
+
+        fun main() {
+            ramka(readln())
+            ramka(readln())
+        }
+
+  - id: triangle-fn
+    title: Uchburchaklar
+    level: 2
+    text: |
+      `uchburchak(n: Int, belgi: Char)` funksiyasini yozing: u `belgi` dan iborat, balandligi `n` bo'lgan uchburchak chizsin (`i`-qatorda `i` ta belgi).
+
+      **Kirish:** ikki qator, har birida son va belgi: `3 #`. Har biri uchun uchburchak chizing (1 ≤ n ≤ 20).
+
+      **Misol:** `2 #` va `3 +` →
+
+      ```
+      #
+      ##
+      +
+      ++
+      +++
+      ```
+    solution: |
+      fun uchburchak(n: Int, belgi: Char) {
+          for (i in 1..n) {
+              println(belgi.toString().repeat(i))
+          }
+      }
+
+      fun main() {
+          repeat(2) {
+              val p = readln().split(" ")
+              uchburchak(p[0].toInt(), p[1][0])
+          }
+      }
+    tests:
+      - in: "2 #\n3 +"
+      - in: "1 *\n5 a"
+      - in: "4 .\n1 @"
+    rules:
+      - re: 'fun\s+uchburchak\s*\(\s*\w+\s*:\s*Int\s*,\s*\w+\s*:\s*Char\s*\)'
+        must: true
+        msg: "`uchburchak(n: Int, belgi: Char)` funksiyasini yozing."
+    hints:
+      - "`p[1]` — `String`. Uning birinchi belgisi: `p[1][0]` (yoki `p[1].first()`), bu `Char`."
+      - "Ichkarida ichma-ich sikl: `for (j in 1..i) print(belgi)`, keyin `println()`."
+
+  - id: calendar
+    title: Oy taqvimi
+    level: 3
+    bonus: true
+    text: |
+      `taqvim(kunlar: Int, boshi: Int)` funksiyasini yozing. Oyda `kunlar` ta kun bor (28–31), 1-kun haftaning `boshi`-kuniga to'g'ri keladi (1 — dushanba, 7 — yakshanba).
+
+      Har bir hafta alohida qatorda, har bir kun **3 belgi kengligida** (chapdan bo'sh joy bilan to'ldirilgan) chiqarilsin. Oydan oldingi kunlar o'rnida 3 ta bo'sh joy.
+
+      **Kirish:** `30 3` →
+
+      ```
+              1  2  3  4  5
+        6  7  8  9 10 11 12
+       13 14 15 16 17 18 19
+       20 21 22 23 24 25 26
+       27 28 29 30
+      ```
+
+      Foydali funksiya: `kun.toString().padStart(3)` — matnni chapdan bo'sh joy bilan 3 belgigacha to'ldiradi.
+    solution: |
+      fun taqvim(kunlar: Int, boshi: Int) {
+          print("   ".repeat(boshi - 1))
+          for (kun in 1..kunlar) {
+              print(kun.toString().padStart(3))
+              if ((kun + boshi - 1) % 7 == 0) println()
+          }
+          println()
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          taqvim(p[0].toInt(), p[1].toInt())
+      }
+    tests:
+      - in: "30 3"
+      - in: "28 1"
+      - in: "31 7"
+    rules:
+      - re: 'fun\s+taqvim\s*\('
+        must: true
+        msg: "`taqvim` funksiyasini yozing."
+    hints:
+      - "Avval `boshi - 1` ta bo'sh katak: `print(\"   \".repeat(boshi - 1))`."
+      - "`kun`-kun haftaning yakshanbasiga to'g'ri kelsa, qator tugaydi: `(kun + boshi - 1) % 7 == 0`."
+    wrong:
+      - |
+        fun taqvim(kunlar: Int, boshi: Int) {
+            print("   ".repeat(boshi - 1))
+            for (kun in 1..kunlar) {
+                print(kun.toString().padStart(3))
+                if (kun % 7 == 0) println()
+            }
+            println()
+        }
+
+        fun main() {
+            val p = readln().split(" ")
+            taqvim(p[0].toInt(), p[1].toInt())
+        }

@@ -1,0 +1,518 @@
+id: kt-recursion
+title: Rekursiya — o'zini chaqiradigan funksiya
+minutes: 30
+goals:
+  - Rekursiya qanday ishlashini qadamma-qadam ko'rasiz
+  - To'xtash sharti nima uchun majburiy ekanini tushunasiz
+  - Faktorial, daraja, EKUB va Fibonachchini rekursiya bilan yozasiz
+
+blocks:
+  - md: |
+      Funksiya ichida boshqa funksiyani chaqirish mumkin. Xo'sh, funksiya **o'zini o'zi** chaqirsa-chi? Mumkin, va bu **rekursiya** deyiladi. Birinchi qarashda g'alati ko'rinadi, lekin ko'p masalani juda qisqa yechadi.
+
+  - callout: life
+    title: Navbatdagi odam
+    text: |
+      Uzun navbatda turibsiz va nechanchi ekaningizni bilmoqchisiz. Boshini ko'rib bo'lmaydi. Oldingizdagidan so'raysiz: "Siz nechanchisiz?" U ham bilmaydi va oldidagidan so'raydi. Savol navbat boshigacha boradi. Birinchi turgan odam: "**Men birinchiman!**" deydi. Javob orqaga qaytadi: "ikkinchiman", "uchinchiman"... har kim oldingisining javobiga **bir qo'shadi**.
+
+      Bu rekursiyaning o'zi: katta savol **xuddi shunday, lekin kichikroq** savolga aylanadi. Eng oddiy holatda esa javob tayyor.
+
+  - md: |
+      ### Birinchi rekursiya: sanash
+
+  - code: |
+      fun sana(n: Int) {
+          if (n == 0) {
+              println("Start!")
+              return
+          }
+          println(n)
+          sana(n - 1)
+      }
+
+      fun main() {
+          sana(3)
+      }
+
+  - md: |
+      Har bir rekursiyada **ikki qism** bo'ladi:
+
+      1. **To'xtash sharti** (asosiy holat) — eng oddiy holat, javob tayyor: `if (n == 0) ...`.
+      2. **Rekursiv qadam** — o'zini **kichikroq** qiymat bilan chaqirish: `sana(n - 1)`.
+
+  - callout: remember
+    text: |
+      Har bir chaqiruv masalani to'xtash shartiga **yaqinlashtirishi** kerak. Aks holda rekursiya hech qachon tugamaydi.
+
+  - md: |
+      ### Faktorial: javob qanday yig'iladi?
+
+      5! = 5 · 4 · 3 · 2 · 1. Diqqat qiling: 5! = 5 · **4!**. Ya'ni `n! = n · (n - 1)!`, `1! = 1` esa tayyor javob. Buni deyarli so'zma-so'z kodga ko'chiramiz:
+
+  - trace:
+      code: |
+        fun fakt(n: Int): Int {
+            if (n == 1) return 1
+            return n * fakt(n - 1)
+        }
+
+        fun main() {
+            println(fakt(4))
+        }
+      steps:
+        - line: 7
+          note: "`fakt(4)` chaqirildi."
+        - line: 3
+          vars: {"fakt(4): n": "4"}
+          note: "`4 * fakt(3)` ni hisoblash uchun avval `fakt(3)` kerak. `fakt(4)` **kutib turadi**."
+        - line: 3
+          vars: {"fakt(4): n": "4", "fakt(3): n": "3"}
+          note: "`fakt(3)` ham kutadi: unga `fakt(2)` kerak. E'tibor bering: har bir chaqiruvning **o'z `n` i** bor."
+        - line: 3
+          vars: {"fakt(4): n": "4", "fakt(3): n": "3", "fakt(2): n": "2"}
+          note: "`fakt(2)` ga `fakt(1)` kerak."
+        - line: 2
+          vars: {"fakt(4): n": "4", "fakt(3): n": "3", "fakt(2): n": "2", "fakt(1): n": "1"}
+          note: "To'xtash sharti! `fakt(1)` darhol **1** qaytaradi. Endi orqaga qaytish boshlanadi."
+        - line: 3
+          vars: {"fakt(4): n": "4", "fakt(3): n": "3", "fakt(2): n": "2"}
+          note: "`2 * 1` = **2** qaytadi."
+        - line: 3
+          vars: {"fakt(4): n": "4", "fakt(3): n": "3"}
+          note: "`3 * 2` = **6** qaytadi."
+        - line: 3
+          vars: {"fakt(4): n": "4"}
+          note: "`4 * 6` = **24** qaytadi."
+        - line: 7
+          out: "24\n"
+    title: Avval pastga, keyin yuqoriga
+
+  - callout: tip
+    title: Rekursiyaga ishoning
+    text: |
+      Rekursiv funksiya yozayotganda butun zanjirni xayolda kuzatishga urinmang. Shunday o'ylang: "`fakt(n - 1)` **allaqachon to'g'ri ishlaydi** deylik. Uning javobidan `n!` ni qanday olaman?" Va to'xtash shartini yozing. Shu ikkisi to'g'ri bo'lsa, hammasi to'g'ri.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun f(n: Int): Int {
+            if (n == 0) return 0
+            return n + f(n - 1)
+        }
+
+        fun main() {
+            println(f(4))
+        }
+      options: ["10", "4", "24", "0"]
+      why: "`f(4)` = 4 + 3 + 2 + 1 + 0 = 10. Bu 1 dan `n` gacha yig'indi."
+
+  - md: |
+      ### To'xtash sharti bo'lmasa
+
+      Har bir kutayotgan chaqiruv xotirada joy egallaydi. Bu joy **stek** (stack, "taxlam") deyiladi. To'xtash sharti unutilsa, stek to'lib ketadi va dastur `StackOverflowError` bilan qulaydi. Shunday mashhur xatoki, dasturchilarning eng katta savol-javob sayti ham shu nomda.
+
+  - compare:
+      - label: Cheksiz
+        good: false
+        code: |
+          fun fakt(n: Int): Int {
+              return n * fakt(n - 1)
+          }
+          // ..., 1, 0, -1, -2, ...
+      - label: To'xtaydi
+        good: true
+        code: |
+          fun fakt(n: Int): Int {
+              if (n <= 1) return 1
+              return n * fakt(n - 1)
+          }
+    note: "`n == 1` o'rniga `n <= 1` yozish xavfsizroq: kimdir `fakt(0)` ni chaqirsa ham to'xtaydi (0! = 1)."
+
+  - callout: warn
+    title: Chuqurlik cheklangan
+    text: |
+      To'xtash sharti to'g'ri bo'lsa ham, bir necha o'n ming chuqurlikdan keyin stek to'lishi mumkin. `n` million bo'lsa, oddiy sikl ishlating.
+
+  - md: |
+      ### EKUB — chiroyli rekursiya
+
+      Ikki sonning eng katta umumiy bo'luvchisi uchun Yevklid algoritmi: `ekub(a, b) = ekub(b, a % b)`, `b = 0` bo'lganda javob `a`. 48 va 18 uchun: (48, 18) → (18, 12) → (12, 6) → (6, 0) → **6**.
+
+  - code: |
+      fun ekub(a: Int, b: Int): Int = if (b == 0) a else ekub(b, a % b)
+
+      fun main() {
+          println(ekub(48, 18))
+          println(ekub(17, 5))
+      }
+
+  - callout: warn
+    title: Qisqa yozuvda tur kerak
+    text: |
+      Odatda `=` li funksiyada qaytish turini yozmaslik mumkin. Lekin rekursiv funksiyada Kotlin uni o'zi aniqlay olmaydi (javob o'ziga bog'liq), shuning uchun **`: Int` yozish shart**.
+
+  - md: |
+      ### Ikki marta chaqirish: Fibonachchi
+
+      Fibonachchi sonlari: 1, 1, 2, 3, 5, 8, 13... — har biri oldingi ikkitasining yig'indisi. Rekursiya formulaning o'zi:
+
+  - code: |
+      fun fib(n: Int): Int {
+          if (n <= 2) return 1
+          return fib(n - 1) + fib(n - 2)
+      }
+
+      fun main() {
+          for (i in 1..10) print("${fib(i)} ")
+          println()
+      }
+
+  - md: |
+      Kod chiroyli, lekin juda sekin. `fib(5)` `fib(3)` ni ikki marta, `fib(2)` ni uch marta hisoblaydi. Har bir chaqiruv yana ikkitaga bo'linadi va chaqiruvlar soni keskin o'sadi:
+
+      | n | `fib(n)` chaqiruvlari soni |
+      |---|---|
+      | 10 | 109 |
+      | 20 | 13 529 |
+      | 30 | 1 664 079 |
+      | 50 | 25 milliarddan ko'p |
+
+  - callout: deep
+    title: Bu muammo qanday hal qilinadi?
+    text: |
+      Hisoblangan javobni saqlab qo'yib, ikkinchi marta hisoblamaslik mumkin. Bu usul **dinamik dasturlash** deyiladi va "Masalalar" bo'limida ko'p uchraydi. Hozircha oddiy siklning o'zi yetadi: oxirgi ikki sonni ikkita o'zgaruvchida saqlab, oldinga yuring.
+
+  - md: |
+      ### Rekursiyami yoki siklmi?
+
+      - Oddiy takrorlash (sanash, yig'indi) — **sikl** soddaroq va tejamli.
+      - Masala o'ziga o'xshash kichik bo'laklarga bo'linsa (papka ichidagi papkalar, daraxtlar, EKUB, Hanoy minoralari) — **rekursiya** tabiiyroq.
+
+  - md: |
+      ### Xulosa
+
+      - Rekursiya — funksiya o'zini kichikroq qiymat bilan chaqirishi.
+      - To'xtash sharti majburiy, aks holda `StackOverflowError`.
+      - Chaqiruvlar avval pastga tushadi, javoblar keyin yuqoriga qaytadi.
+      - `=` li rekursiv funksiyada qaytish turi yoziladi.
+      - Ikki marta chaqiradigan rekursiya juda sekin bo'lishi mumkin.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(n: Int) {
+          if (n == 0) return
+          print(n)
+          f(n - 1)
+      }
+
+      fun main() {
+          f(4)
+          println()
+      }
+    options: ["4321", "1234", "43210", "4"]
+    why: "Avval `print`, keyin chaqiruv: 4, 3, 2, 1. `n == 0` da chiqarmasdan to'xtaydi."
+
+  - output: Ekranga nima chiqadi? Faqat ikki qatorning o'rni almashgan.
+    code: |
+      fun f(n: Int) {
+          if (n == 0) return
+          f(n - 1)
+          print(n)
+      }
+
+      fun main() {
+          f(4)
+          println()
+      }
+    options: ["1234", "4321", "0123", "1111"]
+    why: "Avval rekursiya oxirigacha tushadi, `print` esa **qaytayotganda** ishlaydi: 1, 2, 3, 4."
+
+  - choice: "Rekursiv funksiyada to'xtash sharti bo'lmasa, nima bo'ladi?"
+    options:
+      - "Kompilyator xato beradi"
+      - "Funksiya bir marta ishlab to'xtaydi"
+      - "Dastur `StackOverflowError` bilan qulaydi"
+      - "Dastur 0 qaytaradi"
+    answer: 2
+    why: "Chaqiruvlar steki to'lib ketadi. Kompilyator buni oldindan topa olmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun d(a: Int, n: Int): Int = if (n == 0) 1 else a * d(a, n - 1)
+
+      fun main() {
+          println(d(3, 4))
+      }
+    options: ["81", "12", "64", "27"]
+    why: "`d(a, n)` — `a` ning `n`-darajasi: 3 · 3 · 3 · 3 · 1 = 81."
+
+  - fill: "To'xtash shartini to'ldiring: 1 dan `n` gacha yig'indi."
+    code: |
+      fun yig(n: Int): Int {
+          if (___) return 0
+          return n + yig(n - 1)
+      }
+
+      fun main() {
+          println(yig(5))
+      }
+    answer: ["n == 0", "n <= 0", "n < 1"]
+    why: "`n` 0 ga yetganda qo'shadigan narsa qolmaydi, javob 0."
+
+  - choice: "`fun g(n: Int): Int = if (n == 0) 0 else 1 + g(n / 10)` musbat `n` uchun nimani hisoblaydi?"
+    options: ["Raqamlar yig'indisini", "Raqamlar sonini", "`n` ning 10 ga bo'linmasini", "Oxirgi raqamni"]
+    answer: 1
+    why: "Har bir chaqiruv bitta raqamni olib tashlaydi (`n / 10`) va 1 qo'shadi. Demak bu raqamlar soni."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun ekub(a: Int, b: Int): Int = if (b == 0) a else ekub(b, a % b)
+
+      fun main() {
+          println(ekub(100, 75))
+      }
+    options: ["25", "75", "5", "0"]
+    why: "(100, 75) → (75, 25) → (25, 0) → 25."
+
+  - order: "Faktorialni rekursiya bilan hisoblaydigan funksiya."
+    lines:
+      - "fun fakt(n: Int): Int {"
+      - "    if (n <= 1) {"
+      - "        return 1"
+      - "    }"
+      - "    return n * fakt(n - 1)"
+      - "}"
+      - "fun main() {"
+      - "    println(fakt(5))"
+      - "}"
+    why: "Avval to'xtash sharti, keyin rekursiv qadam."
+
+tasks:
+  - id: countdown
+    title: Orqaga sanash
+    level: 1
+    text: |
+      Sikl ishlatmasdan, rekursiv `sana(n: Int)` funksiyasi bilan `n` dan 1 gacha sonlarni har birini alohida qatorda, oxirida `Uchdik!` ni chiqaring (0 ≤ n ≤ 1000).
+    solution: |
+      fun sana(n: Int) {
+          if (n == 0) {
+              println("Uchdik!")
+              return
+          }
+          println(n)
+          sana(n - 1)
+      }
+
+      fun main() {
+          sana(readln().toInt())
+      }
+    tests:
+      - in: "3"
+      - in: "0"
+      - in: "10"
+    rules:
+      - re: '\b(for|while|repeat)\b'
+        must: false
+        msg: "Siklsiz, faqat rekursiya bilan yeching."
+    hints:
+      - "To'xtash sharti: `n == 0` da `Uchdik!` va `return`."
+
+  - id: sum-rec
+    title: Raqamlar yig'indisi, siklsiz
+    level: 1
+    text: |
+      `raqamlar(n: Long): Long` rekursiv funksiyasini yozing: `n` ning raqamlari yig'indisini qaytarsin (0 ≤ n ≤ 10¹⁸). Sikl ishlatmang.
+    solution: |
+      fun raqamlar(n: Long): Long {
+          if (n == 0L) return 0
+          return n % 10 + raqamlar(n / 10)
+      }
+
+      fun main() {
+          println(raqamlar(readln().toLong()))
+      }
+    tests:
+      - in: "472"
+      - in: "0"
+      - in: "9"
+      - in: "999999999999999999"
+      - in: "1000000000000000000"
+    rules:
+      - re: '\b(for|while|repeat|sumOf)\b'
+        must: false
+        msg: "Siklsiz, rekursiya bilan yeching."
+    hints:
+      - "Oxirgi raqam + qolgan sonning raqamlari yig'indisi: `n % 10 + raqamlar(n / 10)`."
+      - "`Long` ni 0 bilan taqqoslash: `n == 0L`."
+
+  - id: gcd-rec
+    title: Kasrni qisqartirish
+    level: 2
+    text: |
+      `ekub` rekursiv funksiyasidan foydalanib, kasrni qisqartiring.
+
+      **Kirish:** bitta qatorda surat va maxraj (1 dan 2·10⁹ gacha).
+
+      **Chiqish:** qisqartirilgan kasr `a/b` ko'rinishida.
+
+      **Misol:** `12 18` → `2/3`.
+    solution: |
+      fun ekub(a: Int, b: Int): Int = if (b == 0) a else ekub(b, a % b)
+
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val g = ekub(a, b)
+          println("${a / g}/${b / g}")
+      }
+    tests:
+      - in: "12 18"
+      - in: "7 3"
+      - in: "100 10"
+      - in: "2000000000 1500000000"
+      - in: "1 1"
+    rules:
+      - re: 'fun\s+ekub\s*\('
+        must: true
+        msg: "`ekub` funksiyasini yozing."
+    hints:
+      - "Surat va maxrajni ularning EKUBiga bo'ling."
+    wrong:
+      - |
+        fun ekub(a: Int, b: Int): Int = if (b == 0) a else ekub(b, a % b)
+
+        fun main() {
+            val p = readln().split(" ")
+            val a = p[0].toInt()
+            val b = p[1].toInt()
+            println("${a / ekub(a, b)}/$b")
+        }
+
+  - id: binary
+    title: Ikkilik sanoq
+    level: 2
+    text: |
+      Musbat butun son `n` berilgan (1 ≤ n ≤ 10⁹). Uni ikkilik sanoq sistemasida chiqaring. Rekursiv funksiya yozing, tayyor `toString(2)` ishlatmang.
+
+      `n` ni 2 ga bo'lib boramiz, qoldiqlar — ikkilik raqamlar, lekin ular **teskari** tartibda chiqadi. Rekursiya ularni o'z-o'zidan to'g'rilaydi.
+
+      **Misol:** `6` → `110`.
+    solution: |
+      fun ikkilik(n: Int) {
+          if (n > 1) ikkilik(n / 2)
+          print(n % 2)
+      }
+
+      fun main() {
+          ikkilik(readln().toInt())
+          println()
+      }
+    explain: |
+      Testdagi savolni eslang: `print` rekursiv chaqiruvdan **keyin** tursa, u qaytayotganda ishlaydi. Shuning uchun oxirgi qoldiq (birinchi raqam) birinchi bo'lib chiqadi.
+    tests:
+      - in: "6"
+      - in: "1"
+      - in: "255"
+      - in: "1000000000"
+    rules:
+      - re: 'toString\s*\(\s*2|toBinaryString'
+        must: false
+        msg: "Tayyor `toString(2)` siz yeching."
+    hints:
+      - "Avval `n / 2` ning ikkilik yozuvini chiqaring, keyin `n % 2` ni."
+    wrong:
+      - |
+        fun ikkilik(n: Int) {
+            print(n % 2)
+            if (n > 1) ikkilik(n / 2)
+        }
+
+        fun main() {
+            ikkilik(readln().toInt())
+            println()
+        }
+
+  - id: stairs-rec
+    title: Zinapoya
+    level: 2
+    text: |
+      Zinapoyada `n` ta pog'ona bor (1 ≤ n ≤ 30). Bir qadamda 1, 2 yoki **3** pog'ona ko'tarilish mumkin. Tepaga necha xil usulda chiqsa bo'ladi? Rekursiv funksiya yozing.
+
+      **Misol:** `3` → `4` (1+1+1, 1+2, 2+1, 3).
+    solution: |
+      fun usul(n: Int): Int {
+          if (n < 0) return 0
+          if (n == 0) return 1
+          return usul(n - 1) + usul(n - 2) + usul(n - 3)
+      }
+
+      fun main() {
+          println(usul(readln().toInt()))
+      }
+    explain: |
+      Oxirgi qadam 1, 2 yoki 3 pog'ona bo'lgan. Demak `n` ga chiqish usullari — shu uch holatning yig'indisi. `n == 0` — tepadamiz, bitta usul ("hech narsa qilmaslik"). `n < 0` — oshib ketdik, bunday usul yo'q.
+    timeLimitMs: 3000
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "2"
+      - in: "10"
+      - in: "27"
+    hints:
+      - "Oxirgi qadamni o'ylang: undan oldin `n - 1`, `n - 2` yoki `n - 3` pog'onada edik."
+      - "To'xtash shartlari: `n == 0` → 1, `n < 0` → 0."
+    wrong:
+      - |
+        fun usul(n: Int): Int {
+            if (n <= 2) return n
+            return usul(n - 1) + usul(n - 2)
+        }
+
+        fun main() {
+            println(usul(readln().toInt()))
+        }
+
+  - id: hanoi
+    title: Hanoy minoralari
+    level: 3
+    bonus: true
+    text: |
+      Uchta ustun bor: A, B, C. A da `n` ta disk (kattasi pastda). Hammasini C ga ko'chirish kerak. Bir marta bitta disk ko'chiriladi va katta diskni kichigining ustiga qo'yib bo'lmaydi.
+
+      Har bir ko'chirishni `A -> C` ko'rinishida alohida qatorda chiqaring (1 ≤ n ≤ 8). Eng kam ko'chirishlar talab qilinadi.
+
+      **Misol:** `2` →
+
+      ```
+      A -> B
+      A -> C
+      B -> C
+      ```
+    solution: |
+      fun hanoy(n: Int, dan: String, ga: String, orqali: String) {
+          if (n == 0) return
+          hanoy(n - 1, dan, orqali, ga)
+          println("$dan -> $ga")
+          hanoy(n - 1, orqali, ga, dan)
+      }
+
+      fun main() {
+          hanoy(readln().toInt(), "A", "C", "B")
+      }
+    explain: |
+      Rekursiyaga ishonamiz: `n - 1` ta diskni ko'chira olamiz deylik. U holda:
+      1. tepadagi `n - 1` tasini yordamchi ustunga;
+      2. eng katta diskni manzilga;
+      3. `n - 1` tasini uning ustiga.
+
+      Siklda bu juda chalkash bo'lardi, rekursiyada esa uch qator. Jami 2ⁿ − 1 ta ko'chirish.
+    tests:
+      - in: "2"
+      - in: "1"
+      - in: "3"
+      - in: "6"
+    hints:
+      - "Eng katta diskni ko'chirish uchun ustidagi `n - 1` tasi yordamchi ustunda bo'lishi kerak."
+      - "`hanoy(n, dan, ga, orqali)`: avval `hanoy(n - 1, dan, orqali, ga)`, keyin `println`, keyin `hanoy(n - 1, orqali, ga, dan)`."

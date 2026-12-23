@@ -1,0 +1,481 @@
+id: kt-null
+title: null nima? Nullable turlar
+minutes: 22
+goals:
+  - "`null` — qiymat yo'qligini bildirishini tushunasiz"
+  - "`String` va `String?` farqini bilib olasiz"
+  - "Qiymat bor-yo'qligini `if` va `?.` bilan xavfsiz tekshirasiz"
+
+blocks:
+  - md: |
+      Ba'zan savolga javob **yo'q** bo'ladi. "Bu satrdagi birinchi raqam qaysi?" — satrda raqam bo'lmasa-chi? "Foydalanuvchining telefon raqami?" — u kiritmagan bo'lsa-chi? 0 yoki bo'sh satr qaytarish aldash bo'lardi: 0 haqiqiy javob ham bo'lishi mumkin. Dasturlashda "qiymat yo'q" degan alohida belgi bor: **`null`**.
+
+  - callout: life
+    title: Bo'sh quti
+    text: |
+      O'zgaruvchi — quti, dedik. Ichida `0` yozilgan qog'oz bor quti bilan **umuman bo'sh** quti bir xil emas. Birinchisida javob bor: nol. Ikkinchisida javob yo'q. `null` — bo'sh quti.
+
+  - callout: deep
+    title: Milliard dollarlik xato
+    text: |
+      `null` ni 1965-yilda ingliz olimi Toni Xoar o'ylab topgan. Keyinchalik u buni o'zining "milliard dollarlik xatosi" deb atagan: ko'p tillarda bo'sh qutini unutib ochish dasturni qulatadi. Java'dagi mashhur `NullPointerException` shundan. Kotlin bu muammoni **kompilyator darajasida** hal qiladi, shu bo'limda aynan shuni o'rganasiz.
+
+  - md: |
+      ### Oddiy tur null bo'la olmaydi
+
+      Kotlin'da `String` — albatta matn, `Int` — albatta son. Ularga `null` joylab bo'lmaydi:
+
+  - code: |
+      fun main() {
+          var ism: String = "Ali"
+          ism = null
+          println(ism)
+      }
+    error: true
+
+  - md: |
+      Bo'sh bo'lishi mumkin bo'lgan quti kerak bo'lsa, tur oxiriga **`?`** qo'yiladi. `String?` — "matn **yoki** `null`". Bunday tur **nullable** (null bo'lishi mumkin) deyiladi:
+
+  - code: |
+      fun main() {
+          var telefon: String? = null
+          println(telefon)
+          telefon = "+998901234567"
+          println(telefon)
+      }
+
+  - md: |
+      Bunday qiymatlar qayerdan keladi? Ko'pincha funksiyalardan. Masalan, satrdagi birinchi raqamni qidiramiz, topilmasa `null` qaytaramiz:
+
+  - scenarios:
+      code: |
+        fun birinchiRaqam(s: String): Char? {
+            for (c in s) {
+                if (c in '0'..'9') return c
+            }
+            return null
+        }
+
+        fun main() {
+            println(birinchiRaqam(readln()))
+        }
+      cases:
+        - label: "uy 25"
+          stdin: "uy 25"
+          note: "Birinchi raqam — `2`, darhol qaytadi."
+        - label: "salom"
+          stdin: "salom"
+          note: "Sikl tugadi, raqam topilmadi. `return null` — \"javob yo'q\"."
+    title: Topilsa — belgi, topilmasa — null
+
+  - md: |
+      ### Kompilyator sizni himoya qiladi
+
+      Qaytish turi `Char?` ekani hammaga aytib turadi: "ehtiyot bo'ling, bo'sh bo'lishi mumkin". Va Kotlin tekshirmasdan ishlatishga **ruxsat bermaydi**:
+
+  - code: |
+      fun uzunlik(s: String?): Int {
+          return s.length
+      }
+
+      fun main() {
+          println(uzunlik("Ali"))
+      }
+    error: true
+
+  - md: |
+      Xabarda aytilishicha, nullable qiymatda faqat **`?.`** yoki **`!!.`** ishlatish mumkin. Yana bir oddiy yo'l bor: `if` bilan tekshirish.
+
+  - md: |
+      ### 1-usul: if bilan tekshirish
+
+  - code: |
+      fun uzunlik(s: String?): Int {
+          if (s != null) {
+              return s.length
+          }
+          return 0
+      }
+
+      fun main() {
+          println(uzunlik("Ali"))
+          println(uzunlik(null))
+      }
+
+  - callout: remember
+    title: Aqlli kompilyator (smart cast)
+    text: |
+      `if (s != null)` ichida Kotlin `s` ning bo'sh emasligini **biladi** va uni oddiy `String` deb hisoblaydi. Shuning uchun `s.length` endi xato emas. Bu *smart cast* deyiladi.
+
+  - md: |
+      ### 2-usul: xavfsiz chaqiruv `?.`
+
+      Ko'pincha "qiymat bor bo'lsa — shuni qil, bo'lmasa — `null` qolsin" kerak bo'ladi. Buning uchun nuqta oldiga savol belgisi qo'yiladi:
+
+  - code: |
+      fun katta(s: String?) {
+          println(s?.uppercase())
+          println(s?.length)
+      }
+
+      fun main() {
+          katta("olma")
+          katta(null)
+      }
+
+  - flow:
+      - icon: question
+        title: "s?.length"
+        text: "Avval `s` tekshiriladi: `null` mi?"
+      - icon: check
+        title: Qiymat bor
+        text: "`s.length` hisoblanadi, masalan 4."
+      - icon: x
+        title: "null"
+        text: "`length` chaqirilmaydi, butun ifoda `null` bo'ladi. Dastur qulamaydi."
+    title: "?. qanday ishlaydi?"
+
+  - md: |
+      Natija ham bo'sh bo'lishi mumkin, demak `s?.length` ning turi — `Int` emas, **`Int?`**. Bo'shlik yo'qolmaydi, u "yuqib" boradi, toki siz nima qilishni aytmaguningizcha (keyingi darsda).
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun f(s: String?) {
+            println(s?.first())
+        }
+
+        fun main() {
+            f("Toshkent")
+            f(null)
+        }
+      options: ["T\nnull", "T", "T\n0", "null\nnull"]
+      why: "`\"Toshkent\"` uchun birinchi belgi `T`. `null` uchun `first()` chaqirilmaydi, natija `null` va `println` uni shunday chiqaradi."
+
+  - md: |
+      Zanjir ham tuzish mumkin: `s?.trim()?.uppercase()`. Qaysidir bosqichda `null` chiqsa, butun zanjir `null` bo'ladi.
+
+  - callout: mistake
+    title: "\"null\" va null"
+    text: |
+      `"null"` — to'rt harfli oddiy matn, `null` — qiymat yo'q. `println(null)` ekranga `null` so'zini chiqaradi, shuning uchun ular ekranda bir xil ko'rinadi, lekin dasturda butunlay boshqa narsa: `"null".length` — 4.
+
+  - callout: java
+    text: |
+      Java'da har qanday `String` null bo'lishi mumkin va kompilyator jim turadi, dastur esa ishlayotganda qulaydi. Kotlin'da bu xavf turning o'zida yozilgan: `?` yo'q — `null` ham yo'q.
+
+  - md: |
+      ### Xulosa
+
+      - `null` — qiymat yo'q. 0, `""` va `false` esa haqiqiy qiymatlar.
+      - `Int`, `String` bo'sh bo'la olmaydi. `Int?`, `String?` bo'la oladi.
+      - Nullable qiymatni tekshirmasdan ishlatib bo'lmaydi: `if (x != null)` yoki `x?.nimadir`.
+      - `x?.nimadir` natijasi ham nullable.
+
+quiz:
+  - choice: "`val yosh: Int? = null` nimani bildiradi?"
+    options:
+      - "Yosh 0 ga teng"
+      - "Yosh qiymati yo'q (noma'lum)"
+      - "Yosh manfiy"
+      - "Bu yozuv xato"
+    answer: 1
+    why: "`null` — qiymat yo'q. `?` borligi uchun bu yozuv to'g'ri."
+
+  - choice: "Qaysi qator kompilyatsiya **bo'lmaydi**?"
+    options:
+      - "`val a: String? = \"x\"`"
+      - "`val b: String? = null`"
+      - "`val c: String = \"\"`"
+      - "`val d: String = null`"
+    answer: 3
+    why: "`String` da `?` yo'q, demak `null` bo'la olmaydi. Bo'sh satr `\"\"` esa oddiy matn."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String?): String {
+          if (s == null) return "yo'q"
+          return s.reversed()
+      }
+
+      fun main() {
+          println(f("abc") + " " + f(null))
+      }
+    options: ["cba yo'q", "abc yo'q", "cba null", "cba"]
+    why: "`null` uchun erta `return`. Undan keyin Kotlin `s` bo'sh emasligini biladi, `reversed()` xavfsiz."
+
+  - choice: "`s` ning turi `String?`. `s?.length` ifodasining turi qanday?"
+    options: ["`Int`", "`Int?`", "`String?`", "`Boolean`"]
+    answer: 1
+    why: "`s` `null` bo'lsa, natija ham `null`. Shuning uchun `Int?`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun juft(x: Int): Int? = if (x % 2 == 0) x / 2 else null
+
+      fun main() {
+          println(juft(10))
+          println(juft(7))
+      }
+    options: ["5\nnull", "5\n3", "5\n0", "5"]
+    why: "7 toq, funksiya javob yo'qligini `null` bilan bildiradi."
+
+  - fill: "`s` `null` bo'lsa ham qulamaydigan qilib yozing."
+    code: |
+      fun f(s: String?) {
+          println(s___uppercase())
+      }
+
+      fun main() {
+          f("kotlin")
+          f(null)
+      }
+    answer: ["?."]
+    why: "`?.` — xavfsiz chaqiruv: `null` bo'lsa, `uppercase()` umuman chaqirilmaydi."
+
+  - order: "Matndagi birinchi `a` harfining indeksini qaytaradigan, topilmasa `null` qaytaradigan funksiya."
+    lines:
+      - "fun indeks(s: String): Int? {"
+      - "    for (i in s.indices) {"
+      - "        if (s[i] == 'a') return i"
+      - "    }"
+      - "    return null"
+      - "}"
+      - "fun main() {"
+      - '    println(indeks("olma"))'
+      - "}"
+    why: "`return null` sikldan **keyin**: faqat hamma belgilar ko'rilgandan so'ng \"yo'q\" deyish mumkin."
+
+tasks:
+  - id: describe
+    title: Kim keldi?
+    level: 1
+    text: |
+      `tanishtir(ism: String?)` funksiyasini yozing: ism berilgan bo'lsa `Mehmon: <ism>`, `null` bo'lsa `Noma'lum mehmon` chiqarsin. `main` tayyor, uni o'zgartirmang.
+    starter: |
+      fun tanishtir(ism: String?) {
+
+      }
+
+      fun main() {
+          val s = readln()
+          if (s == "-") tanishtir(null) else tanishtir(s)
+      }
+    solution: |
+      fun tanishtir(ism: String?) {
+          if (ism != null) {
+              println("Mehmon: $ism")
+          } else {
+              println("Noma'lum mehmon")
+          }
+      }
+
+      fun main() {
+          val s = readln()
+          if (s == "-") tanishtir(null) else tanishtir(s)
+      }
+    tests:
+      - in: "Dilshod"
+      - in: "-"
+      - in: "null"
+    rules:
+      - re: 'tanishtir\s*\(\s*\w+\s*:\s*String\?\s*\)'
+        must: true
+        msg: "Parametr turi `String?` bo'lib qolsin."
+    hints:
+      - "`if (ism != null) ... else ...`"
+    wrong:
+      - |
+        fun tanishtir(ism: String?) {
+            println("Mehmon: $ism")
+        }
+
+        fun main() {
+            val s = readln()
+            if (s == "-") tanishtir(null) else tanishtir(s)
+        }
+
+  - id: safe-upper
+    title: Baland ovozda
+    level: 1
+    text: |
+      `baland(s: String?): String?` funksiyasini yozing: matn bo'lsa katta harflarda qaytarsin, `null` bo'lsa `null`. `if` ishlatmang, bitta `?.` yetadi.
+
+      `main` tayyor.
+    starter: |
+      fun baland(s: String?): String? {
+          return s
+      }
+
+      fun main() {
+          println(baland(readln()))
+          println(baland(null))
+      }
+    solution: |
+      fun baland(s: String?): String? = s?.uppercase()
+
+      fun main() {
+          println(baland(readln()))
+          println(baland(null))
+      }
+    tests:
+      - in: "salom"
+      - in: "Kotlin zo'r"
+    rules:
+      - re: '\?\.'
+        must: true
+        msg: "`?.` dan foydalaning."
+      - re: '\bif\b'
+        must: false
+        msg: "`if` siz yozing."
+    hints:
+      - "`s?.uppercase()`: `s` bo'sh bo'lsa, natija ham `null`."
+
+  - id: first-vowel
+    title: Birinchi unli
+    level: 2
+    text: |
+      `birinchiUnli(s: String): Char?` funksiyasini yozing: so'zdagi birinchi unli harfni (`a e i o u`) qaytarsin, bo'lmasa `null`.
+
+      `main` da so'zni o'qing. Unli bo'lsa o'sha harfni, bo'lmasa `unli yo'q` chiqaring.
+    solution: |
+      fun birinchiUnli(s: String): Char? {
+          for (c in s) {
+              if (c in "aeiou") return c
+          }
+          return null
+      }
+
+      fun main() {
+          val u = birinchiUnli(readln())
+          if (u != null) println(u) else println("unli yo'q")
+      }
+    tests:
+      - in: "kotlin"
+      - in: "brr"
+      - in: "olma"
+      - in: "shchu"
+    rules:
+      - re: 'fun\s+birinchiUnli\s*\([^)]*\)\s*:\s*Char\?'
+        must: true
+        msg: "Funksiya `Char?` qaytarsin."
+    hints:
+      - "Topilsa — `return c`, sikl tugasa — `return null`."
+    wrong:
+      - |
+        fun birinchiUnli(s: String): Char? {
+            for (c in s) {
+                return if (c in "aeiou") c else null
+            }
+            return null
+        }
+
+        fun main() {
+            val u = birinchiUnli(readln())
+            if (u != null) println(u) else println("unli yo'q")
+        }
+
+  - id: sqrt-or-null
+    title: Butun ildiz
+    level: 2
+    text: |
+      `ildiz(n: Int): Int?` funksiyasini yozing: `n` to'liq kvadrat bo'lsa uning ildizini, aks holda `null` qaytarsin (0 ≤ n ≤ 10⁹). `Math` funksiyalarisiz, sikl bilan.
+
+      `main` da `n` ni o'qib, ildizni yoki `butun ildizi yo'q` ni chiqaring.
+
+      **Misol:** `49` → `7`, `50` → `butun ildizi yo'q`.
+    solution: |
+      fun ildiz(n: Int): Int? {
+          var i = 0
+          while (i * i < n) i++
+          return if (i * i == n) i else null
+      }
+
+      fun main() {
+          val r = ildiz(readln().toInt())
+          println(if (r == null) "butun ildizi yo'q" else "$r")
+      }
+    tests:
+      - in: "49"
+      - in: "50"
+      - in: "0"
+      - in: "1"
+      - in: "1000000000"
+      - in: "999950884"
+    rules:
+      - re: 'fun\s+ildiz\s*\([^)]*\)\s*:\s*Int\?'
+        must: true
+        msg: "Funksiya `Int?` qaytarsin."
+      - re: 'sqrt'
+        must: false
+        msg: "`sqrt` siz yeching."
+    hints:
+      - "`i` ni 0 dan oshirib boring, toki `i * i < n`. To'xtagach `i * i == n` ni tekshiring."
+      - "0 ning ildizi 0. Buni \"yo'q\" bilan adashtirmang, `null` aynan shu uchun kerak."
+    wrong:
+      - |
+        fun ildiz(n: Int): Int? {
+            var i = 1
+            while (i * i < n) i++
+            return if (i * i == n) i else null
+        }
+
+        fun main() {
+            val r = ildiz(readln().toInt())
+            println(if (r == null) "butun ildizi yo'q" else "$r")
+        }
+
+  - id: second-max
+    title: Ikkinchi o'rin
+    level: 3
+    bonus: true
+    text: |
+      `n` va keyin `n` ta son berilgan, har biri alohida qatorda (1 ≤ n ≤ 1000, sonlar `Int` ga sig'adi). Eng katta qiymatdan **qat'iy kichik** bo'lganlarning eng kattasini chiqaring. Bunday son bo'lmasa — `yo'q`.
+
+      Eng katta va ikkinchi qiymatni `Int?` turidagi o'zgaruvchilarda saqlang: boshida ikkalasi ham noma'lum, ya'ni `null`.
+
+      **Misol:** `4`, `5`, `9`, `9`, `7` → `7`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          var birinchi: Int? = null
+          var ikkinchi: Int? = null
+          repeat(n) {
+              val x = readln().toInt()
+              if (birinchi == null || x > birinchi) {
+                  ikkinchi = birinchi
+                  birinchi = x
+              } else if (x < birinchi && (ikkinchi == null || x > ikkinchi)) {
+                  ikkinchi = x
+              }
+          }
+          println(if (ikkinchi == null) "yo'q" else "$ikkinchi")
+      }
+    explain: |
+      `var birinchi = 0` bilan boshlasak, hamma sonlar manfiy bo'lganda javob noto'g'ri chiqadi. `null` esa "hali hech narsa ko'rmadik" degan holatni halol ifodalaydi.
+    tests:
+      - in: "4\n5\n9\n9\n7"
+      - in: "3\n4\n4\n4"
+      - in: "1\n10"
+      - in: "3\n-5\n-2\n-9"
+      - in: "2\n-2147483648\n0"
+    rules:
+      - re: 'Int\?'
+        must: true
+        msg: "`Int?` turidagi o'zgaruvchidan foydalaning."
+    hints:
+      - "`x > birinchi` bo'lsa: avvalgi birinchi ikkinchi bo'ladi, `x` — birinchi."
+      - "Taqqoslashdan oldin `null` ga tekshiring: `birinchi == null || x > birinchi`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            var a: Int? = null
+            a = 0
+            var b = 0
+            repeat(n) {
+                val x = readln().toInt()
+                if (x > a!!) { b = a!!; a = x } else if (x < a!! && x > b) b = x
+            }
+            println(if (b == 0) "yo'q" else "$b")
+        }

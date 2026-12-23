@@ -1,0 +1,339 @@
+id: kt-m5-exam
+kind: exam
+title: "5-bo'lim imtihoni: Null xavfsizligi"
+minutes: 35
+goals:
+  - "`null`, `?.`, `?:`, `!!`, `let` va smart cast bo'yicha bilimingizni tekshirasiz"
+  - Noto'g'ri kirishda ham qulamaydigan dasturlar yozasiz
+
+blocks:
+  - md: |
+      Haqiqiy hayotda foydalanuvchi har doim kutilgan narsani yozavermaydi. Bu imtihonda dasturlaringiz **har qanday** kirishga tayyor bo'lishi kerak. Har bir qiymat haqida o'zingizdan so'rang: "Bu bo'sh bo'lishi mumkinmi?"
+
+quiz:
+  - choice: "`Int` va `Int?` ning farqi nimada?"
+    options:
+      - "`Int?` kattaroq sonlarni saqlaydi"
+      - "`Int?` da `null` ham bo'lishi mumkin"
+      - "`Int?` faqat musbat sonlar uchun"
+      - "Farqi yo'q"
+    answer: 1
+    why: "`?` — \"yoki qiymat yo'q\" degani."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s: String? = null
+          println(s?.length ?: "bo'sh".length)
+      }
+    options: ["4", "5", "null", "0"]
+    why: "`s?.length` — `null`, shuning uchun o'ng tomon: `bo'sh` — b, o, ', s, h — 5 ta belgi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Int?) = (x ?: 0) + 1
+
+      fun main() {
+          println("${f(null)} ${f(-1)} ${f(9)}")
+      }
+    options: ["1 0 10", "null 0 10", "1 1 10", "0 -1 9"]
+    why: "`null` → 0 + 1. -1 bo'sh emas: -1 + 1 = 0. 9 + 1 = 10."
+
+  - choice: "`val n: Int = readln().toIntOrNull()` nega kompilyatsiya bo'lmaydi?"
+    options:
+      - "`toIntOrNull` degan funksiya yo'q"
+      - "O'ng tomon `Int?`, chap tomon esa bo'sh bo'la olmaydigan `Int`"
+      - "`val` o'rniga `var` kerak"
+      - "`readln` doim `null` qaytaradi"
+    answer: 1
+    why: "`?: 0` qo'shilsa yoki tur `Int?` qilinsa, tuzaladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(s: String?): String {
+          val t = s?.trim() ?: return "A"
+          if (t == "") return "B"
+          return "C"
+      }
+
+      fun main() {
+          println(f(null) + f("   ") + f(" x "))
+      }
+    options: ["ABC", "AAC", "BBC", "ACC"]
+    why: "`null` → erta `return A`. Bo'sh joylar `trim` dan keyin `\"\"` → B. `x` → C."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var k = 0
+          for (s in "1,x,3,,5".split(",")) {
+              s.toIntOrNull()?.let { k += it }
+          }
+          println(k)
+      }
+    options: ["9", "3", "0", "14"]
+    why: "Bo'laklar: `1`, `x`, `3`, bo'sh satr, `5`. Son bo'lganlari qo'shiladi: 1 + 3 + 5 = 9."
+
+  - fill: "Kirish tugaganda sikldan chiqish."
+    code: |
+      fun main() {
+          var k = 0
+          while (true) {
+              readlnOrNull() ?: ___
+              k++
+          }
+          println(k)
+      }
+    answer: [break]
+    why: "`readlnOrNull()` kirish tugaganda `null` qaytaradi, Elvis `break` ni bajaradi."
+
+  - choice: "Qaysi holatda `!!` ishlatish o'rinli?"
+    options:
+      - "Kompilyator xatosini tez yo'qotish uchun"
+      - "Foydalanuvchi kiritgan matnni songa aylantirishda"
+      - "Faqat qiymat bo'sh bo'lishi mumkin emasligi aniq bo'lganda, boshqa yo'l qulay bo'lmasa"
+      - "Har bir nullable o'zgaruvchida"
+    answer: 2
+    why: "`!!` — oxirgi chora. Foydalanuvchi kiritgan narsaga esa hech qachon ishonib bo'lmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Any?): String = when (x) {
+          is String -> "S"
+          is Int -> "I"
+          null -> "N"
+          else -> "?"
+      }
+
+      fun main() {
+          println(f("1") + f("1".toInt()) + f("a".toIntOrNull()) + f(1.0))
+      }
+    options: ["SIN?", "IIN?", "SIN", "SI??"]
+    why: "`\"1\"` — matn, `\"1\".toInt()` — son, `\"a\".toIntOrNull()` — `null`, 1.0 — `Double`, demak `else`."
+
+  - order: "Birinchi manfiy sonni o'qib topadigan, kirish tugasa `null` qaytaradigan funksiya."
+    lines:
+      - "fun manfiy(): Int? {"
+      - "    while (true) {"
+      - "        val q = readlnOrNull() ?: return null"
+      - "        val x = q.toInt()"
+      - "        if (x < 0) return x"
+      - "    }"
+      - "}"
+      - "fun main() {"
+      - "    println(manfiy())"
+      - "}"
+    stdin: "4\n-2\n7"
+    why: "Avval qatorni o'qiymiz (bo'lmasa — `null`), keyin aylantiramiz, keyin tekshiramiz."
+
+tasks:
+  - id: average
+    title: Haqiqiy o'rtacha
+    level: 1
+    text: |
+      Kirish tugaguncha qatorlarni o'qing. Butun son bo'lganlarining o'rtacha qiymatini (butun bo'linma) chiqaring. Birorta ham son bo'lmasa, `son yo'q`.
+
+      `ortacha(yigindi: Int, soni: Int): Int?` funksiyasini yozing: `soni` 0 bo'lsa, `null` qaytarsin.
+    solution: |
+      fun ortacha(yigindi: Int, soni: Int): Int? = if (soni == 0) null else yigindi / soni
+
+      fun main() {
+          var s = 0
+          var k = 0
+          while (true) {
+              val q = readlnOrNull() ?: break
+              val x = q.toIntOrNull() ?: continue
+              s += x
+              k++
+          }
+          println(ortacha(s, k) ?: "son yo'q")
+      }
+    tests:
+      - in: "4\n5\nx\n9"
+      - in: "a\nb"
+      - in: "0\n0"
+      - in: "10"
+    rules:
+      - re: 'fun\s+ortacha\s*\([^)]*\)\s*:\s*Int\?'
+        must: true
+        msg: "`ortacha` funksiyasi `Int?` qaytarsin."
+    hints:
+      - "`println(ortacha(s, k) ?: \"son yo'q\")`"
+    wrong:
+      - |
+        fun ortacha(yigindi: Int, soni: Int): Int? = if (yigindi == 0) null else yigindi / soni
+
+        fun main() {
+            var s = 0
+            var k = 0
+            while (true) {
+                val q = readlnOrNull() ?: break
+                val x = q.toIntOrNull() ?: continue
+                s += x
+                k++
+            }
+            println(ortacha(s, k) ?: "son yo'q")
+        }
+
+  - id: time-parse
+    title: Vaqtni o'qish
+    level: 2
+    text: |
+      Vaqt `HH:MM` ko'rinishida berilishi kerak, lekin foydalanuvchi xato yozishi mumkin. `daqiqa(s: String): Int?` funksiyasi yarim tundan beri o'tgan daqiqalarni, xato bo'lsa `null` qaytarsin. Soat 0–23, daqiqa 0–59, bo'laklar soni aynan 2.
+
+      Ikki qatorda ikkita vaqt berilgan. Ular orasidagi farqni daqiqalarda (musbat) yoki `vaqt xato` ni chiqaring.
+    solution: |
+      fun daqiqa(s: String): Int? {
+          val p = s.split(":")
+          if (p.size != 2) return null
+          val h = p[0].toIntOrNull() ?: return null
+          val m = p[1].toIntOrNull() ?: return null
+          if (h !in 0..23 || m !in 0..59) return null
+          return h * 60 + m
+      }
+
+      fun main() {
+          val a = daqiqa(readln())
+          val b = daqiqa(readln())
+          if (a == null || b == null) {
+              println("vaqt xato")
+          } else {
+              println(if (a > b) a - b else b - a)
+          }
+      }
+    tests:
+      - in: "09:30\n11:05"
+      - in: "23:59\n00:00"
+      - in: "24:00\n10:00"
+      - in: "10:00\n10:60"
+      - in: "10-00\n10:00"
+      - in: "7:5\n07:05"
+      - in: "a:b\n1:1"
+      - in: "1:2:3\n1:2"
+    rules:
+      - re: 'fun\s+daqiqa\s*\([^)]*\)\s*:\s*Int\?'
+        must: true
+        msg: "`daqiqa` funksiyasi `Int?` qaytarsin."
+    hints:
+      - "Har bir bosqichda `?: return null`, oxirida oraliqni tekshiring."
+      - "`if (a == null || b == null) ... else ...`: `else` da ikkalasi ham oddiy `Int`."
+    wrong:
+      - |
+        fun daqiqa(s: String): Int? {
+            val p = s.split(":")
+            if (p.size != 2) return null
+            val h = p[0].toIntOrNull() ?: return null
+            val m = p[1].toIntOrNull() ?: return null
+            return h * 60 + m
+        }
+
+        fun main() {
+            val a = daqiqa(readln())
+            val b = daqiqa(readln())
+            if (a == null || b == null) println("vaqt xato")
+            else println(if (a > b) a - b else b - a)
+        }
+
+  - id: min-positive
+    title: Eng kichik musbat
+    level: 2
+    text: |
+      Bitta qatorda bo'sh joy bilan ajratilgan bo'laklar berilgan, ba'zilari son emas. Butun son bo'lganlari orasidan eng kichik **musbat** sonni chiqaring. Bunday son bo'lmasa — `yo'q`.
+
+      **Misol:** `5 -3 olma 2 8` → `2`.
+    solution: |
+      fun main() {
+          var eng: Int? = null
+          for (b in readln().split(" ")) {
+              val x = b.toIntOrNull() ?: continue
+              if (x > 0 && (eng == null || x < eng)) eng = x
+          }
+          println(eng ?: "yo'q")
+      }
+    tests:
+      - in: "5 -3 olma 2 8"
+      - in: "-1 0 x"
+      - in: "7"
+      - in: "2147483647"
+      - in: "0 3 1 2"
+    rules:
+      - re: 'Int\?'
+        must: true
+        msg: "Eng kichik qiymatni `Int?` da saqlang."
+    hints:
+      - "`split` natijasi ustida `for (b in ...)` bilan yurish mumkin."
+      - "`x > 0 && (eng == null || x < eng)`"
+    wrong:
+      - |
+        fun main() {
+            var eng: Int? = null
+            for (b in readln().split(" ")) {
+                val x = b.toIntOrNull() ?: continue
+                if (eng == null || x < eng) eng = x
+            }
+            println(eng ?: "yo'q")
+        }
+
+  - id: commands
+    title: Bank hisobi
+    level: 3
+    text: |
+      Hisobda 0 so'm bor. Kirish tugaguncha buyruqlar keladi, har biri bitta qatorda:
+
+      - `kirim X` — X so'm qo'shish;
+      - `chiqim X` — X so'm yechish. Mablag' yetmasa, buyruq bajarilmaydi va `mablag' yetmaydi` chiqadi;
+      - `qoldiq` — joriy qoldiqni chiqarish.
+
+      Boshqa har qanday qator (noma'lum buyruq, X yo'q, X musbat butun son emas, ortiqcha so'z) uchun `buyruq xato` chiqaring. Qoldiq `Int` ga sig'adi.
+    solution: |
+      fun summa(qator: String): Int? {
+          val p = qator.split(" ")
+          if (p.size != 2) return null
+          val x = p[1].toIntOrNull() ?: return null
+          return if (x > 0) x else null
+      }
+
+      fun main() {
+          var qoldiq = 0
+          while (true) {
+              val q = readlnOrNull() ?: break
+              if (q == "qoldiq") {
+                  println(qoldiq)
+                  continue
+              }
+              val buyruq = q.split(" ")[0]
+              val x = summa(q)
+              if (x == null || buyruq != "kirim" && buyruq != "chiqim") {
+                  println("buyruq xato")
+              } else if (buyruq == "kirim") {
+                  qoldiq += x
+              } else if (x > qoldiq) {
+                  println("mablag' yetmaydi")
+              } else {
+                  qoldiq -= x
+              }
+          }
+      }
+    explain: |
+      Summani tekshirish alohida `summa` funksiyasida: u yo to'g'ri musbat son, yo `null` qaytaradi. Shuning uchun `main` da bitta `x == null` sharti barcha xato holatlarni qamrab oladi.
+    tests:
+      - in: "kirim 100\nchiqim 30\nqoldiq\nchiqim 100\nqoldiq"
+      - in: "qoldiq\nkirim\nkirim -5\nkirim besh\nyech 5\nkirim 5 6\nqoldiq hozir\nqoldiq"
+      - in: "kirim 50\nchiqim 50\nqoldiq\nchiqim 0\nchiqim 1"
+    hints:
+      - "Qatorni `split(\" \")` qiling va avval `qoldiq` holatini ajrating."
+      - "`toIntOrNull()` va `x > 0` tekshiruvini `Int?` qaytaradigan alohida funksiyaga chiqaring."
+    wrong:
+      - |
+        fun main() {
+            var q = 0
+            while (true) {
+                val p = (readlnOrNull() ?: break).split(" ")
+                val x = if (p.size > 1) p[1].toIntOrNull() else null
+                if (p[0] == "qoldiq") println(q)
+                else if (x == null) println("buyruq xato")
+                else if (p[0] == "kirim") q += x
+                else if (p[0] == "chiqim") { if (x > q) println("mablag' yetmaydi") else q -= x }
+                else println("buyruq xato")
+            }
+        }

@@ -1,0 +1,533 @@
+id: kt-args
+title: Standart va nomli argumentlar, vararg
+minutes: 22
+goals:
+  - Parametrlarga standart qiymat berib, chaqiruvni soddalashtirasiz
+  - Argumentlarni nomi bilan yozib, kodni tushunarli qilasiz
+  - "`vararg` bilan istalgancha argument qabul qiladigan funksiya yozasiz"
+
+blocks:
+  - md: |
+      Ba'zi funksiyalarning parametri ko'p bo'ladi, lekin ko'pchilik hollarda ularning qiymati bir xil. Har safar hammasini yozish zerikarli. Kotlin'da buning ikkita chiroyli yechimi bor: **standart qiymat** va **nomli argument**.
+
+  - callout: life
+    title: Lag'mon buyurtmasi
+    text: |
+      Oshxonada "bitta lag'mon" desangiz, sizga oddiy porsiya, o'rtacha achchiq qilib olib kelishadi. Faqat boshqacha xohlasangiz aytasiz: "bitta lag'mon, **achchiqsiz**". Aytilmagan narsalar uchun standart qiymat bor, o'zgartirmoqchi bo'lganingizni esa nomi bilan aytasiz.
+
+  - md: |
+      ### Standart qiymat
+
+      Parametrdan keyin `= qiymat` yozamiz. Chaqiruvda bu argument berilmasa, standart qiymat ishlatiladi:
+
+  - code: |
+      fun chiziq(uzunlik: Int = 20, belgi: String = "-") {
+          println(belgi.repeat(uzunlik))
+      }
+
+      fun main() {
+          chiziq()
+          chiziq(5)
+          chiziq(5, "*")
+      }
+
+  - scenarios:
+      code: |
+        fun salom(ism: String, matn: String = "Salom", belgi: String = "!") {
+            println("$matn, $ism$belgi")
+        }
+
+        fun main() {
+            when (readln()) {
+                "1" -> salom("Ali")
+                "2" -> salom("Ali", "Xayr")
+                "3" -> salom("Ali", "Qalaysan", "?")
+            }
+        }
+      cases:
+        - label: "salom(\"Ali\")"
+          stdin: "1"
+          note: "`matn` va `belgi` berilmadi, ikkalasi standart: `Salom` va `!`."
+        - label: "salom(\"Ali\", \"Xayr\")"
+          stdin: "2"
+          note: "Ikkinchi argument `matn` ga tushdi, `belgi` hali ham standart."
+        - label: "Hammasi berilgan"
+          stdin: "3"
+          note: "Uchala argument ham berilgan, standart qiymatlar ishlatilmadi."
+    title: Bitta funksiya, uch xil chaqiruv
+
+  - callout: warn
+    title: Standart qiymati yo'q parametr
+    text: |
+      `ism` da standart qiymat yo'q, shuning uchun u **har doim** berilishi shart. `salom()` deb yozsangiz, kompilyator `No value passed for parameter 'ism'` deydi.
+
+  - md: |
+      ### Nomli argument
+
+      `chiziq` da faqat `belgi` ni o'zgartirmoqchimiz, uzunlik standart qolsin. `chiziq("*")` bo'lmaydi, chunki birinchi argument — `uzunlik`. Yechim: argumentni **nomi bilan** yozish.
+
+  - code: |
+      fun chiziq(uzunlik: Int = 20, belgi: String = "-") {
+          println(belgi.repeat(uzunlik))
+      }
+
+      fun main() {
+          chiziq(belgi = "*")
+          chiziq(belgi = "=", uzunlik = 8)
+      }
+
+  - md: |
+      Nomlangan argumentlarni **istalgan tartibda** yozish mumkin. Yana bir foydasi bor: kod o'z-o'zini tushuntiradi. Taqqoslang:
+
+  - compare:
+      - label: Nimani anglatadi?
+        good: false
+        code: |
+          buyurtma("Osh", 2, true, false)
+      - label: Hammasi tushunarli
+        good: true
+        code: |
+          buyurtma("Osh", soni = 2,
+              yetkazish = true, qadoq = false)
+    note: "`true, false` nima ekanini bilish uchun birinchi holatda funksiyaning o'zini ochib ko'rish kerak. Son va `Boolean` argumentlarda nom yozish yaxshi odat."
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun f(a: Int = 1, b: Int = 2, c: Int = 3) {
+            println("$a $b $c")
+        }
+
+        fun main() {
+            f(7, c = 9)
+        }
+      options: ["7 2 9", "7 9 3", "1 2 9", "7 9 9"]
+      why: "7 birinchi parametrga (`a`) tushdi, `c` nomi bilan berildi. `b` berilmadi — standart 2."
+
+  - callout: java
+    text: |
+      Java'da standart qiymat yo'q, shuning uchun bir nomli bir nechta metod yozishga to'g'ri keladi: `chiziq()`, `chiziq(int)`, `chiziq(int, String)`. Kotlin'da bitta funksiya hammasini qoplaydi.
+
+  - md: |
+      ### vararg: istalgancha argument
+
+      `yigindi(1, 2)`, `yigindi(1, 2, 3, 4)`, `yigindi(5)`... Argumentlar soni oldindan noma'lum bo'lsa, parametr oldiga **`vararg`** (inglizcha *variable arguments*, o'zgaruvchan sonli argumentlar) yoziladi:
+
+  - code: |
+      fun yigindi(vararg sonlar: Int): Int {
+          var s = 0
+          for (x in sonlar) {
+              s += x
+          }
+          return s
+      }
+
+      fun main() {
+          println(yigindi(1, 2))
+          println(yigindi(10, 20, 30, 40))
+          println(yigindi())
+      }
+
+  - trace:
+      code: |
+        fun yigindi(vararg sonlar: Int): Int {
+            var s = 0
+            for (x in sonlar) {
+                s += x
+            }
+            return s
+        }
+
+        fun main() {
+            println(yigindi(4, 1, 6))
+        }
+      steps:
+        - line: 10
+          note: "Uchta argument berildi."
+        - line: 1
+          vars: {sonlar: "4, 1, 6"}
+          note: "Hammasi `sonlar` ichiga yig'ildi. U orqali `for` bilan yurish mumkin, xuddi satr belgilari kabi."
+        - line: 2
+          vars: {sonlar: "4, 1, 6", s: "0"}
+        - line: 3
+          vars: {sonlar: "4, 1, 6", s: "0", x: "4"}
+        - line: 4
+          vars: {sonlar: "4, 1, 6", s: "4", x: "4"}
+        - line: 3
+          vars: {sonlar: "4, 1, 6", s: "4", x: "1"}
+        - line: 4
+          vars: {sonlar: "4, 1, 6", s: "5", x: "1"}
+        - line: 3
+          vars: {sonlar: "4, 1, 6", s: "5", x: "6"}
+        - line: 4
+          vars: {sonlar: "4, 1, 6", s: "11", x: "6"}
+        - line: 6
+          vars: {sonlar: "4, 1, 6", s: "11"}
+          note: "Sonlar tugadi, `return 11`."
+        - line: 10
+          out: "11\n"
+    title: Argumentlar bitta parametrga yig'iladi
+
+  - md: |
+      `sonlar.size` — nechta argument berilganini aytadi. Birinchi argument — `sonlar[0]` (hisob noldan, `split` dagi kabi). Oddiy parametr ham kerak bo'lsa, uni `vararg` dan **oldin** yozing:
+
+  - code: |
+      fun baholar(ism: String, vararg baho: Int) {
+          print("$ism (${baho.size} ta baho):")
+          for (b in baho) print(" $b")
+          println()
+      }
+
+      fun main() {
+          baholar("Lola", 5, 4, 5)
+          baholar("Bek", 3)
+      }
+
+  - callout: deep
+    title: println va print ham shunaqami?
+    text: |
+      Yo'q, `println` bitta argument oladi. Lekin ko'p tayyor funksiyalar `vararg` ishlatadi. Masalan, `maxOf(3, 9, 5, 1)` istalgancha son oladi va eng kattasini qaytaradi. `minOf` ham shunday.
+
+  - md: |
+      ### Bir nomli funksiyalar (overload)
+
+      Parametr turlari yoki soni farq qilsa, bir nomli bir nechta funksiya yozish mumkin. Kotlin argumentga qarab kerakligini tanlaydi:
+
+  - code: |
+      fun tur(x: Int) = println("$x — butun son")
+      fun tur(x: String) = println("$x — matn")
+      fun tur(x: Boolean) = println("$x — mantiqiy qiymat")
+
+      fun main() {
+          tur(5)
+          tur("besh")
+          tur(5 > 3)
+      }
+
+  - callout: mistake
+    title: Ikki xil yechimni aralashtirmang
+    text: |
+      Farq faqat ba'zi argumentlar **berilmasligida** bo'lsa, overload emas, standart qiymat ishlating. Overload argument **turi** har xil bo'lganda kerak.
+
+  - md: |
+      ### Xulosa
+
+      - `fun f(x: Int = 10)` — berilmasa, 10.
+      - `f(belgi = "*")` — nomli argument, tartib muhim emas.
+      - `vararg sonlar: Int` — istalgancha argument, `for` bilan aylaniladi, soni — `sonlar.size`.
+      - Bir nomli funksiyalar parametr turlari bilan farqlanadi.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun daraja(asos: Int, korsatkich: Int = 2): Int {
+          var r = 1
+          repeat(korsatkich) { r *= asos }
+          return r
+      }
+
+      fun main() {
+          println(daraja(5))
+          println(daraja(2, 5))
+      }
+    options: ["25\n32", "5\n32", "25\n25", "10\n10"]
+    why: "`daraja(5)` da ko'rsatkich standart 2: 5² = 25. Ikkinchisida 2⁵ = 32."
+
+  - choice: "`fun f(a: Int, b: Int = 5)` uchun qaysi chaqiruv **xato**?"
+    options: ["`f(1)`", "`f(1, 2)`", "`f(b = 3)`", "`f(b = 3, a = 1)`"]
+    answer: 2
+    why: "`f(b = 3)` da `a` berilmagan, uning esa standart qiymati yo'q. Nomli argumentlarda tartib ahamiyatsiz, shuning uchun oxirgisi to'g'ri."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun ayir(a: Int, b: Int) = a - b
+
+      fun main() {
+          println(ayir(b = 10, a = 3))
+      }
+    options: ["-7", "7", "13", "3"]
+    why: "Nomlar bo'yicha: `a` = 3, `b` = 10 → 3 - 10 = -7. Yozilish tartibi emas, nomlar muhim."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(vararg s: String) {
+          println("${s.size} ${s[1]}")
+      }
+
+      fun main() {
+          f("olma", "nok", "uzum")
+      }
+    options: ["3 nok", "3 olma", "2 nok", "3 uzum"]
+    why: "Uchta argument — `size` = 3. Hisob noldan: `s[0]` = olma, `s[1]` = nok."
+
+  - fill: "Istalgancha `Int` qabul qiladigan parametr."
+    code: |
+      fun kopaytma(___ x: Int): Int {
+          var r = 1
+          for (a in x) r *= a
+          return r
+      }
+
+      fun main() {
+          println(kopaytma(2, 3, 4))
+      }
+    answer: [vararg]
+    why: "`vararg` argumentlarni bitta parametrga yig'adi. Natija: 2 · 3 · 4 = 24."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(x: Int) = "son"
+      fun f(x: String) = "matn"
+
+      fun main() {
+          println(f("5") + " " + f(5))
+      }
+    options: ["matn son", "son matn", "son son", "matn matn"]
+    why: "`\"5\"` — `String`, shuning uchun ikkinchi `f`. 5 — `Int`, birinchisi."
+
+  - choice: "`fun reklama(matn: String, marta: Int = 1)` ni faqat `marta` ni 3 qilib, matn `Chegirma!` bilan eng tushunarli chaqirish qaysi?"
+    options:
+      - "`reklama(3, \"Chegirma!\")`"
+      - "`reklama(\"Chegirma!\", marta = 3)`"
+      - "`reklama(marta: 3, \"Chegirma!\")`"
+      - "`reklama(\"Chegirma!\" 3)`"
+    answer: 1
+    why: "Nom 3 nimani anglatishini darhol ko'rsatadi. Birinchisida turlar mos emas, qolganlarida yozuv xato (`:` emas, `=`)."
+
+tasks:
+  - id: repeat-text
+    title: Takrorlangan matn
+    level: 1
+    text: |
+      `yoz(matn: String, marta: Int = 1)` funksiyasini yozing: matnni `marta` marta, har birini alohida qatorda chiqarsin.
+
+      Kirishning birinchi qatorida matn, ikkinchisida son bor. Avval `yoz` ni **faqat matn** bilan, keyin **matn va son** bilan chaqiring.
+
+      **Misol:** `Hey` va `2` → `Hey` uch qatorda (1 + 2).
+    solution: |
+      fun yoz(matn: String, marta: Int = 1) {
+          repeat(marta) { println(matn) }
+      }
+
+      fun main() {
+          val m = readln()
+          val n = readln().toInt()
+          yoz(m)
+          yoz(m, n)
+      }
+    tests:
+      - in: "Hey\n2"
+      - in: "Kotlin\n1"
+      - in: "Non\n5"
+    rules:
+      - re: 'marta\s*:\s*Int\s*=\s*1'
+        must: true
+        msg: "`marta` parametriga standart qiymat bering: `marta: Int = 1`."
+    hints:
+      - "`fun yoz(matn: String, marta: Int = 1) { repeat(marta) { println(matn) } }`"
+    wrong:
+      - |
+        fun yoz(matn: String, marta: Int = 1) {
+            repeat(marta) { println(matn) }
+        }
+
+        fun main() {
+            val m = readln()
+            val n = readln().toInt()
+            yoz(m, n)
+        }
+
+  - id: price
+    title: Chek
+    level: 1
+    text: |
+      `narx(summa: Int, chegirma: Int = 0): Int` funksiyasini yozing: `chegirma` foizini ayirib, to'lanadigan summani qaytarsin (`summa - summa * chegirma / 100`).
+
+      Kirishda bitta qatorda bir yoki ikki son bor: `50000` yoki `50000 10`. Bitta bo'lsa, chegirmasiz chaqiring.
+
+      `summa` 1 dan 10 000 000 gacha, `chegirma` 0 dan 100 gacha.
+    solution: |
+      fun narx(summa: Int, chegirma: Int = 0) = summa - summa * chegirma / 100
+
+      fun main() {
+          val p = readln().split(" ")
+          if (p.size == 1) {
+              println(narx(p[0].toInt()))
+          } else {
+              println(narx(p[0].toInt(), p[1].toInt()))
+          }
+      }
+    tests:
+      - in: "50000"
+      - in: "50000 10"
+      - in: "999 50"
+      - in: "10000000 100"
+    rules:
+      - re: 'chegirma\s*:\s*Int\s*=\s*0'
+        must: true
+        msg: "`chegirma` ning standart qiymati 0 bo'lsin."
+    hints:
+      - "`split` natijasida nechta bo'lak borligi: `p.size`."
+      - "`if (p.size == 1) println(narx(p[0].toInt())) else ...`"
+    wrong:
+      - |
+        fun narx(summa: Int, chegirma: Int = 0) = summa - chegirma
+
+        fun main() {
+            val p = readln().split(" ")
+            if (p.size == 1) println(narx(p[0].toInt()))
+            else println(narx(p[0].toInt(), p[1].toInt()))
+        }
+
+  - id: vararg-max
+    title: Eng kattasi
+    level: 2
+    text: |
+      `engKatta(vararg x: Int): Int` funksiyasini yozing (tayyor `maxOf` va `max()` siz). Kamida bitta argument beriladi deb hisoblang.
+
+      Kirishda bitta qatorda **uchta** butun son bor. Ikki qatorda chiqaring: uchalasining eng kattasi, so'ng birinchi ikkitasining eng kattasi.
+    solution: |
+      fun engKatta(vararg x: Int): Int {
+          var m = x[0]
+          for (a in x) {
+              if (a > m) m = a
+          }
+          return m
+      }
+
+      fun main() {
+          val p = readln().split(" ")
+          val a = p[0].toInt()
+          val b = p[1].toInt()
+          val c = p[2].toInt()
+          println(engKatta(a, b, c))
+          println(engKatta(a, b))
+      }
+    tests:
+      - in: "3 8 5"
+      - in: "-5 -2 -9"
+      - in: "1 2 3"
+      - in: "7 7 7"
+    rules:
+      - re: 'vararg'
+        must: true
+        msg: "`vararg` parametr ishlating."
+      - re: 'maxOf|\.max\b|coerce'
+        must: false
+        msg: "Tayyor `maxOf` / `max()` siz yeching."
+    hints:
+      - "Boshlang'ich qiymat 0 emas, `x[0]` bo'lsin. Sonlar manfiy bo'lishi mumkin."
+    wrong:
+      - |
+        fun engKatta(vararg x: Int): Int {
+            var m = 0
+            for (a in x) if (a > m) m = a
+            return m
+        }
+
+        fun main() {
+            val p = readln().split(" ")
+            println(engKatta(p[0].toInt(), p[1].toInt(), p[2].toInt()))
+            println(engKatta(p[0].toInt(), p[1].toInt()))
+        }
+
+  - id: box
+    title: Sozlanadigan to'rtburchak
+    level: 2
+    text: |
+      `quti(eni: Int, boyi: Int = 3, belgi: Char = '#', ichi: Char = ' ')` funksiyasini yozing: chetlari `belgi`, ichi `ichi` bilan to'ldirilgan to'rtburchak chizsin.
+
+      `main` da `eni` ni o'qing (2 ≤ eni ≤ 30) va uch marta chaqiring:
+      1. faqat `eni` bilan;
+      2. `eni` va `ichi = '.'` bilan;
+      3. `eni`, `belgi = '*'` va `boyi = 2` bilan.
+
+      **Misol:** `4` →
+
+      ```
+      ####
+      #  #
+      ####
+      ####
+      #..#
+      ####
+      ****
+      ****
+      ```
+    solution: |
+      fun quti(eni: Int, boyi: Int = 3, belgi: Char = '#', ichi: Char = ' ') {
+          for (i in 1..boyi) {
+              for (j in 1..eni) {
+                  val chet = i == 1 || i == boyi || j == 1 || j == eni
+                  print(if (chet) belgi else ichi)
+              }
+              println()
+          }
+      }
+
+      fun main() {
+          val n = readln().toInt()
+          quti(n)
+          quti(n, ichi = '.')
+          quti(n, belgi = '*', boyi = 2)
+      }
+    tests:
+      - in: "4"
+      - in: "2"
+      - in: "9"
+    rules:
+      - re: 'ichi\s*='
+        must: true
+        msg: "Ikkinchi chaqiruvda nomli argument ishlating: `ichi = '.'`."
+    hints:
+      - "Katak chetda: `i == 1 || i == boyi || j == 1 || j == eni`."
+      - "`quti(n, belgi = '*', boyi = 2)`: nomli argumentlar tartibi ahamiyatsiz."
+
+  - id: overload
+    title: Ikki xil yuza
+    level: 3
+    bonus: true
+    text: |
+      Ikkita bir nomli funksiya yozing: `yuza(a: Int): Int` — kvadrat yuzasi, `yuza(a: Int, b: Int): Int` — to'rtburchak yuzasi.
+
+      **Kirish:** birinchi qatorda `n` (1 ≤ n ≤ 100), keyin `n` ta qator, har birida bitta yoki ikkita son (1 dan 1000 gacha). Barcha shakllar yuzalarining **yig'indisini** chiqaring.
+
+      **Misol:** `3`, `5`, `2 3`, `1` → 25 + 6 + 1 = `32`.
+    solution: |
+      fun yuza(a: Int) = a * a
+
+      fun yuza(a: Int, b: Int) = a * b
+
+      fun main() {
+          val n = readln().toInt()
+          var s = 0
+          repeat(n) {
+              val p = readln().split(" ")
+              s += if (p.size == 1) yuza(p[0].toInt()) else yuza(p[0].toInt(), p[1].toInt())
+          }
+          println(s)
+      }
+    tests:
+      - in: "3\n5\n2 3\n1"
+      - in: "1\n1000"
+      - in: "2\n1000 1000\n7 1"
+    rules:
+      - re: '(fun\s+yuza\b[\s\S]*){2}'
+        must: true
+        msg: "Ikkita `yuza` funksiyasini yozing."
+    hints:
+      - "`p.size` 1 bo'lsa, birinchi funksiya, 2 bo'lsa, ikkinchisi chaqiriladi."
+    wrong:
+      - |
+        fun yuza(a: Int) = a
+        fun yuza(a: Int, b: Int) = a * b
+
+        fun main() {
+            val n = readln().toInt()
+            var s = 0
+            repeat(n) {
+                val p = readln().split(" ")
+                s += if (p.size == 1) yuza(p[0].toInt()) else yuza(p[0].toInt(), p[1].toInt())
+            }
+            println(s)
+        }

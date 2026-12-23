@@ -8,8 +8,8 @@
   "tagline": "Zamonaviy, qisqa va xavfsiz til. Android ilovalar, serverlar va algoritmlar uchun. Noldan boshlab, mutaxassis darajasigacha.",
   "available": true,
   "modules": 16,
-  "lessons": 16,
-  "tasks": 118
+  "lessons": 23,
+  "tasks": 165
  },
  {
   "id": "java",
