@@ -207,7 +207,7 @@ blocks:
           note: "1 tub son hisoblanmaydi — bayroq boshidanoq `false`."
 
   - callout: deep
-    title: Nega `i * i <= n`?
+    title: Nega i * i <= n?
     text: |
       Agar `n = a · b` bo'lsa, ko'paytuvchilardan biri albatta `√n` dan oshmaydi. Shuning uchun bo'luvchini faqat `√n` gacha qidirish yetarli. Bir milliard uchun bu 1 000 000 000 o'rniga atigi ~31 623 tekshiruv demak — ming baravar tezroq!
 

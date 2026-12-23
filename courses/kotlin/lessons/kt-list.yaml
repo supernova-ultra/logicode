@@ -1,0 +1,591 @@
+id: kt-list
+title: Ro'yxatlar — List va MutableList
+minutes: 30
+goals:
+  - "`List` va `MutableList` farqini va massivdan nimasi bilan ajralishini tushunasiz"
+  - Ro'yxatga element qo'shish, o'chirish va qidirishni o'rganasiz
+  - Bir qatordagi sonlarni bitta satr kod bilan ro'yxatga aylantirasiz
+
+blocks:
+  - md: |
+      Massivning bitta noqulay tomoni bor: hajmi **o'zgarmaydi**. Xaridlar ro'yxatiga yana bitta narsa qo'shmoqchimiz, lekin nechta bo'lishini oldindan bilmaymiz. Bunday holatda **ro'yxat** ishlatiladi: u kerak bo'lganda o'zi uzayadi va qisqaradi.
+
+  - img: train.webp
+    caption: Ro'yxat — poyezd. Oxiriga yangi vagon ulash ham, o'rtadan bittasini chiqarish ham mumkin.
+
+  - callout: life
+    title: Do'konga ro'yxat
+    text: |
+      Qog'ozga "non, sut, tuxum" deb yozdingiz. Yo'lda onangiz qo'ng'iroq qildi: "Choy ham ol." Oxiriga qo'shdingiz. Nonni oldingiz — o'chirdingiz. Bu `MutableList`. Muzlatkichga yopishtirilgan **chop etilgan** retsept esa faqat o'qish uchun. Bu `List`.
+
+  - md: |
+      ### Ikki xil ro'yxat
+
+      | | O'qish | O'zgartirish |
+      |---|---|---|
+      | `listOf(...)` → `List` | ha | **yo'q** |
+      | `mutableListOf(...)` → `MutableList` | ha | ha |
+
+      *Mutable* — "o'zgaruvchan" degani.
+
+  - code: |
+      fun main() {
+          val ranglar = listOf("qizil", "sariq", "yashil")
+          println(ranglar[0])
+          println(ranglar.size)
+          println(ranglar)
+
+          val xarid = mutableListOf("non", "sut")
+          xarid.add("choy")
+          xarid[0] = "patir"
+          println(xarid)
+      }
+
+  - md: |
+      Massivdan farqi: `println(royxat)` elementlarni chiroyli chiqaradi: `[patir, sut, choy]`. Indekslar xuddi massivdagi kabi noldan boshlanadi.
+
+  - trace:
+      code: |
+        fun main() {
+            val x = mutableListOf("non", "sut")
+            x.add("choy")
+            x.add(0, "guruch")
+            x.remove("sut")
+            x.removeAt(0)
+            println(x)
+        }
+      steps:
+        - line: 2
+          vars: {x: "[non, sut]"}
+        - line: 3
+          vars: {x: "[non, sut, >choy]"}
+          note: "`add(qiymat)` — oxiriga qo'shadi. Ro'yxat o'zi uzaydi."
+        - line: 4
+          vars: {x: "[>guruch, non, sut, choy]"}
+          note: "`add(indeks, qiymat)` — ko'rsatilgan joyga. Qolganlari bittadan o'ngga surildi."
+        - line: 5
+          vars: {x: "[guruch, non, choy]"}
+          note: "`remove(qiymat)` — shu **qiymatga** teng birinchi elementni o'chiradi."
+        - line: 6
+          vars: {x: "[non, choy]"}
+          note: "`removeAt(indeks)` — shu **o'rindagi** elementni o'chiradi. Qolganlari chapga surildi, indekslar o'zgardi."
+        - line: 7
+          out: "[non, choy]\n"
+    title: Qo'shish va o'chirish
+
+  - callout: mistake
+    title: "Sonlar ro'yxatida remove va removeAt"
+    text: |
+      `val a = mutableListOf(10, 20, 30)` bo'lsa, `a.remove(1)` — "**qiymati** 1 bo'lganni o'chir". Bunday element yo'q, ro'yxat o'zgarmaydi. `a.removeAt(1)` esa — "**1-o'rindagini** o'chir", ya'ni 20 ni.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = mutableListOf(3, 1, 2)
+            a.remove(1)
+            a.add(5)
+            a.removeAt(0)
+            println(a)
+        }
+      options: ["[2, 5]", "[3, 5]", "[1, 5]", "[3, 2]"]
+      why: "`remove(1)` 1 qiymatini o'chirdi: [3, 2]. `add(5)`: [3, 2, 5]. `removeAt(0)` birinchi o'rindagi 3 ni o'chirdi."
+
+  - callout: warn
+    title: Nega doim MutableList ishlatmaymiz?
+    text: |
+      O'zgarmas ro'yxatni hech kim tasodifan buzib qo'ymaydi. Bu `val` va `var` bilan bir xil fikr: **avval `listOf`**, o'zgartirish kerak bo'lsagina `mutableListOf`. `listOf` natijasiga `add` yozsangiz, kompilyator `Unresolved reference 'add'` deydi.
+
+  - md: |
+      ### Bo'sh ro'yxatdan boshlash
+
+      Ko'pincha ro'yxat bo'sh boshlanib, sekin-asta to'ladi. Bo'sh ro'yxatda element yo'q, shuning uchun Kotlin turini taxmin qila olmaydi. Uni burchak qavsda aytamiz: `mutableListOf<Int>()` — "butun sonlar ro'yxati".
+
+  - code: |
+      fun boluvchilar(n: Int): List<Int> {
+          val r = mutableListOf<Int>()
+          for (d in 1..n) {
+              if (n % d == 0) r.add(d)
+          }
+          return r
+      }
+
+      fun main() {
+          println(boluvchilar(12))
+          println(boluvchilar(7).size)
+      }
+
+  - md: |
+      Funksiya tashqariga `List<Int>` qaytaryapti: ichkarida o'zgartiramiz, tashqarida esa faqat o'qiladi. Yaxshi odat.
+
+      ### Aylanib chiqish
+
+      Massivdagi usullarning hammasi ishlaydi. Yana bittasi — `withIndex()`: o'rin va qiymatni **birga** beradi:
+
+  - code: |
+      fun main() {
+          val ism = listOf("Ali", "Bek", "Lola")
+
+          for (x in ism) print("$x ")
+          println()
+
+          for ((i, x) in ism.withIndex()) {
+              println("${i + 1}. $x")
+          }
+      }
+
+  - md: |
+      ### Bitta qatordagi sonlarni o'qish
+
+      `split(" ")` sizga tanish. Endi aniq aytish mumkin: u **satrlar ro'yxatini**, `List<String>` ni qaytaradi. Uni sonlar ro'yxatiga aylantirish uchun `map` bor:
+
+  - code: |
+      fun main() {
+          val a = readln().split(" ").map { it.toInt() }
+          println(a)
+          println(a.sum())
+      }
+    stdin: "4 10 6"
+
+  - flow:
+      - {icon: keyboard, title: "readln()", text: "Bitta satr: `\"4 10 6\"`."}
+      - {icon: split, title: "split", text: "Uchta satr: `[\"4\", \"10\", \"6\"]`. Ular hali matn, qo'shib bo'lmaydi."}
+      - {icon: repeat, title: "map", text: "Har bir element uchun blok bajariladi. `it` — navbatdagi element: `it.toInt()`."}
+      - {icon: check, title: "List<Int>", text: "Sonlar ro'yxati: `[4, 10, 6]`."}
+    title: Satrdan sonlar ro'yxatigacha
+
+  - callout: tip
+    text: |
+      `readln().split(" ").map { it.toInt() }` — algoritm masalalarida eng ko'p yoziladigan qator. Hozircha uni tayyor ibora sifatida eslab qoling. `map` va uning oilasini 8-bo'limda chuqur o'rganamiz. Massiv kerak bo'lsa, oxiriga `.toIntArray()` qo'shing.
+
+  - md: |
+      ### Foydali funksiyalar
+
+  - code: |
+      fun main() {
+          val a = listOf(4, 9, 2, 9)
+          println(a.first())
+          println(a.last())
+          println(a.max())
+          println(9 in a)
+          println(a.indexOf(9))
+          println(a.count { it == 9 })
+          println(a.sorted())
+          println(a.sortedDescending())
+          println(a.reversed())
+          println(a.take(2))
+          println(a.drop(1))
+          println(a.isEmpty())
+          println(a)
+      }
+
+  - md: |
+      Oxirgi qatorga qarang: `a` o'zgarmagan. `sorted()`, `reversed()`, `take()`, `drop()` **yangi ro'yxat** qaytaradi.
+
+  - compare:
+      - label: "sorted() — yangi ro'yxat"
+        good: true
+        code: |
+          val a = mutableListOf(3, 1, 2)
+          val b = a.sorted()
+          // a: [3, 1, 2]
+          // b: [1, 2, 3]
+      - label: "sort() — o'zini o'zgartiradi"
+        good: true
+        code: |
+          val a = mutableListOf(3, 1, 2)
+          a.sort()
+          // a: [1, 2, 3]
+    note: "Ikkalasi ham to'g'ri, vazifasi boshqa. Nomi `-ed` bilan tugasa (\"tartiblangan\"), yangi ro'yxat qaytadi. Buyruq shaklida bo'lsa (\"tartibla\"), ro'yxatning o'zi o'zgaradi. `reversed()` va `reverse()` ham shunday."
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = mutableListOf(3, 1, 2)
+            a.sorted()
+            println(a)
+        }
+      options: ["[3, 1, 2]", "[1, 2, 3]", "[3, 2, 1]", "[]"]
+      why: "`sorted()` yangi ro'yxat qaytardi, lekin uni hech qayerga saqlamadik. `a` o'zgarmagan. Satrdagi `uppercase()` bilan ham shunday bo'lgan edi."
+
+  - md: |
+      ### Aylanayotgan ro'yxatni o'zgartirmang
+
+  - code: |
+      fun main() {
+          val a = mutableListOf(1, 2, 3, 4)
+          for (x in a) {
+              if (x % 2 == 0) a.remove(x)
+          }
+          println(a)
+      }
+    error: true
+    title: Bu dastur ishlayotganda to'xtaydi
+
+  - md: |
+      `for` ro'yxat bo'ylab yurayotganda uning ostidan elementni olib qo'ydik. Kotlin `ConcurrentModificationException` bilan to'xtaydi. To'g'ri yo'l — shart bo'yicha o'chiradigan tayyor funksiya:
+
+  - code: |
+      fun main() {
+          val a = mutableListOf(1, 2, 3, 4)
+          a.removeAll { it % 2 == 0 }
+          println(a)
+      }
+
+  - callout: deep
+    title: Boshidan o'chirish nega sekin?
+    text: |
+      `removeAt(0)` yoki `add(0, x)` da **hamma** element bittadan suriladi. 100 000 elementli ro'yxatda buni 100 000 marta qilsangiz, 5 milliard surish bo'ladi. Oxiriga qo'shish va oxiridan o'chirish esa darhol bajariladi. Shuning uchun imkon bo'lsa, ro'yxatning **oxiri** bilan ishlang.
+
+  - callout: java
+    text: |
+      `mutableListOf()` ortida Java'ning `ArrayList` klassi turadi. Java'da `list.get(0)` va `list.set(0, x)` yoziladi, Kotlin'da esa massivdagi kabi `list[0]` va `list[0] = x`.
+
+  - md: |
+      ### Xulosa
+
+      - `listOf` — faqat o'qish, `mutableListOf` — o'zgartirish ham mumkin. Bo'shi: `mutableListOf<Int>()`.
+      - `add(x)`, `add(i, x)`, `remove(qiymat)`, `removeAt(indeks)`, `removeAll { shart }`.
+      - `for ((i, x) in a.withIndex())` — o'rin va qiymat birga.
+      - `readln().split(" ").map { it.toInt() }` — bir qatordagi sonlar.
+      - `sorted()` yangi ro'yxat, `sort()` o'zini tartiblaydi.
+
+quiz:
+  - choice: "Hajmi oldindan noma'lum, sekin-asta to'ladigan sonlar uchun nima mos?"
+    options: ["`IntArray(100)`", "`listOf<Int>()`", "`mutableListOf<Int>()`", "`val a = 0`"]
+    answer: 2
+    why: "`mutableListOf` kerak bo'lganda o'zi uzayadi. `listOf` ga qo'shib bo'lmaydi, massiv hajmi esa o'zgarmaydi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = mutableListOf(5, 6, 7)
+          a.add(1, 9)
+          println(a[2])
+      }
+    options: ["6", "9", "7", "5"]
+    why: "9 1-o'ringa kirdi, qolganlari surildi: [5, 9, 6, 7]. 2-indeksda 6."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = "3 5 2".split(" ")
+          println(a[0] + a[1])
+      }
+    options: ["35", "8", "3 5", "Xato beradi"]
+    why: "`split` satrlar qaytaradi. `\"3\" + \"5\"` — matnlarni ulash: `35`. Qo'shish uchun `map { it.toInt() }` kerak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = listOf(1, 2, 3, 4, 5)
+          println(a.drop(1).take(3))
+      }
+    options: ["[2, 3, 4]", "[1, 2, 3]", "[3, 4, 5]", "[2, 3, 4, 5]"]
+    why: "`drop(1)` birinchisini tashlaydi: [2, 3, 4, 5]. `take(3)` boshidan uchtasini oladi."
+
+  - choice: "`val a = listOf(1, 2)` dan keyin `a.add(3)` nima qiladi?"
+    options:
+      - "Ro'yxat [1, 2, 3] bo'ladi"
+      - "Kompilyatsiya xatosi: `List` da `add` yo'q"
+      - "Yangi ro'yxat qaytaradi"
+      - "Hech narsa bo'lmaydi"
+    answer: 1
+    why: "`listOf` faqat o'qiladigan ro'yxat beradi. O'zgartirish uchun `mutableListOf`."
+
+  - fill: "O'rin va qiymatni birga olish."
+    code: |
+      fun main() {
+          val a = listOf("x", "y")
+          for ((i, s) in a.___()) {
+              println("$i $s")
+          }
+      }
+    answer: [withIndex]
+    why: "`withIndex()` har qadamda (indeks, qiymat) juftligini beradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = mutableListOf(4, 8, 4)
+          a.remove(4)
+          println(a)
+      }
+    options: ["[8, 4]", "[8]", "[4, 8]", "[4, 8, 4]"]
+    why: "`remove` faqat **birinchi** uchraganini o'chiradi. Hammasini o'chirish — `removeAll { it == 4 }`."
+
+  - order: "Musbat sonlarni yangi ro'yxatga yig'ish."
+    lines:
+      - "fun main() {"
+      - "    val a = listOf(3, -1, 7)"
+      - "    val r = mutableListOf<Int>()"
+      - "    for (x in a) {"
+      - "        if (x > 0) r.add(x)"
+      - "    }"
+      - "    println(r)"
+      - "}"
+    why: "Bo'sh ro'yxat sikldan oldin yaratiladi, har mos element qo'shib boriladi."
+
+tasks:
+  - id: sum-line
+    title: Bir qatordagi yig'indi
+    level: 1
+    text: |
+      Bitta qatorda bo'sh joy bilan ajratilgan butun sonlar bor (kamida bitta, soni aytilmagan). Ularning **sonini** va **yig'indisini** bo'sh joy bilan ajratib chiqaring.
+
+      **Misol:** `4 10 6` → `3 20`.
+    solution: |
+      fun main() {
+          val a = readln().split(" ").map { it.toInt() }
+          println("${a.size} ${a.sum()}")
+      }
+    tests:
+      - in: "4 10 6"
+      - in: "7"
+      - in: "-5 5 0 0"
+    hints:
+      - "`val a = readln().split(\" \").map { it.toInt() }`"
+      - "`a.size` va `a.sum()`."
+
+  - id: evens
+    title: Juftlar va toqlar
+    level: 1
+    text: |
+      Bir qatorda butun sonlar berilgan. Birinchi qatorda juftlarini, ikkinchisida toqlarini chiqaring. Tartib saqlansin. Bo'sh bo'lsa, `-` chiqaring.
+
+      **Misol:** `4 7 1 8` → `4 8` va `7 1`.
+    solution: |
+      fun chiqar(a: List<Int>) {
+          println(if (a.isEmpty()) "-" else a.joinToString(" "))
+      }
+
+      fun main() {
+          val juft = mutableListOf<Int>()
+          val toq = mutableListOf<Int>()
+          for (s in readln().split(" ")) {
+              val x = s.toInt()
+              if (x % 2 == 0) juft.add(x) else toq.add(x)
+          }
+          chiqar(juft)
+          chiqar(toq)
+      }
+    tests:
+      - in: "4 7 1 8"
+      - in: "2 2 2"
+      - in: "-3"
+      - in: "0 -1 -2 5"
+    hints:
+      - "Ikkita bo'sh ro'yxat yarating: `mutableListOf<Int>()`."
+      - "Ro'yxat bo'shligini `isEmpty()` bilan tekshiring."
+      - "Manfiy toq sonda `x % 2` = -1. Shuning uchun `x % 2 == 0` ni tekshirish ishonchliroq."
+    wrong:
+      - |
+        fun main() {
+            val juft = mutableListOf<Int>()
+            val toq = mutableListOf<Int>()
+            for (s in readln().split(" ")) {
+                val x = s.toInt()
+                if (x % 2 == 1) toq.add(x) else juft.add(x)
+            }
+            println(if (juft.isEmpty()) "-" else juft.joinToString(" "))
+            println(if (toq.isEmpty()) "-" else toq.joinToString(" "))
+        }
+
+  - id: todo
+    title: Vazifalar ro'yxati
+    level: 2
+    text: |
+      Kirish tugaguncha buyruqlar keladi:
+
+      - `+ matn` — ro'yxat oxiriga vazifa qo'shish (matn — bitta so'z);
+      - `- raqam` — shu raqamli vazifani o'chirish. Raqamlar **1 dan** boshlanadi. Bunday raqam bo'lmasa, `yo'q` chiqsin.
+
+      Oxirida qolgan vazifalarni `1. matn` ko'rinishida chiqaring. Ro'yxat bo'sh bo'lsa, `hammasi bajarildi`.
+    solution: |
+      fun main() {
+          val ish = mutableListOf<String>()
+          while (true) {
+              val q = readlnOrNull() ?: break
+              val p = q.split(" ")
+              if (p[0] == "+") {
+                  ish.add(p[1])
+              } else {
+                  val i = p[1].toInt() - 1
+                  if (i in ish.indices) ish.removeAt(i) else println("yo'q")
+              }
+          }
+          if (ish.isEmpty()) println("hammasi bajarildi")
+          for ((i, x) in ish.withIndex()) {
+              println("${i + 1}. $x")
+          }
+      }
+    tests:
+      - in: "+ dars\n+ non\n+ sport\n- 2"
+      - in: "+ a\n- 1"
+      - in: "+ a\n+ b\n- 3\n- 0\n- 1\n- 1\n- 1"
+      - in: "+ bir\n+ ikki\n+ uch\n+ tort\n- 1\n- 1"
+    hints:
+      - "Foydalanuvchi raqami 1 dan, indeks 0 dan: `val i = p[1].toInt() - 1`."
+      - "`if (i in ish.indices)` — bunday o'rin bormi?"
+    wrong:
+      - |
+        fun main() {
+            val ish = mutableListOf<String>()
+            while (true) {
+                val p = (readlnOrNull() ?: break).split(" ")
+                if (p[0] == "+") ish.add(p[1])
+                else {
+                    val i = p[1].toInt() - 1
+                    if (i < ish.size && i >= 0) ish.removeAt(i)
+                }
+            }
+            if (ish.isEmpty()) println("hammasi bajarildi")
+            for ((i, x) in ish.withIndex()) println("${i + 1}. $x")
+        }
+
+  - id: median
+    title: Mediana
+    level: 2
+    text: |
+      **Mediana** — sonlar tartiblanganda o'rtada turgan qiymat. Sonlar soni juft bo'lsa, o'rtadagi ikkitasining o'rtachasi.
+
+      Bir qatorda butun sonlar berilgan. Medianani `Double` ko'rinishida chiqaring.
+
+      **Misol:** `7 1 3` → `3.0`. `4 1 3 2` → tartibda 1 2 3 4 → `2.5`.
+    solution: |
+      fun main() {
+          val a = readln().split(" ").map { it.toInt() }.sorted()
+          val m = a.size / 2
+          if (a.size % 2 == 1) {
+              println(a[m].toDouble())
+          } else {
+              println((a[m - 1] + a[m]) / 2.0)
+          }
+      }
+    tests:
+      - in: "7 1 3"
+      - in: "4 1 3 2"
+      - in: "5"
+      - in: "10 -10"
+      - in: "9 9 1 1 1"
+    hints:
+      - "Avval `.sorted()`."
+      - "5 ta elementda o'rtadagi indeks 2, ya'ni `size / 2`. 4 tada o'rtadagilar — 1 va 2-indekslar."
+      - "Butun bo'linish bo'lib qolmasligi uchun `/ 2.0`."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ").map { it.toInt() }
+            val m = a.size / 2
+            if (a.size % 2 == 1) println(a[m].toDouble())
+            else println((a[m - 1] + a[m]) / 2.0)
+        }
+      - |
+        fun main() {
+            val a = readln().split(" ").map { it.toInt() }.sorted()
+            val m = a.size / 2
+            if (a.size % 2 == 1) println(a[m].toDouble())
+            else println(((a[m - 1] + a[m]) / 2).toDouble())
+        }
+
+  - id: merge
+    title: Ikki navbatni birlashtirish
+    level: 3
+    text: |
+      Ikki qatorda o'sish tartibida **tartiblangan** sonlar berilgan. Ularni bitta tartiblangan ro'yxatga birlashtiring. `sort` / `sorted` ishlatmang.
+
+      **Misol:** `1 4 9` va `2 3 10 12` → `1 2 3 4 9 10 12`.
+    solution: |
+      fun main() {
+          val a = readln().split(" ").map { it.toInt() }
+          val b = readln().split(" ").map { it.toInt() }
+          val r = mutableListOf<Int>()
+          var i = 0
+          var j = 0
+          while (i < a.size || j < b.size) {
+              if (j == b.size || i < a.size && a[i] <= b[j]) {
+                  r.add(a[i])
+                  i++
+              } else {
+                  r.add(b[j])
+                  j++
+              }
+          }
+          println(r.joinToString(" "))
+      }
+    explain: |
+      Ikki navbatning boshida turganlarni solishtirib, kichigini olamiz va o'sha navbatni bir qadam suramiz. Bittasi tugasa (`j == b.size`), qolganini ikkinchisidan olamiz. Har bir element bir marta ko'riladi. Bu — mashhur *merge sort* algoritmining yuragi.
+    tests:
+      - in: "1 4 9\n2 3 10 12"
+      - in: "1\n2"
+      - in: "5 6 7\n1 2"
+      - in: "1 1 2\n1 2 2"
+      - in: "-5 0\n-7 -5 3"
+    rules:
+      - re: '\bsort'
+        must: false
+        msg: "Tayyor tartiblashsiz yeching."
+    hints:
+      - "Ikkita indeks: `i` — birinchi, `j` — ikkinchi ro'yxat uchun."
+      - "`while (i < a.size && j < b.size)` da kichigini oling, keyin qolganlarini qo'shib chiqing."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ").map { it.toInt() }
+            val b = readln().split(" ").map { it.toInt() }
+            val r = mutableListOf<Int>()
+            var i = 0
+            var j = 0
+            while (i < a.size && j < b.size) {
+                if (a[i] <= b[j]) { r.add(a[i]); i++ } else { r.add(b[j]); j++ }
+            }
+            println(r.joinToString(" "))
+        }
+
+  - id: josephus
+    title: Doiradagi sanoq
+    level: 3
+    bonus: true
+    text: |
+      `n` ta bola (1 dan `n` gacha raqamlangan) doira bo'lib turibdi. 1-boladan boshlab sanaladi, har `k`-bola doiradan chiqadi va sanoq undan keyingisidan davom etadi. Oxirida kim qoladi?
+
+      Bitta qatorda `n` va `k` (1 ≤ n, k ≤ 1000).
+
+      **Misol:** `5 2` → chiqish tartibi 2, 4, 1, 5 → qoladi `3`.
+    solution: |
+      fun main() {
+          val p = readln().split(" ").map { it.toInt() }
+          val k = p[1]
+          val bola = mutableListOf<Int>()
+          for (x in 1..p[0]) bola.add(x)
+          var i = 0
+          while (bola.size > 1) {
+              i = (i + k - 1) % bola.size
+              bola.removeAt(i)
+          }
+          println(bola[0])
+      }
+    explain: |
+      `i` — sanoq boshlanadigan o'rin. `k`-bola undan `k - 1` qadam narida, doira bo'lgani uchun `% bola.size`. O'chirilgandan keyin `i` o'rnida keyingi bola turadi, demak sanoq o'sha yerdan davom etadi. Alohida surish shart emas.
+    tests:
+      - in: "5 2"
+      - in: "1 7"
+      - in: "7 3"
+      - in: "6 1"
+      - in: "1000 999"
+    hints:
+      - "Ro'yxat `1..n`. O'chiriladigan o'rin: `(i + k - 1) % bola.size`."
+    wrong:
+      - |
+        fun main() {
+            val p = readln().split(" ").map { it.toInt() }
+            val bola = mutableListOf<Int>()
+            for (x in 1..p[0]) bola.add(x)
+            var i = 0
+            while (bola.size > 1) {
+                i = (i + p[1]) % bola.size
+                bola.removeAt(i)
+            }
+            println(bola[0])
+        }

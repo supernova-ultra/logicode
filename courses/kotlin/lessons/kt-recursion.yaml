@@ -10,6 +10,9 @@ blocks:
   - md: |
       Funksiya ichida boshqa funksiyani chaqirish mumkin. Xo'sh, funksiya **o'zini o'zi** chaqirsa-chi? Mumkin, va bu **rekursiya** deyiladi. Birinchi qarashda g'alati ko'rinadi, lekin ko'p masalani juda qisqa yechadi.
 
+  - img: queue.webp
+    caption: "Savol navbat boshigacha boradi, javob esa orqaga bittadan qaytadi."
+
   - callout: life
     title: Navbatdagi odam
     text: |

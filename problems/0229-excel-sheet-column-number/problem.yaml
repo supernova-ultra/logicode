@@ -1,0 +1,84 @@
+id: 229
+slug: excel-sheet-column-number
+difficulty: easy
+tags: [string, math]
+title:
+  uz: Excel ustuni raqami
+  en: Excel Sheet Column Number
+function:
+  name: titleToNumber
+  params:
+    - {name: columnTitle, type: string}
+  returns: int
+statement:
+  uz: |
+    Excel jadvalida ustunlar harflar bilan belgilanadi: A, B, ..., Z, keyin AA, AB, ..., AZ, BA, ... va hokazo.
+
+    Ustun nomi `columnTitle` berilgan. Uning tartib raqamini qaytaring: A → 1, B → 2, ..., Z → 26, AA → 27, AB → 28.
+  en: |
+    Spreadsheet columns are labelled with letters: A, B, ..., Z, then AA, AB, ..., AZ, BA, ... and so on.
+
+    Given a column title `columnTitle`, return its number: A → 1, B → 2, ..., Z → 26, AA → 27, AB → 28.
+constraints:
+  - "1 <= columnTitle.length <= 7"
+  - "columnTitle consists of uppercase English letters"
+  - "A <= columnTitle <= FXSHRXW"
+examples:
+  - input: {columnTitle: "A"}
+  - input: {columnTitle: "AB"}
+    explanation:
+      uz: "1 · 26 + 2 = 28."
+      en: "1 · 26 + 2 = 28."
+  - input: {columnTitle: "ZY"}
+    explanation:
+      uz: "26 · 26 + 25 = 701."
+      en: "26 · 26 + 25 = 701."
+hints:
+  - uz: "Oddiy sonni raqamma-raqam qanday o'qiysiz? `n = n * 10 + raqam`. Bu yerda ham shunday, faqat asos boshqa."
+    en: "How do you read an ordinary number digit by digit? `n = n * 10 + digit`. It is the same here with another base."
+  - uz: "Asos 26, \"raqamlar\" esa 1 dan 26 gacha: `c - 'A' + 1`."
+    en: "The base is 26 and the \"digits\" go from 1 to 26: `c - 'A' + 1`."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### 26 lik sanoq sistemasi
+    `365` sonini chapdan o'ngga o'qiganda har qadamda oldingi natijani 10 ga ko'paytirib, yangi raqamni qo'shamiz: 3 → 36 → 365. Ustun nomi ham xuddi shunday, faqat 10 o'rnida 26, raqam o'rnida harf turadi:
+
+    `n = n * 26 + (c - 'A' + 1)`
+
+    ### `ZY` misolida
+    | harf | qiymati | n |
+    |---|---|---|
+    | Z | 26 | 0 · 26 + 26 = 26 |
+    | Y | 25 | 26 · 26 + 25 = 701 |
+
+    ### Nega `+ 1`?
+    Bu sistemada **nol yo'q**: A = 1. `+ 1` tashlab yuborilsa, `A` va `AA` ikkalasi ham 0 bo'lib qoladi.
+
+    ### Chegara
+    Eng katta nom `FXSHRXW` aynan 2^31 − 1 ga teng, shuning uchun natija `int` ga sig'adi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, n — harflar soni.
+    - Xotira: **O(1)**.
+  en: |
+    ### A base-26 number
+    Reading `365` from left to right, at each step we multiply the result so far by 10 and add the new digit: 3 → 36 → 365. A column title works the same way, with 26 instead of 10 and letters for digits:
+
+    `n = n * 26 + (c - 'A' + 1)`
+
+    ### With `ZY`
+    | letter | value | n |
+    |---|---|---|
+    | Z | 26 | 0 · 26 + 26 = 26 |
+    | Y | 25 | 26 · 26 + 25 = 701 |
+
+    ### Why `+ 1`?
+    This system has **no zero**: A = 1. Without the `+ 1`, both `A` and `AA` would become 0.
+
+    ### The limit
+    The largest title `FXSHRXW` equals exactly 2^31 − 1, so the result fits in an `int`.
+
+    ### Complexity
+    - Time: **O(n)**, where n is the number of letters.
+    - Space: **O(1)**.

@@ -1,0 +1,681 @@
+id: kt-array
+title: Massivlar — bir nom ostida ko'p qiymat
+minutes: 32
+goals:
+  - Massiv nima uchun kerakligini va xotirada qanday turishini tushunasiz
+  - "`IntArray` yaratish, indeks bilan o'qish va yozishni o'rganasiz"
+  - Massivni aylanib chiqib, yig'indi, eng katta element va takrorlarni topasiz
+
+blocks:
+  - md: |
+      30 nafar o'quvchining bahosini saqlash kerak. Hozirgi bilimimiz bilan `baho1`, `baho2`, `baho3`... — 30 ta o'zgaruvchi yozishga to'g'ri keladi. O'rtachasini topish uchun esa 30 tasini qo'lda qo'shamiz. O'quvchi 1000 ta bo'lsa-chi?
+
+      Yechim — **massiv**: bitta nom ostida turgan, raqamlangan kataklar qatori.
+
+  - img: lockers.webp
+    caption: Massiv — raqamlangan shkafchalar qatori. Raqamini aytsangiz, kerakli eshik darhol ochiladi.
+
+  - callout: life
+    title: Shkafchalar qatori
+    text: |
+      Sport zalida bir xil shkafchalar qator turadi. Har birining raqami bor. "4-shkafcha" desangiz, boshidan qidirib yurmaysiz, to'g'ri o'shaning oldiga borasiz. Ichidagi narsani almashtirish mumkin, lekin shkafchalar soni o'zgarmaydi. Massiv aynan shunday ishlaydi.
+
+  - md: |
+      ### Massiv yaratish va indeks
+
+      Butun sonlar massivi — `IntArray`. Tayyor qiymatlar bilan `intArrayOf(...)` orqali yaratiladi:
+
+  - code: |
+      fun main() {
+          val baho = intArrayOf(5, 3, 4, 5)
+          println(baho[0])
+          println(baho[2])
+          println(baho.size)
+          println(baho[baho.size - 1])
+      }
+
+  - md: |
+      Katak raqami — **indeks**. U satrdagi kabi **noldan** boshlanadi. 4 ta elementli massivda indekslar 0, 1, 2, 3. Oxirgi indeks har doim `size - 1`. Uni `baho.lastIndex` deb ham olsa bo'ladi.
+
+  - callout: mistake
+    title: Chegaradan chiqish
+    text: |
+      `baho[4]` — bunday katak yo'q. Kod kompilyatsiya bo'ladi, lekin ishlayotganda `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4` xatosi bilan to'xtaydi. "4 ta element bor, demak oxirgisi `[4]`" — massivlardagi eng ko'p uchraydigan xato.
+
+  - md: |
+      ### Element qiymatini o'zgartirish
+
+      `massiv[indeks] = yangi qiymat`:
+
+  - trace:
+      code: |
+        fun main() {
+            val a = intArrayOf(5, 3, 4)
+            a[1] = 9
+            a[0] += 10
+            a[2] = a[0] + a[1]
+            println(a.joinToString(" "))
+        }
+      steps:
+        - line: 2
+          vars: {a: "[5, 3, 4]"}
+          note: "Uchta katak yaratildi. Pastdagi raqamlar — indekslar."
+        - line: 3
+          vars: {a: "[5, >9, 4]"}
+          note: "1-indeksdagi 3 o'chib, o'rniga 9 yozildi. Bu — **ikkinchi** katak."
+        - line: 4
+          vars: {a: "[>15, 9, 4]"}
+          note: "`a[0]` oddiy o'zgaruvchi kabi: `+=` ham ishlaydi. 5 + 10 = 15."
+        - line: 5
+          vars: {a: "[15, 9, >24]"}
+          note: "Ikki katak o'qildi (15 va 9), yig'indi uchinchisiga yozildi."
+        - line: 6
+          out: "15 9 24\n"
+          note: "`joinToString(\" \")` hamma elementni orasiga bo'sh joy qo'yib, bitta matnga birlashtiradi."
+    title: Kataklarga yozish
+
+  - callout: deep
+    title: "val edi-ku, qanday o'zgardi?"
+    text: |
+      `val a` — "`a` nomi doim **shu massivni** ko'rsatadi" degani. Shkafchalar qatorini boshqasiga almashtirib bo'lmaydi (`a = intArrayOf(1)` — xato), lekin shkafcha **ichidagini** almashtirish mumkin.
+
+  - callout: warn
+    title: println(a) nega g'alati narsa chiqaradi?
+    text: |
+      `println(a)` elementlarni emas, `[I@1b6d3586` kabi matnni chiqaradi: bu massivning ichki belgisi. Elementlarni ko'rish uchun `a.joinToString(" ")` yozing. Qavs ichi bo'sh bo'lsa, vergul bilan ajratiladi: `15, 9, 24`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = intArrayOf(10, 20, 30, 40)
+            a[3] = a[1]
+            println("${a[2]} ${a[3]}")
+        }
+      options: ["30 20", "20 10", "30 40", "20 40"]
+      why: "`a[1]` — ikkinchi element, 20. U `a[3]` ga yozildi. `a[2]` o'zgarmagan: 30."
+
+  - md: |
+      ### Massivni aylanib chiqish
+
+      Ikki yo'l bor. Faqat **qiymat** kerak bo'lsa — birinchisi, **o'rni** ham kerak bo'lsa — ikkinchisi:
+
+  - code: |
+      fun main() {
+          val narx = intArrayOf(12, 7, 30)
+
+          for (x in narx) {
+              println(x)
+          }
+
+          for (i in narx.indices) {
+              println("$i-katak: ${narx[i]}")
+          }
+      }
+
+  - md: |
+      `narx.indices` — barcha indekslar oralig'i, ya'ni `0..narx.lastIndex`. `for (i in 0..narx.size)` deb yozsangiz, oxirgi qadamda chegaradan chiqasiz. `indices` bunday xatodan saqlaydi.
+
+  - trace:
+      code: |
+        fun main() {
+            val a = intArrayOf(4, 9, 2, 7)
+            var eng = 0
+            for (i in a.indices) {
+                if (a[i] > a[eng]) {
+                    eng = i
+                }
+            }
+            println("$eng-indeksda ${a[eng]}")
+        }
+      kinds: {eng: var, i: val}
+      steps:
+        - line: 2
+          vars: {a: "[4, 9, 2, 7]"}
+        - line: 3
+          vars: {eng: "0"}
+          note: "Hozircha eng kattasi — birinchi element deb turamiz. `eng` qiymatni emas, **indeksni** saqlaydi."
+        - line: 5
+          vars: {a: "[>4, 9, 2, 7]", i: "0"}
+          note: "4 > 4? Yo'q."
+        - line: 6
+          vars: {a: "[4, >9, 2, 7]", i: "1", eng: "1"}
+          note: "9 > 4. Ha! Endi eng kattasi 1-indeksda."
+        - line: 5
+          vars: {a: "[4, 9, >2, 7]", i: "2"}
+          note: "2 > 9? Yo'q."
+        - line: 5
+          vars: {a: "[4, 9, 2, >7]", i: "3"}
+          note: "7 > 9? Yo'q. Massiv tugadi."
+        - line: 9
+          vars: {a: "[4, 9, 2, 7]"}
+          out: "1-indeksda 9\n"
+    title: Eng katta element qayerda?
+
+  - md: |
+      ### n ta sonni massivga o'qish
+
+      Ko'pincha hajm oldindan noma'lum: avval `n`, keyin sonlar keladi. `IntArray(n)` — `n` ta katakli, **nollar bilan to'lgan** massiv:
+
+  - code: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n)
+          for (i in 0 until n) {
+              a[i] = bolak[i].toInt()
+          }
+          println(a.sum())
+      }
+    stdin: "4\n10 20 5 1"
+
+  - md: |
+      Buni qisqaroq yozish mumkin. `IntArray(n) { ... }` dagi blok har bir katak uchun bir marta bajariladi, `it` — katak **indeksi**, blokdagi qiymat esa o'sha katakka tushadi:
+
+  - code: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          println(a.joinToString(" "))
+
+          val kvadrat = IntArray(5) { it * it }
+          println(kvadrat.joinToString(" "))
+      }
+    stdin: "4\n10 20 5 1"
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val a = IntArray(4) { it * 2 + 1 }
+            println(a.joinToString(" "))
+        }
+      options: ["1 3 5 7", "3 5 7 9", "2 4 6 8", "1 1 1 1"]
+      why: "`it` 0 dan boshlanadi: 0·2+1 = 1, 1·2+1 = 3, 5, 7."
+
+  - md: |
+      ### Tayyor yordamchilar
+
+      Ko'p uchraydigan ishlar uchun tayyor funksiyalar bor:
+
+  - code: |
+      fun main() {
+          val a = intArrayOf(4, 9, 2, 7)
+          println(a.sum())
+          println(a.max())
+          println(a.min())
+          println(a.average())
+          println(9 in a)
+          println(a.indexOf(2))
+          println(a.indexOf(100))
+          a.sort()
+          println(a.joinToString(" "))
+          a.reverse()
+          println(a.joinToString(" "))
+      }
+
+  - md: |
+      - `indexOf(x)` — `x` birinchi uchragan indeks, topilmasa **-1**.
+      - `sort()` va `reverse()` massivning **o'zini** o'zgartiradi.
+      - `max()` va `min()` bo'sh massivda xato beradi. Bo'sh bo'lishi mumkin bo'lsa — `maxOrNull()`, u `null` qaytaradi.
+
+  - callout: tip
+    text: |
+      Tayyor funksiya bo'lsa, uni ishlating. Lekin mashqlarda avval sikl bilan o'zingiz yozasiz: algoritm masalalarida aynan shu ko'nikma kerak bo'ladi.
+
+  - md: |
+      ### Ikki nom, bitta massiv
+
+      Bu joyda ko'pchilik adashadi. Diqqat bilan ko'ring:
+
+  - trace:
+      code: |
+        fun main() {
+            val a = intArrayOf(1, 2, 3)
+            val b = a
+            val c = a.copyOf()
+            b[0] = 99
+            println("${a[0]} ${b[0]} ${c[0]}")
+        }
+      steps:
+        - line: 2
+          vars: {a: "[1, 2, 3]"}
+        - line: 3
+          vars: {"b (a ning o'zi)": "[1, 2, 3]"}
+          note: "Yangi massiv **yaratilmadi**. `b` — xuddi o'sha massivning ikkinchi nomi."
+        - line: 4
+          vars: {c: "[1, 2, 3]"}
+          note: "`copyOf()` esa alohida nusxa yaratdi."
+        - line: 5
+          vars: {a: "[>99, 2, 3]", "b (a ning o'zi)": "[>99, 2, 3]"}
+          note: "`b` orqali o'zgartirdik, `a` da ham ko'rindi, chunki massiv bitta. `c` — alohida, o'zgarmadi."
+        - line: 6
+          out: "99 99 1\n"
+    title: Nusxa va ikkinchi nom
+
+  - callout: life
+    title: Uy kaliti
+    text: |
+      `val b = a` — uyingizning ikkinchi kalitini ukangizga berish. U ichkarini bo'yasa, siz ham bo'yalgan uyga kirasiz. `copyOf()` — xuddi shunday, lekin boshqa uy qurish.
+
+  - md: |
+      Shu sababli massiv funksiyaga berilsa, funksiya uning **asl nusxasi** bilan ishlaydi: ichkaridagi o'zgarish tashqarida ham ko'rinadi.
+
+  - md: |
+      ### Sanoq massivi — kuchli usul
+
+      Baholar 0 dan 5 gacha. Har bir bahodan nechta borligini qanday topamiz? Har bir baho uchun bittadan **hisoblagich** kerak, ya'ni 6 katakli massiv. Bahoning o'zi — indeks:
+
+  - trace:
+      code: |
+        fun main() {
+            val baho = intArrayOf(5, 3, 5, 4, 5)
+            val soni = IntArray(6)
+            for (b in baho) {
+                soni[b]++
+            }
+            println("5 baho: ${soni[5]} ta")
+        }
+      steps:
+        - line: 2
+          vars: {baho: "[5, 3, 5, 4, 5]"}
+        - line: 3
+          vars: {soni: "[0, 0, 0, 0, 0, 0]"}
+          note: "Hamma hisoblagich noldan boshlanadi."
+        - line: 5
+          vars: {baho: "[>5, 3, 5, 4, 5]", soni: "[0, 0, 0, 0, 0, 1]"}
+          note: "`b` = 5, demak `soni[5]` bittaga oshdi."
+        - line: 5
+          vars: {baho: "[5, >3, 5, 4, 5]", soni: "[0, 0, 0, 1, 0, 1]"}
+        - line: 5
+          vars: {baho: "[5, 3, >5, 4, 5]", soni: "[0, 0, 0, 1, 0, 2]"}
+        - line: 5
+          vars: {baho: "[5, 3, 5, >4, 5]", soni: "[0, 0, 0, 1, 1, 2]"}
+        - line: 5
+          vars: {baho: "[5, 3, 5, 4, >5]", soni: "[0, 0, 0, 1, 1, 3]"}
+        - line: 7
+          vars: {baho: "[5, 3, 5, 4, 5]"}
+          out: "5 baho: 3 ta\n"
+          note: "Massivni bir marta aylandik, lekin **hamma** baholarning soni tayyor."
+    title: Qiymat indeksga aylanadi
+
+  - callout: java
+    text: |
+      Kotlin'dagi `IntArray` — Java'dagi `int[]`. Boshqa turlar uchun ham bor: `LongArray`, `DoubleArray`, `BooleanArray`, `CharArray`. Satrlar massivi esa `Array<String>` deb yoziladi va `arrayOf("a", "b")` bilan yaratiladi.
+
+  - md: |
+      ### Xulosa
+
+      - `intArrayOf(5, 3, 4)`, `IntArray(n)` (nollar), `IntArray(n) { it * it }`.
+      - Indeks 0 dan `lastIndex` gacha. Hajm o'zgarmaydi.
+      - `for (x in a)` — qiymatlar, `for (i in a.indices)` — indekslar.
+      - `println(a)` emas, `println(a.joinToString(" "))`.
+      - `val b = a` nusxa **emas**. Nusxa — `a.copyOf()`.
+
+quiz:
+  - choice: "`val a = IntArray(10)`. Oxirgi elementga qanday murojaat qilinadi?"
+    options: ["`a[10]`", "`a[9]`", "`a[-1]`", "`a.last`"]
+    answer: 1
+    why: "10 ta element, indekslar 0–9. Kotlin'da manfiy indeks yo'q. `last()` ham bor, lekin qavs bilan yoziladi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = IntArray(3)
+          a[1] = 5
+          println(a.joinToString("-"))
+      }
+    options: ["0-5-0", "5-0-0", "5", "null-5-null"]
+    why: "`IntArray(3)` nollar bilan to'ladi. 1-indeks — ikkinchi katak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = intArrayOf(3, 1, 2)
+          val b = a
+          b.sort()
+          println(a[0])
+      }
+    options: ["1", "3", "2", "0"]
+    why: "`b` — o'sha massivning ikkinchi nomi. `b.sort()` yagona massivni tartibladi, shuning uchun `a[0]` ham 1."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = intArrayOf(2, 4, 6, 8)
+          var s = 0
+          for (i in a.indices) {
+              if (i % 2 == 0) s += a[i]
+          }
+          println(s)
+      }
+    options: ["8", "20", "12", "6"]
+    why: "Shart qiymatga emas, **indeksga** qo'yilgan: 0 va 2-indekslar, ya'ni 2 + 6 = 8."
+
+  - fill: "Oxirgi indeksgacha xavfsiz yurish."
+    code: |
+      fun main() {
+          val a = intArrayOf(7, 8, 9)
+          for (i in a.___) {
+              print("$i:${a[i]} ")
+          }
+      }
+    answer: [indices]
+    why: "`indices` — `0..lastIndex`. Natija: `0:7 1:8 2:9`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun nol(x: IntArray) {
+          x[0] = 0
+      }
+
+      fun main() {
+          val a = intArrayOf(5, 6)
+          nol(a)
+          println(a[0] + a[1])
+      }
+    options: ["6", "11", "0", "5"]
+    why: "Funksiyaga massivning o'zi boradi, nusxasi emas. `a[0]` nolga aylandi: 0 + 6."
+
+  - choice: "`val a = intArrayOf(1, 2)` dan keyin qaysi qator **kompilyatsiya bo'lmaydi**?"
+    options: ["`a[0] = 5`", "`a[1]++`", "`a = intArrayOf(3)`", "`a.sort()`"]
+    answer: 2
+    why: "`val` boshqa massivga almashtirishni taqiqlaydi. Kataklarni o'zgartirish esa mumkin."
+
+  - order: "Massivdagi juft sonlar sonini hisoblaydigan dastur."
+    lines:
+      - "fun main() {"
+      - "    val a = intArrayOf(3, 8, 6, 1)"
+      - "    var k = 0"
+      - "    for (x in a) {"
+      - "        if (x % 2 == 0) k++"
+      - "    }"
+      - "    println(k)"
+      - "}"
+    why: "Hisoblagich sikldan **oldin** yaratiladi, natija sikldan **keyin** chiqariladi."
+
+tasks:
+  - id: reverse
+    title: Teskari tartib
+    level: 1
+    text: |
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida `n` ta butun son berilgan. Ularni teskari tartibda, bo'sh joy bilan ajratib chiqaring. `reverse` va `reversed` ishlatmang.
+
+      **Misol:** `3`, `1 5 9` → `9 5 1`.
+    starter: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          // a ni oxiridan boshiga qarab chiqaring
+      }
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          for (i in a.lastIndex downTo 0) {
+              print("${a[i]} ")
+          }
+      }
+    tests:
+      - in: "3\n1 5 9"
+      - in: "1\n42"
+      - in: "6\n-1 0 7 7 100 -50"
+    rules:
+      - re: 'revers'
+        must: false
+        msg: "`reverse` siz, sikl bilan yeching."
+    hints:
+      - "`downTo` ni eslang: `for (i in a.lastIndex downTo 0)`."
+      - "Har bir elementdan keyin bo'sh joy: `print(\"${a[i]} \")`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            val bolak = readln().split(" ")
+            for (i in n - 1 downTo 1) print("${bolak[i]} ")
+        }
+
+  - id: above
+    title: O'rtachadan yuqorilar
+    level: 1
+    text: |
+      Sinfdagi `n` o'quvchining ballari berilgan (0 dan 100 gacha). Nechta o'quvchining bali sinf o'rtachasidan **qat'iy yuqori**?
+
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida ballar.
+
+      **Misol:** `4`, `50 60 70 100` → o'rtacha 70, javob `1`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          val ortacha = a.average()
+          var k = 0
+          for (x in a) {
+              if (x > ortacha) k++
+          }
+          println(k)
+      }
+    explain: |
+      Massiv ikki marta aylaniladi: avval o'rtacha topiladi, keyin har bir ball u bilan solishtiriladi. Birinchi aylanishda o'rtacha hali noma'lum, shuning uchun sonlarni **saqlab turish** shart. Massiv aynan shu uchun kerak.
+    tests:
+      - in: "4\n50 60 70 100"
+      - in: "3\n5 5 5"
+      - in: "2\n1 2"
+      - in: "5\n0 0 0 0 1"
+    hints:
+      - "`a.average()` `Double` qaytaradi, `Int` bilan solishtirsa bo'ladi."
+      - "`a.sum() / n` deb yozsangiz, kasr qismi yo'qoladi va xato chiqadi."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            val bolak = readln().split(" ")
+            val a = IntArray(n) { bolak[it].toInt() }
+            var k = 0
+            for (x in a) if (x >= a.average()) k++
+            println(k)
+        }
+
+  - id: dice
+    title: Zar tashlash
+    level: 2
+    text: |
+      Zar `n` marta tashlandi. Natijalar 1 dan 6 gacha. Har bir songa necha marta tushganini `1: 3` ko'rinishida, 1 dan 6 gacha alohida qatorlarda chiqaring.
+
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida natijalar.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val soni = IntArray(7)
+          for (i in 0 until n) {
+              soni[bolak[i].toInt()]++
+          }
+          for (i in 1..6) {
+              println("$i: ${soni[i]}")
+          }
+      }
+    tests:
+      - in: "5\n1 6 6 3 1"
+      - in: "1\n4"
+      - in: "8\n2 2 2 2 5 5 6 1"
+    hints:
+      - "Eng katta indeks 6 bo'lishi kerak, demak massiv hajmi **7**: `IntArray(7)`. 0-katak shunchaki ishlatilmaydi."
+      - "`soni[x]++`"
+    wrong:
+      - |
+        fun main() {
+            readln()
+            val bolak = readln().split(" ")
+            val soni = IntArray(7)
+            for (b in bolak) soni[b.toInt()] = 1
+            for (i in 1..6) println("$i: ${soni[i]}")
+        }
+
+  - id: sorted
+    title: Tartiblanganmi?
+    level: 2
+    text: |
+      `osuvchi(a: IntArray): Boolean` funksiyasini yozing: massivda har bir element o'zidan oldingisidan **kichik bo'lmasa**, `true` qaytarsin.
+
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida sonlar. `ha` yoki `yo'q` chiqaring.
+
+      **Misol:** `1 3 3 8` → `ha`. `1 4 2` → `yo'q`.
+    solution: |
+      fun osuvchi(a: IntArray): Boolean {
+          for (i in 1..a.lastIndex) {
+              if (a[i] < a[i - 1]) return false
+          }
+          return true
+      }
+
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          println(if (osuvchi(a)) "ha" else "yo'q")
+      }
+    tests:
+      - in: "4\n1 3 3 8"
+      - in: "3\n1 4 2"
+      - in: "1\n5"
+      - in: "4\n9 1 2 3"
+      - in: "3\n2 2 1"
+    rules:
+      - re: 'fun\s+osuvchi\s*\(\s*\w+\s*:\s*IntArray\s*\)\s*:\s*Boolean'
+        must: true
+        msg: "`osuvchi(a: IntArray): Boolean` funksiyasini yozing."
+      - re: '\bsort'
+        must: false
+        msg: "Tartiblash shart emas, qo'shnilarni solishtirish yetarli."
+    hints:
+      - "Sikl **1 dan** boshlansin: `a[0]` ning oldida hech kim yo'q."
+      - "Bitta buzilgan juftlik topilsa, darhol `return false`. `return true` — sikldan keyin."
+    wrong:
+      - |
+        fun osuvchi(a: IntArray): Boolean {
+            for (i in 1..a.lastIndex) {
+                if (a[i] <= a[i - 1]) return false
+            }
+            return true
+        }
+
+        fun main() {
+            val n = readln().toInt()
+            val bolak = readln().split(" ")
+            val a = IntArray(n) { bolak[it].toInt() }
+            println(if (osuvchi(a)) "ha" else "yo'q")
+        }
+      - |
+        fun osuvchi(a: IntArray): Boolean {
+            return a[0] <= a[a.lastIndex]
+        }
+
+        fun main() {
+            val n = readln().toInt()
+            val bolak = readln().split(" ")
+            val a = IntArray(n) { bolak[it].toInt() }
+            println(if (osuvchi(a)) "ha" else "yo'q")
+        }
+
+  - id: shift
+    title: Navbat siljidi
+    level: 3
+    text: |
+      Massivni **o'ngga bir qadam** siljiting: oxirgi element boshiga o'tadi, qolganlari bittadan o'ngga suriladi. Yangi massiv yaratmang, shu massivning o'zini o'zgartiring.
+
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida sonlar. Siljigan massivni chiqaring.
+
+      **Misol:** `1 2 3 4` → `4 1 2 3`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val bolak = readln().split(" ")
+          val a = IntArray(n) { bolak[it].toInt() }
+          val oxirgi = a[a.lastIndex]
+          for (i in a.lastIndex downTo 1) {
+              a[i] = a[i - 1]
+          }
+          a[0] = oxirgi
+          println(a.joinToString(" "))
+      }
+    explain: |
+      Nega **oxiridan** boshlaymiz? Boshidan boshlasak, `a[1] = a[0]` dan keyin eski `a[1]` yo'qoladi va hamma katakka birinchi son tarqaladi. Oxiridan yurganda har bir qiymat ustiga yozilishidan **oldin** ko'chiriladi. Faqat eng oxirgisini oldindan saqlab qo'yish kerak.
+    tests:
+      - in: "4\n1 2 3 4"
+      - in: "1\n7"
+      - in: "2\n-3 8"
+      - in: "6\n5 5 1 2 0 9"
+    hints:
+      - "Avval oxirgi elementni alohida o'zgaruvchiga saqlang."
+      - "`for (i in a.lastIndex downTo 1) a[i] = a[i - 1]`. Yo'nalish muhim!"
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            val bolak = readln().split(" ")
+            val a = IntArray(n) { bolak[it].toInt() }
+            val oxirgi = a[a.lastIndex]
+            for (i in 1..a.lastIndex) a[i] = a[i - 1]
+            a[0] = oxirgi
+            println(a.joinToString(" "))
+        }
+
+  - id: second
+    title: Ikkinchi o'rin
+    level: 3
+    bonus: true
+    text: |
+      Musobaqa ballari berilgan. **Ikkinchi eng katta** har xil qiymatni toping. Bunday qiymat bo'lmasa (hamma ball bir xil), `yo'q` chiqaring. Massivni bir marta aylanib yeching, `sort` ishlatmang.
+
+      Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida ballar (manfiy bo'lishi ham mumkin).
+
+      **Misol:** `9 5 9 7` → `7`.
+    solution: |
+      fun main() {
+          readln()
+          var bir: Int? = null
+          var ikki: Int? = null
+          for (b in readln().split(" ")) {
+              val x = b.toInt()
+              if (bir == null || x > bir) {
+                  ikki = bir
+                  bir = x
+              } else if (x < bir && (ikki == null || x > ikki)) {
+                  ikki = x
+              }
+          }
+          println(ikki ?: "yo'q")
+      }
+    explain: |
+      Yangi birinchi topilganda eski birinchi **ikkinchiga tushadi**. `x < bir` sharti esa birinchiga teng ballarni o'tkazib yuboradi. Boshlang'ich qiymat `null`: "hali yo'q". Shunda manfiy ballar ham to'g'ri ishlaydi.
+    tests:
+      - in: "4\n9 5 9 7"
+      - in: "3\n4 4 4"
+      - in: "1\n10"
+      - in: "4\n-5 -2 -9 -2"
+      - in: "5\n1 2 3 4 5"
+    rules:
+      - re: '\bsort'
+        must: false
+        msg: "Tartiblashsiz yeching."
+    hints:
+      - "Ikkita o'zgaruvchi: birinchi va ikkinchi. Ikkalasi ham `Int? = null` dan boshlansin."
+      - "Yangi rekord bo'lsa: avval `ikki = bir`, keyin `bir = x`."
+    wrong:
+      - |
+        fun main() {
+            readln()
+            var bir = 0
+            var ikki = 0
+            for (b in readln().split(" ")) {
+                val x = b.toInt()
+                if (x > bir) { ikki = bir; bir = x }
+                else if (x < bir && x > ikki) ikki = x
+            }
+            println(if (ikki == 0) "yo'q" else ikki)
+        }

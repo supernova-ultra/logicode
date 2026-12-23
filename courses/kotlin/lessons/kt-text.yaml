@@ -1,0 +1,477 @@
+id: kt-text
+title: Matnni qidirish va bo'lish
+minutes: 26
+goals:
+  - Matn ichidan kerakli joyni topib, kesib olishni o'rganasiz
+  - "`split`, `trim` va `joinToString` ning nozik tomonlarini bilasiz"
+  - Jadval ko'rinishidagi matnni tartibli o'qiysiz va chiqarasiz
+
+blocks:
+  - md: |
+      Dasturlar ko'pincha matndan ma'lumot ajratadi: elektron pochtadan foydalanuvchi nomini, fayl nomidan kengaytmasini, jadval qatoridan ustunlarni. Buning uchun Kotlin'da juda ko'p tayyor funksiya bor. Ularni bilish o'nlab qator sikl yozishdan qutqaradi.
+
+  - callout: life
+    title: Qaychi va lupa
+    text: |
+      Gazetadan kerakli maqolani olish uchun ikki ish qilasiz: avval **topasiz** (lupa), keyin **qirqib olasiz** (qaychi). Matn bilan ham shunday: `indexOf` — lupa, `substring` — qaychi.
+
+  - md: |
+      ### Topish: indexOf
+
+  - trace:
+      code: |
+        fun main() {
+            val s = "ali@pochta.uz"
+            val i = s.indexOf('@')
+            val nom = s.substring(0, i)
+            val sayt = s.substring(i + 1)
+            println("$nom | $sayt")
+        }
+      steps:
+        - line: 2
+          vars: {s: "[a, l, i, @, p, o, c, h, t, a, ., u, z]"}
+        - line: 3
+          vars: {s: "[a, l, i, >@, p, o, c, h, t, a, ., u, z]", i: "3"}
+          note: "`@` birinchi uchragan indeks — 3."
+        - line: 4
+          vars: {nom: "\"ali\""}
+          note: "0 dan 3 gacha, 3 **kirmaydi**. `@` ning o'zi olinmadi."
+        - line: 5
+          vars: {sayt: "\"pochta.uz\""}
+          note: "4 dan oxirigacha. `i + 1` — `@` dan keyingi belgi."
+        - line: 6
+          out: "ali | pochta.uz\n"
+    title: Pochta manzilini ikkiga bo'lish
+
+  - md: |
+      `lastIndexOf` — **oxirgi** uchragan joy. Ikkalasi ham topolmasa `-1` qaytaradi. Buni tekshirmasangiz, `substring(0, -1)` dasturni to'xtatadi.
+
+  - code: |
+      fun main() {
+          val fayl = "rasm.yozgi.2025.png"
+          println(fayl.indexOf('.'))
+          println(fayl.lastIndexOf('.'))
+          println(fayl.substring(fayl.lastIndexOf('.') + 1))
+          println(fayl.indexOf("zip"))
+          println(fayl.indexOf('.', 5))
+      }
+
+  - md: |
+      Oxirgi qatordagi 5 — "qidirishni **5-indeksdan** boshla". Shu bilan hamma uchrashlarni birma-bir topish mumkin.
+
+      ### Osonroq yo'l: substringBefore va substringAfter
+
+      "Shu belgigacha" va "shu belgidan keyin" — juda ko'p kerak bo'ladi, shuning uchun tayyor:
+
+  - code: |
+      fun main() {
+          val s = "ali@pochta.uz"
+          println(s.substringBefore('@'))
+          println(s.substringAfter('@'))
+          println(s.substringAfterLast('.'))
+          println("kengaytmasiz".substringAfterLast('.', "yo'q"))
+      }
+
+  - md: |
+      Ajratgich topilmasa, bu funksiyalar xato bermaydi: butun satrni, ikkinchi argument berilgan bo'lsa, o'shani qaytaradi.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val yol = "uy/rasm/dengiz.jpg"
+            println(yol.substringAfterLast('/').substringBefore('.'))
+        }
+      options: ["dengiz", "dengiz.jpg", "rasm/dengiz", "uy"]
+      why: "Avval oxirgi `/` dan keyingisi: `dengiz.jpg`. Keyin nuqtagacha: `dengiz`."
+
+  - md: |
+      ### Boshlanishi va tugashi
+
+  - code: |
+      fun main() {
+          val s = "Kotlin dasturlash tili"
+          println(s.startsWith("Kot"))
+          println(s.endsWith("tili"))
+          println("dastur" in s)
+          println(s.contains("KOTLIN", ignoreCase = true))
+          println("+998 90".removePrefix("+998 "))
+          println("hisobot.txt".removeSuffix(".txt"))
+      }
+
+  - md: |
+      `ignoreCase = true` — katta-kichik harfga qaramaslik. U `equals`, `startsWith`, `indexOf` da ham bor: `a.equals(b, ignoreCase = true)`.
+
+      ### split ning nozik joylari
+
+      Ortiqcha bo'sh joylar bor matnni `split(" ")` qilsak, **bo'sh bo'laklar** paydo bo'ladi:
+
+  - trace:
+      code: |
+        fun main() {
+            val s = " bir  ikki "
+            val a = s.split(" ")
+            val b = s.trim().split(" ")
+            val c = b.filter { it.isNotEmpty() }
+            println("${a.size} ${b.size} ${c.size}")
+        }
+      steps:
+        - line: 2
+          vars: {s: "\" bir  ikki \""}
+          note: "Boshida va oxirida bittadan, o'rtada **ikkita** bo'sh joy."
+        - line: 3
+          vars: {a: "[\"\", bir, \"\", ikki, \"\"]"}
+          note: "`split` har bir bo'sh joyda qirqadi. Ikki bo'sh joy orasida hech narsa yo'q — bo'sh satr chiqdi."
+        - line: 4
+          vars: {b: "[bir, \"\", ikki]"}
+          note: "`trim()` chetlarini tozaladi, o'rtadagisi qoldi."
+        - line: 5
+          vars: {c: "[bir, ikki]"}
+          note: "`filter { shart }` — faqat shartga mos elementlar qolgan **yangi ro'yxat**. Mana endi toza."
+        - line: 6
+          out: "5 3 2\n"
+    title: Bo'sh bo'laklar qayerdan chiqadi?
+
+  - callout: mistake
+    title: "NumberFormatException: \"\""
+    text: |
+      `"3  5".split(" ").map { it.toInt() }` — ikki bo'sh joy tufayli `"".toInt()` chaqiriladi va dastur to'xtaydi. Kirish toza ekaniga ishonmasangiz, avval bo'sh bo'laklarni `filter` bilan olib tashlang.
+
+  - md: |
+      `split` ning yana ikki imkoniyati:
+
+  - code: |
+      fun main() {
+          println("a,b;c d".split(',', ';', ' '))
+          println("sana=2025=12=23".split("=", limit = 2))
+          val (kalit, qiymat) = "shahar: Buxoro".split(": ")
+          println("$kalit -> $qiymat")
+      }
+
+  - md: |
+      Bir nechta ajratgich berish mumkin. `limit = 2` — ko'pi bilan ikki bo'lak, qolgani bo'linmaydi.
+
+      ### joinToString: teskari yo'l
+
+      `split` bo'lsa — `joinToString` birlashtiradi. Uning ham sozlamalari bor:
+
+  - code: |
+      fun main() {
+          val a = listOf("olma", "nok", "uzum")
+          println(a.joinToString())
+          println(a.joinToString(" + "))
+          println(a.joinToString(", ", prefix = "[", postfix = "]"))
+          println(a.joinToString { it.uppercase() })
+          println(a.joinToString("") { it.take(1) })
+      }
+
+  - md: |
+      Blok har bir elementni ulashdan **oldin** o'zgartiradi. Oxirgi qatorda har so'zdan faqat birinchi harf olindi: `onu`.
+
+      ### Tekis ustunlar: padStart va padEnd
+
+      Jadval chiqarganda ustunlar tekis turishi kerak. `padEnd(n)` satrni o'ng tomondan, `padStart(n)` chap tomondan `n` belgigacha to'ldiradi:
+
+  - code: |
+      fun main() {
+          val narx = mapOf("non" to 3500, "guruch" to 18000, "tuz" to 900)
+          for ((nom, n) in narx) {
+              println(nom.padEnd(10, '.') + n.toString().padStart(6))
+          }
+          val soat = 7
+          val daqiqa = 5
+          println("$soat".padStart(2, '0') + ":" + "$daqiqa".padStart(2, '0'))
+      }
+
+  - callout: tip
+    text: |
+      `padStart(2, '0')` — vaqt va sanalarni chiqarishning klassik usuli: `7:5` emas, `07:05`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            println("42".padStart(5, '*') + "7".padEnd(3, '-'))
+        }
+      options: ["***427--", "42***--7", "*****427---", "***42--7"]
+      why: "42 chapdan 5 belgigacha: `***42`. 7 o'ngdan 3 belgigacha: `7--`."
+
+  - callout: java
+    text: |
+      Java'da `s.split(".")` nuqtani regex deb tushunadi va kutilmagan natija beradi. Kotlin'da `split(".")` — oddiy nuqta. Regex kerak bo'lsa, buni aniq yozasiz: `split(Regex(...))`. Bu — keyingi dars mavzusi.
+
+  - md: |
+      ### Xulosa
+
+      - `indexOf`, `lastIndexOf` → indeks yoki -1. `indexOf(x, dan)` — ko'rsatilgan joydan boshlab.
+      - `substringBefore`, `substringAfter`, `substringAfterLast`.
+      - `startsWith`, `endsWith`, `removePrefix`, `removeSuffix`, `ignoreCase = true`.
+      - Ortiqcha bo'sh joylar: `split(" ").filter { it.isNotEmpty() }`.
+      - `joinToString(ajratgich) { o'zgartirish }`, `padStart`, `padEnd`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("banan".indexOf('a') + "banan".lastIndexOf('a'))
+      }
+    options: ["4", "14", "2", "5"]
+    why: "Birinchi `a` 1-indeksda, oxirgisi 3-da. Ikkalasi `Int`: 1 + 3 = 4."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("a,,b,".split(",").size)
+      }
+    options: ["4", "2", "3", "5"]
+    why: "Bo'laklar: `a`, bo'sh, `b`, bo'sh — 4 ta. Uchta vergul har doim 4 bo'lak beradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("12.05.2025".substringAfter('.'))
+      }
+    options: ["05.2025", "2025", "12", "05"]
+    why: "`substringAfter` **birinchi** nuqtadan keyingi hamma narsani oladi. Oxirgisi uchun `substringAfterLast`."
+
+  - fill: "Bo'sh bo'laklarni olib tashlash."
+    code: |
+      fun main() {
+          val a = "bir   ikki".split(" ").___ { it.isNotEmpty() }
+          println(a.size)
+      }
+    answer: [filter]
+    why: "`filter` shartga mos elementlarni qoldiradi. Natija 2."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(listOf(1, 2, 3).joinToString("+") { "${it * it}" })
+      }
+    options: ["1+4+9", "14", "1+2+3", "149"]
+    why: "Har bir element kvadratga aylanib, `+` bilan ulanadi."
+
+  - choice: "`s` da `:` bo'lmasa, `s.substring(0, s.indexOf(':'))` nima qiladi?"
+    options:
+      - "Butun satrni qaytaradi"
+      - "Bo'sh satr qaytaradi"
+      - "Dastur xato bilan to'xtaydi"
+      - "`null` qaytaradi"
+    answer: 2
+    why: "`indexOf` -1 beradi, `substring(0, -1)` — mumkin emas. `substringBefore(':')` xavfsizroq."
+
+tasks:
+  - id: email
+    title: Pochta manzili
+    level: 1
+    text: |
+      Elektron pochta manzili berilgan. Unda **bitta** `@` bo'lib, uning oldida ham, keyinida ham kamida bitta belgi bo'lsa, ikki qatorda foydalanuvchi nomi va saytni chiqaring. Aks holda `xato`.
+
+      **Misol:** `lola.k@maktab.uz` → `lola.k`, `maktab.uz`.
+    solution: |
+      fun main() {
+          val p = readln().split("@")
+          if (p.size != 2 || p[0].isEmpty() || p[1].isEmpty()) {
+              println("xato")
+          } else {
+              println(p[0])
+              println(p[1])
+          }
+      }
+    tests:
+      - in: "lola.k@maktab.uz"
+      - in: "lola.maktab.uz"
+      - in: "@maktab.uz"
+      - in: "a@b@c"
+      - in: "lola@"
+    hints:
+      - "`split(\"@\")` bitta `@` bo'lsa, aynan 2 bo'lak beradi."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            if ('@' !in s) println("xato")
+            else {
+                println(s.substringBefore('@'))
+                println(s.substringAfter('@'))
+            }
+        }
+
+  - id: initials
+    title: Bosh harflar
+    level: 1
+    text: |
+      To'liq ism berilgan, so'zlar orasida **bir nechta** bo'sh joy bo'lishi mumkin. Har bir so'zning birinchi harfini katta qilib, nuqta bilan chiqaring.
+
+      **Misol:** `alisher   navoiy` → `A.N.`
+    solution: |
+      fun main() {
+          val a = readln().split(" ").filter { it.isNotEmpty() }
+          println(a.joinToString("") { it.take(1).uppercase() + "." })
+      }
+    tests:
+      - in: "alisher   navoiy"
+      - in: " Zahiriddin muhammad  bobur "
+      - in: "lola"
+    hints:
+      - "Avval bo'sh bo'laklarni `filter` bilan olib tashlang."
+      - "`joinToString(\"\") { ... }` ichida `it.take(1).uppercase() + \".\"`."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ")
+            println(a.joinToString("") { it.take(1).uppercase() + "." })
+        }
+
+  - id: receipt
+    title: Chek
+    level: 2
+    text: |
+      Kirish tugaguncha har qatorda `nom;narx;soni` keladi. Har bir mahsulot uchun nomini 12 belgigacha o'ngdan nuqtalar bilan, summasini (narx × soni) 8 belgigacha chapdan bo'sh joy bilan to'ldirib chiqaring. Oxirida `JAMI` qatori ham shu ko'rinishda.
+
+      **Misol:** `non;3500;2` va `tuz;900;1` →
+
+      ```
+      non.........    7000
+      tuz.........     900
+      JAMI........    7900
+      ```
+    solution: |
+      fun qator(nom: String, summa: Int) {
+          println(nom.padEnd(12, '.') + summa.toString().padStart(8))
+      }
+
+      fun main() {
+          var jami = 0
+          while (true) {
+              val q = readlnOrNull() ?: break
+              val (nom, narx, soni) = q.split(";")
+              val s = narx.toInt() * soni.toInt()
+              jami += s
+              qator(nom, s)
+          }
+          qator("JAMI", jami)
+      }
+    tests:
+      - in: "non;3500;2\ntuz;900;1"
+      - in: "yashil choy;25000;3"
+      - in: "a;1;1\nb;2;2\nc;3;3"
+    hints:
+      - "`val (nom, narx, soni) = q.split(\";\")`"
+      - "Bir xil ko'rinish uch joyda kerak, demak alohida funksiya yozing."
+
+  - id: count-sub
+    title: Necha marta uchraydi?
+    level: 2
+    text: |
+      Birinchi qatorda matn, ikkinchisida qidirilayotgan bo'lak. U necha marta uchrashini chiqaring. Ustma-ust tushganlari **ham sanaladi**, katta-kichik harf farq qilmaydi.
+
+      **Misol:** `Ananas` va `ana` → `ANAnas`, `anANAs` → `2`.
+    solution: |
+      fun main() {
+          val s = readln().lowercase()
+          val x = readln().lowercase()
+          var k = 0
+          var i = s.indexOf(x)
+          while (i != -1) {
+              k++
+              i = s.indexOf(x, i + 1)
+          }
+          println(k)
+      }
+    explain: |
+      Har topilgan joydan keyin qidiruvni `i + 1` dan davom ettiramiz. `i + x.length` yozilsa, ustma-ust tushganlari o'tkazib yuborilardi.
+    tests:
+      - in: "Ananas\nana"
+      - in: "aaaa\naa"
+      - in: "salom\nz"
+      - in: "Kotlin kotlin KOTLIN\nkotlin"
+    hints:
+      - "`s.indexOf(x, i + 1)` — keyingisini qidirish. `-1` — tugadi."
+      - "Avval ikkalasini ham `lowercase()` qiling."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().lowercase()
+            val x = readln().lowercase()
+            println(s.split(x).size - 1)
+        }
+
+  - id: title-case
+    title: Sarlavha
+    level: 2
+    text: |
+      Matn berilgan, so'zlar orasida ortiqcha bo'sh joylar bo'lishi mumkin. Har so'zning birinchi harfini katta, qolganlarini kichik qiling va so'zlar orasida **bittadan** bo'sh joy qoldiring.
+
+      **Misol:** `  o'tgan  KUNLAR romani` → `O'tgan Kunlar Romani`.
+    solution: |
+      fun main() {
+          val a = readln().split(" ").filter { it.isNotEmpty() }
+          println(a.joinToString(" ") { it.take(1).uppercase() + it.drop(1).lowercase() })
+      }
+    tests:
+      - in: "  o'tgan  KUNLAR romani"
+      - in: "a"
+      - in: "sALOM    dUNYO"
+    hints:
+      - "`take(1)` — birinchi belgi, `drop(1)` — qolgani. Satrlarda ham ishlaydi."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ").filter { it.isNotEmpty() }
+            println(a.joinToString(" ") { it.take(1).uppercase() + it.drop(1) })
+        }
+
+  - id: wrap
+    title: Qatorga sig'dirish
+    level: 3
+    bonus: true
+    text: |
+      Birinchi qatorda `w` (har bir so'z uzunligi `w` dan oshmaydi), ikkinchisida matn (so'zlar orasida bitta bo'sh joy). Matnni har qatori `w` belgidan oshmaydigan qilib chiqaring. So'zlarni bo'lmang, har qatorga sig'gancha so'z qo'ying.
+
+      **Misol:** `12`, `Kotlin tilini bugun organamiz` →
+
+      ```
+      Kotlin
+      tilini bugun
+      organamiz
+      ```
+    solution: |
+      fun main() {
+          val w = readln().toInt()
+          val sb = StringBuilder()
+          for (s in readln().split(" ")) {
+              if (sb.isEmpty()) {
+                  sb.append(s)
+              } else if (sb.length + 1 + s.length <= w) {
+                  sb.append(' ').append(s)
+              } else {
+                  println(sb)
+                  sb.clear()
+                  sb.append(s)
+              }
+          }
+          println(sb)
+      }
+    explain: |
+      Joriy qatorni `StringBuilder` da yig'amiz. Yangi so'z bo'sh joyi bilan (`+ 1`) sig'masa, qatorni chiqarib, `clear()` bilan tozalaymiz. Oxirgi qator sikldan keyin chiqariladi.
+    tests:
+      - in: "12\nKotlin tilini bugun organamiz"
+      - in: "5\nabcde"
+      - in: "3\na b c d"
+      - in: "7\nbir ikki uch tort besh"
+    hints:
+      - "Sig'ish sharti: `sb.length + 1 + s.length <= w`. `+ 1` — so'zlar orasidagi bo'sh joy."
+      - "`StringBuilder` ni tozalash: `sb.clear()`."
+    wrong:
+      - |
+        fun main() {
+            val w = readln().toInt()
+            val sb = StringBuilder()
+            for (s in readln().split(" ")) {
+                if (sb.isEmpty()) sb.append(s)
+                else if (sb.length + s.length <= w) sb.append(' ').append(s)
+                else { println(sb); sb.clear(); sb.append(s) }
+            }
+            println(sb)
+        }

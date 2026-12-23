@@ -1,0 +1,81 @@
+id: 231
+slug: island-perimeter
+difficulty: easy
+tags: [array, matrix, counting]
+title:
+  uz: Orol perimetri
+  en: Island Perimeter
+function:
+  name: islandPerimeter
+  params:
+    - {name: grid, type: "int[][]"}
+  returns: int
+statement:
+  uz: |
+    Xarita `grid` jadvalida berilgan: `1` — quruqlik, `0` — suv. Har bir katak tomoni 1 ga teng kvadrat. Xaritada **bitta** orol bor, uning kataklari tomonlari orqali tutashgan, orol ichida ko'l yo'q. Xarita atrofi ham suv.
+
+    Orol **perimetrini**, ya'ni qirg'oq chizig'i uzunligini qaytaring.
+
+    ![Orol qirg'og'i qalin chiziq bilan ko'rsatilgan](img/perimeter.webp)
+  en: |
+    A map is given as a `grid`: `1` is land and `0` is water. Every cell is a square with side 1. There is exactly **one** island, its cells are connected by their sides, and it has no lakes inside. The map is surrounded by water.
+
+    Return the island's **perimeter**, the length of its shoreline.
+
+    ![The shoreline of the island is drawn with a thick line](img/perimeter.webp)
+constraints:
+  - "1 <= grid.length, grid[i].length <= 100"
+  - "grid[i][j] is 0 or 1"
+  - "There is exactly one island, and it has no lakes"
+examples:
+  - input: {grid: [[0, 1, 0, 0], [1, 1, 1, 0], [0, 1, 0, 0], [1, 1, 0, 0]]}
+    explanation:
+      uz: "Rasmdagi qalin chiziq uzunligi 16."
+      en: "The thick line in the picture is 16 long."
+  - input: {grid: [[1]]}
+  - input: {grid: [[1, 1]]}
+hints:
+  - uz: "Bitta yolg'iz katak perimetri 4. Yonma-yon ikki katak perimetri nega 8 emas, 6?"
+    en: "A single cell has perimeter 4. Why do two neighbouring cells have 6 and not 8?"
+  - uz: "Har bir umumiy tomon ikkala katakdan bittadan, jami 2 birlik qirg'oqni yo'qotadi."
+    en: "Every shared side removes one unit of shore from each of the two cells, 2 in total."
+complexity: {time: "O(m · n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Umumiy tomonlarni ayirish
+    Har bir quruqlik katagi 4 ta tomon beradi. Ikki qo'shni katak bitta tomonni bo'lishadi: u ikkalasining ham qirg'og'i emas, demak 2 ta ortiqcha sanalgan.
+
+    `perimetr = 4 · quruqlik − 2 · qo'shnilik`
+
+    Har qo'shnilikni **bir marta** sanash uchun faqat yuqori va chap qo'shniga qaraymiz.
+
+    ### Birinchi misol
+    Quruqlik kataklari 7 ta, qo'shniliklar 6 ta: 4 · 7 − 2 · 6 = 28 − 12 = **16**.
+
+    ### Muqobil
+    Har bir quruqlik katagining 4 tomoniga qarab, u yerda suv yoki xarita cheti bo'lsa, 1 qo'shish. Natija bir xil, lekin chegarani tekshirish ko'proq.
+
+    Bu yerda DFS yoki BFS kerak emas: orol bitta ekani va'da qilingan.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Subtract the shared sides
+    Every land cell gives 4 sides. Two neighbouring cells share one side: it is a shore for neither of them, so 2 extra units were counted.
+
+    `perimeter = 4 · land − 2 · neighbour pairs`
+
+    To count each pair **once**, look only at the upper and the left neighbour.
+
+    ### The first example
+    There are 7 land cells and 6 neighbour pairs: 4 · 7 − 2 · 6 = 28 − 12 = **16**.
+
+    ### Alternative
+    For every land cell look in the 4 directions and add 1 where there is water or the edge of the map. The result is the same, with more border checks.
+
+    No DFS or BFS is needed: the problem promises a single island.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(1)**.

@@ -1,0 +1,77 @@
+id: 221
+slug: count-digits
+difficulty: beginner
+tags: [basics, math]
+title:
+  uz: Raqamlar soni
+  en: Count Digits
+function:
+  name: countDigits
+  params:
+    - {name: n, type: int}
+  returns: int
+statement:
+  uz: |
+    Manfiy bo'lmagan butun son `n` berilgan. Uning o'nlik yozuvida nechta raqam borligini qaytaring.
+
+    Masalan, 2025 sonida 4 ta raqam bor. 0 soni ham bitta raqam bilan yoziladi.
+  en: |
+    Given a non-negative integer `n`, return how many digits its decimal form has.
+
+    For example, 2025 has 4 digits. The number 0 is written with one digit.
+constraints:
+  - "0 <= n <= 2^31 - 1"
+examples:
+  - input: {n: 2025}
+  - input: {n: 7}
+  - input: {n: 0}
+    explanation:
+      uz: "0 ham bitta raqam bilan yoziladi."
+      en: "0 is written with a single digit."
+hints:
+  - uz: "Sonni 10 ga butun bo'lsangiz, oxirgi raqami tushib qoladi: `2025 / 10 = 202`."
+    en: "Integer division by 10 drops the last digit: `2025 / 10 = 202`."
+  - uz: "Necha marta bo'lgandan keyin 0 chiqadi? 0 ning o'zi bilan nima bo'lishini alohida o'ylang."
+    en: "After how many divisions do you reach 0? Think separately about what happens with 0 itself."
+complexity: {time: "O(log n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Raqamlarni bittalab tashlash
+    `n / 10` oxirgi raqamni olib tashlaydi. Raqam qolmaguncha bo'lamiz va sanaymiz:
+
+    | n | hisob |
+    |---|---|
+    | 2025 | 1 |
+    | 202 | 2 |
+    | 20 | 3 |
+    | 2 | 4 |
+
+    ### Nol tuzog'i
+    `while (n > 0)` sikli 0 uchun **bir marta ham** bajarilmaydi va 0 qaytaradi, to'g'ri javob esa 1. Yechim: sanoqni 1 dan boshlab, `n >= 10` bo'lguncha bo'lish. Shunda 0–9 hammasi bitta raqam beradi.
+
+    ### Muqobil
+    Sonni satrga aylantirib, uzunligini olish ham mumkin: qisqa, lekin qo'shimcha xotira oladi.
+
+    ### Murakkablik
+    - Vaqt: **O(log n)**, raqamlar soni shuncha.
+    - Xotira: **O(1)**.
+  en: |
+    ### Drop the digits one by one
+    `n / 10` removes the last digit. Divide while digits remain and count:
+
+    | n | count |
+    |---|---|
+    | 2025 | 1 |
+    | 202 | 2 |
+    | 20 | 3 |
+    | 2 | 4 |
+
+    ### The zero trap
+    A `while (n > 0)` loop never runs for 0 and returns 0, but the right answer is 1. The fix: start the count at 1 and divide while `n >= 10`. Then every number from 0 to 9 gives one digit.
+
+    ### Alternative
+    Turning the number into a string and taking its length also works: shorter, but it uses extra memory.
+
+    ### Complexity
+    - Time: **O(log n)**, that is how many digits there are.
+    - Space: **O(1)**.

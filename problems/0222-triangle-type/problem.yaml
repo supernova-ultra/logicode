@@ -1,0 +1,83 @@
+id: 222
+slug: triangle-type
+difficulty: beginner
+tags: [basics, math, geometry]
+title:
+  uz: Uchburchak turi
+  en: Type of Triangle
+function:
+  name: triangleType
+  params:
+    - {name: a, type: int}
+    - {name: b, type: int}
+    - {name: c, type: int}
+  returns: string
+statement:
+  uz: |
+    Uchta kesma uzunligi `a`, `b`, `c` berilgan. Ulardan uchburchak yasab, turini satr ko'rinishida qaytaring:
+
+    - `"equilateral"` — uchala tomoni teng;
+    - `"isosceles"` — faqat ikki tomoni teng;
+    - `"scalene"` — tomonlari har xil;
+    - `"none"` — bunday uchburchak **mavjud emas**.
+
+    Uchburchak bo'lishi uchun har ikki tomonning yig'indisi uchinchisidan **qat'iy katta** bo'lishi kerak.
+  en: |
+    Given the lengths of three segments `a`, `b` and `c`, build a triangle from them and return its type as a string:
+
+    - `"equilateral"` — all three sides are equal;
+    - `"isosceles"` — exactly two sides are equal;
+    - `"scalene"` — all sides are different;
+    - `"none"` — such a triangle **does not exist**.
+
+    A triangle exists when the sum of any two sides is **strictly greater** than the third.
+constraints:
+  - "1 <= a, b, c <= 10^9"
+examples:
+  - input: {a: 3, b: 4, c: 5}
+  - input: {a: 5, b: 5, c: 8}
+  - input: {a: 1, b: 1, c: 2}
+    explanation:
+      uz: "1 + 1 = 2, qat'iy katta emas: kesmalar bitta chiziqqa yotib qoladi. Ikki tomon teng bo'lsa ham, uchburchak yo'q."
+      en: "1 + 1 = 2 is not strictly greater: the segments lie flat on one line. Two sides are equal, but there is no triangle."
+hints:
+  - uz: "Avval uchburchak mavjudligini tekshiring, turini keyin aniqlang."
+    en: "Check first that the triangle exists, and only then decide its type."
+  - uz: "Tomonlar 10^9 gacha: ikkitasining yig'indisi 32 bitli `int` ga sig'adimi (2·10^9 < 2^31)? Uchtasining yig'indisi-chi?"
+    en: "Sides go up to 10^9: does the sum of two fit in a 32-bit `int` (2·10^9 < 2^31)? What about the sum of all three?"
+complexity: {time: "O(1)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Tartib muhim
+    Agar avval tenglikni tekshirsak, `1, 1, 2` uchun `"isosceles"` deb xato javob beramiz. Shuning uchun:
+
+    1. `a + b <= c`, `a + c <= b` yoki `b + c <= a` bo'lsa — `"none"`.
+    2. `a == b` **va** `b == c` — `"equilateral"`.
+    3. Istalgan juftlik teng — `"isosceles"`.
+    4. Qolgan holat — `"scalene"`.
+
+    2-qadam 3-qadamdan oldin turishi kerak: teng tomonli uchburchak 3-shartga ham mos keladi.
+
+    ### To'lib ketish
+    Ikki tomon yig'indisi ko'pi bilan 2·10^9, bu 2^31 − 1 = 2 147 483 647 dan kichik, demak sig'adi. Uchala tomonni qo'shadigan yechim esa `long` talab qiladi.
+
+    ### Murakkablik
+    - Vaqt: **O(1)**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Order matters
+    If we test equality first, `1, 1, 2` wrongly gives `"isosceles"`. So:
+
+    1. If `a + b <= c`, `a + c <= b` or `b + c <= a` — `"none"`.
+    2. `a == b` **and** `b == c` — `"equilateral"`.
+    3. Any pair is equal — `"isosceles"`.
+    4. Everything else — `"scalene"`.
+
+    Step 2 has to come before step 3: an equilateral triangle satisfies the third condition too.
+
+    ### Overflow
+    The sum of two sides is at most 2·10^9, less than 2^31 − 1 = 2,147,483,647, so it fits. A solution that adds all three sides needs `long`.
+
+    ### Complexity
+    - Time: **O(1)**.
+    - Space: **O(1)**.

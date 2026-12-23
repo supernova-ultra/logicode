@@ -1,0 +1,106 @@
+id: 233
+slug: simplify-path
+difficulty: medium
+tags: [string, stack]
+title:
+  uz: Papka yo'lini soddalashtirish
+  en: Simplify Path
+function:
+  name: simplifyPath
+  params:
+    - {name: path, type: string}
+  returns: string
+statement:
+  uz: |
+    Unix/Linux tizimidagi fayl yo'li `path` berilgan, u doim `/` bilan boshlanadi. Uni **eng sodda** ko'rinishga keltiring:
+
+    - `.` — shu papkaning o'zi, uni tashlab yuborish mumkin;
+    - `..` — bitta papka yuqoriga chiqish. Eng yuqori papka `/` dan yuqoriga chiqib bo'lmaydi, u yerda `..` hech narsa qilmaydi;
+    - ketma-ket bir nechta `/` bitta `/` bilan teng;
+    - boshqa har qanday nom, jumladan `...` va `..a`, oddiy papka yoki fayl nomi.
+
+    Javob `/` bilan boshlansin, papkalar bitta `/` bilan ajratilsin va oxirida ortiqcha `/` bo'lmasin (faqat `/` ning o'zi bundan mustasno).
+  en: |
+    Given a file `path` in a Unix/Linux system, always starting with `/`, turn it into its **simplest** form:
+
+    - `.` is the current folder itself and can be dropped;
+    - `..` goes one folder up. There is nothing above the top folder `/`, so `..` does nothing there;
+    - several `/` in a row are the same as one `/`;
+    - any other name, including `...` and `..a`, is an ordinary folder or file name.
+
+    The answer must start with `/`, separate folders with a single `/`, and have no extra `/` at the end (except when the answer is just `/`).
+constraints:
+  - "1 <= path.length <= 3000"
+  - "path consists of English letters, digits, '.', '/' and '_'"
+  - "path starts with '/'"
+examples:
+  - input: {path: "/uy/rasmlar/../musiqa/"}
+    explanation:
+      uz: "`rasmlar` ga kirib, qaytib chiqdik, keyin `musiqa` ga kirdik."
+      en: "We entered `rasmlar`, went back up, then entered `musiqa`."
+  - input: {path: "/../a//b/./c"}
+  - input: {path: "/a/.../b/.."}
+    explanation:
+      uz: "`...` — oddiy papka nomi."
+      en: "`...` is an ordinary folder name."
+hints:
+  - uz: "Yo'lni `/` bo'yicha bo'laklarga bo'ling. Bo'sh bo'laklar qayerdan chiqadi va ular bilan nima qilish kerak?"
+    en: "Split the path on `/`. Where do empty pieces come from and what should happen to them?"
+  - uz: "`..` doim **oxirgi** qo'shilgan papkani bekor qiladi. Oxirgisini qo'shib-olib turadigan tuzilma — stek."
+    en: "`..` always cancels the **last** folder added. The structure that adds and removes at the end is a stack."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Papkalar bo'ylab yurish
+    Yo'lni buyruqlar ketma-ketligi deb o'qing: "`uy` ga kir, `rasmlar` ga kir, orqaga chiq, `musiqa` ga kir". Hozir qayerda turganimizni **stek**da saqlaymiz: kirish — ustiga qo'yish, chiqish — ustidagisini olish.
+
+    ### Qadamlar
+    `path` ni `/` bo'yicha bo'lamiz va har bir bo'lak uchun:
+    1. Bo'sh yoki `.` — o'tkazib yuboramiz. Bo'sh bo'laklar `//` dan va chetdagi `/` dan chiqadi.
+    2. `..` — stek bo'sh bo'lmasa, ustidagisini olib tashlaymiz.
+    3. Boshqasi — stekka qo'shamiz.
+
+    Oxirida stekni `/` bilan ulab, oldiga `/` qo'yamiz. Stek bo'sh bo'lsa, natija o'zi `/` bo'ladi.
+
+    ### `/uy/rasmlar/../musiqa/` misolida
+    | bo'lak | stek |
+    |---|---|
+    | `uy` | uy |
+    | `rasmlar` | uy, rasmlar |
+    | `..` | uy |
+    | `musiqa` | uy, musiqa |
+
+    ### Tuzoqlar
+    - `...` va `..a` — oddiy nom. "Nuqta bilan boshlanadi" deb emas, aniq tenglik bilan tekshiring.
+    - Bo'sh stekdan olish: `/../a` da dastur qulamasligi kerak.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Walking through folders
+    Read the path as a list of commands: "enter `uy`, enter `rasmlar`, go back, enter `musiqa`". Keep the place we are standing in on a **stack**: entering pushes, leaving pops.
+
+    ### Steps
+    Split `path` on `/` and for each piece:
+    1. Empty or `.` — skip it. Empty pieces come from `//` and from a `/` at the ends.
+    2. `..` — if the stack is not empty, pop.
+    3. Anything else — push.
+
+    At the end join the stack with `/` and put a `/` in front. With an empty stack this gives `/` by itself.
+
+    ### With `/uy/rasmlar/../musiqa/`
+    | piece | stack |
+    |---|---|
+    | `uy` | uy |
+    | `rasmlar` | uy, rasmlar |
+    | `..` | uy |
+    | `musiqa` | uy, musiqa |
+
+    ### Traps
+    - `...` and `..a` are ordinary names. Compare for exact equality, not "starts with a dot".
+    - Popping an empty stack: `/../a` must not crash the program.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

@@ -10,6 +10,9 @@ blocks:
   - md: |
       Ba'zan savolga javob **yo'q** bo'ladi. "Bu satrdagi birinchi raqam qaysi?" — satrda raqam bo'lmasa-chi? "Foydalanuvchining telefon raqami?" — u kiritmagan bo'lsa-chi? 0 yoki bo'sh satr qaytarish aldash bo'lardi: 0 haqiqiy javob ham bo'lishi mumkin. Dasturlashda "qiymat yo'q" degan alohida belgi bor: **`null`**.
 
+  - img: empty-box.webp
+    caption: "Chapdagi qutida qiymat bor. O'ngdagisi — null: qutining o'zi bor, ichida hech narsa yo'q."
+
   - callout: life
     title: Bo'sh quti
     text: |

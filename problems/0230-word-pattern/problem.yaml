@@ -1,0 +1,83 @@
+id: 230
+slug: word-pattern
+difficulty: easy
+tags: [string, hash-table]
+title:
+  uz: So'zlar andozasi
+  en: Word Pattern
+function:
+  name: wordPattern
+  params:
+    - {name: pattern, type: string}
+    - {name: s, type: string}
+  returns: bool
+statement:
+  uz: |
+    `pattern` harflardan, `s` esa bo'sh joy bilan ajratilgan so'zlardan iborat. `s` shu andozaga **mos kelsa** `true` qaytaring.
+
+    Mos kelish: har bir harfga bitta so'z biriktiriladi va aksincha, **har bir so'zga bitta harf**. Bitta harf doim bir xil so'zni bildiradi, ikki xil harf esa bir xil so'zni bildira olmaydi.
+  en: |
+    `pattern` is made of letters, and `s` of words separated by single spaces. Return `true` if `s` **follows** the pattern.
+
+    Following means that every letter is tied to one word and, the other way round, **every word to one letter**. The same letter always stands for the same word, and two different letters can never stand for the same word.
+constraints:
+  - "1 <= pattern.length <= 300"
+  - "1 <= s.length <= 3000"
+  - "pattern and the words of s consist of lowercase English letters; words are separated by single spaces"
+examples:
+  - input: {pattern: "abba", s: "olma nok nok olma"}
+    explanation:
+      uz: "a ↔ olma, b ↔ nok."
+      en: "a ↔ olma, b ↔ nok."
+  - input: {pattern: "abba", s: "olma nok nok uzum"}
+  - input: {pattern: "ab", s: "olma olma"}
+    explanation:
+      uz: "Bitta so'z ikki xil harfga to'g'ri kelib qoldi."
+      en: "One word would belong to two different letters."
+hints:
+  - uz: "Avval sonlarni solishtiring: harflar soni so'zlar soniga teng bo'lmasa, javob aniq."
+    en: "Compare the counts first: if the number of letters differs from the number of words, the answer is clear."
+  - uz: "Bitta lug'at (harf → so'z) yetarli emas. `ab` va `olma olma` ni nima ushlaydi? Ikkinchi lug'at yoki band so'zlar to'plami."
+    en: "One map (letter → word) is not enough. What catches `ab` with `olma olma`? A second map, or a set of used words."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Ikki tomonlama bog'lanish
+    Bizga harflar va so'zlar orasida **bir-ga-bir** moslik kerak. Uni ikki lug'at bilan tekshiramiz:
+    - `word[c]` — `c` harfining so'zi;
+    - `letter[w]` — `w` so'zining harfi.
+
+    Har bir juftlik `(c, w)` uchun: ikkalasi ham yangi bo'lsa — bog'laymiz. Bittasi avval boshqasiga bog'langan bo'lsa — `false`.
+
+    ### Nega bitta lug'at yetmaydi?
+    `ab` va `olma olma`: `a → olma`, `b → olma`. Harf tomondan qarasa, ziddiyat yo'q. Faqat so'z tomondan tekshirish xatoni ko'rsatadi.
+
+    ### Uzunlikni unutmang
+    `abc` va `olma nok` da harf ortib qoladi. Buni oldindan tekshirmasangiz, juftlab yuradigan sikl jimgina to'xtab, `true` qaytaradi.
+
+    ### Muqobil
+    Har bir harf va har bir so'zni **birinchi uchragan o'rni** bilan almashtiring. Ikki ketma-ketlik bir xil bo'lsa — mos: `abba` → 0 1 1 0, `olma nok nok olma` → 0 1 1 0.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, n — matn uzunligi.
+    - Xotira: **O(n)**.
+  en: |
+    ### A two-way link
+    We need a **one-to-one** match between letters and words. Two maps check it:
+    - `word[c]` — the word of letter `c`;
+    - `letter[w]` — the letter of word `w`.
+
+    For each pair `(c, w)`: if both are new, link them. If either was linked to something else before — `false`.
+
+    ### Why is one map not enough?
+    `ab` and `olma olma`: `a → olma`, `b → olma`. From the letters' side there is no conflict. Only the check from the words' side shows the error.
+
+    ### Do not forget the length
+    In `abc` and `olma nok` a letter is left over. Without checking this first, a loop over pairs quietly stops and returns `true`.
+
+    ### Alternative
+    Replace every letter and every word with the **position of its first appearance**. If the two sequences are equal, they match: `abba` → 0 1 1 0, `olma nok nok olma` → 0 1 1 0.
+
+    ### Complexity
+    - Time: **O(n)**, where n is the length of the text.
+    - Space: **O(n)**.

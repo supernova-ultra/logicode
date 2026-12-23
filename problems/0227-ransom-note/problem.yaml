@@ -1,0 +1,72 @@
+id: 227
+slug: ransom-note
+difficulty: easy
+tags: [string, hash-table, counting]
+title:
+  uz: Jurnaldan qirqilgan xat
+  en: Ransom Note
+function:
+  name: canConstruct
+  params:
+    - {name: ransomNote, type: string}
+    - {name: magazine, type: string}
+  returns: bool
+statement:
+  uz: |
+    Siz jurnaldan harflarni qirqib, ularni yopishtirib xat yozmoqchisiz. Har bir qirqilgan harf faqat **bir marta** ishlatiladi.
+
+    `ransomNote` xatini `magazine` jurnalidagi harflardan yig'ish mumkin bo'lsa `true`, aks holda `false` qaytaring.
+  en: |
+    You want to write a letter by cutting letters out of a magazine and gluing them down. Each cut-out letter can be used only **once**.
+
+    Return `true` if `ransomNote` can be built from the letters of `magazine`, and `false` otherwise.
+constraints:
+  - "1 <= ransomNote.length, magazine.length <= 10^5"
+  - "ransomNote and magazine consist of lowercase English letters"
+examples:
+  - input: {ransomNote: "salom", magazine: "olmazorsiz"}
+    explanation:
+      uz: "s, a, l, o, m — hammasi jurnalda bor."
+      en: "s, a, l, o, m are all in the magazine."
+  - input: {ransomNote: "aa", magazine: "ab"}
+    explanation:
+      uz: "Jurnalda bitta `a` bor, xatga esa ikkita kerak."
+      en: "The magazine has one `a`, but the note needs two."
+  - input: {ransomNote: "aa", magazine: "aab"}
+hints:
+  - uz: "Harflar tartibi muhim emas, faqat **soni** muhim."
+    en: "The order of the letters does not matter, only **how many** there are."
+  - uz: "Jurnaldagi harflarni sanang, keyin xatdagi har bir harfni ayiring. Sanoq manfiy bo'lib qolsa, harf yetmaydi."
+    en: "Count the letters of the magazine, then subtract each letter of the note. If a count goes negative, a letter is missing."
+complexity: {time: "O(n + m)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Omborxona kabi
+    Jurnal — ombor: har bir harfdan nechta borligini sanaymiz. Xatni harfma-harf yozamiz va har safar ombordan bittasini olamiz. Kerakli harf qolmagan bo'lsa — `false`.
+
+    Faqat 26 ta harf bor, shuning uchun lug'at o'rniga 26 katakli massiv yetadi: harf indeksi `c - 'a'`.
+
+    ### Tez rad etish
+    Xat jurnaldan uzun bo'lsa, sanamasdan ham `false` deyish mumkin.
+
+    ### Ko'p uchraydigan xato
+    "Xatdagi har bir harf jurnalda **bormi**?" deb tekshirish yetarli emas: `aa` va `ab` da `a` bor, lekin bitta.
+
+    ### Murakkablik
+    - Vaqt: **O(n + m)**.
+    - Xotira: **O(1)**, 26 ta hisoblagich.
+  en: |
+    ### Like a warehouse
+    The magazine is a warehouse: count how many of each letter it has. Write the note letter by letter, taking one from the warehouse each time. If the needed letter has run out — `false`.
+
+    There are only 26 letters, so an array of 26 cells replaces the map: the index of a letter is `c - 'a'`.
+
+    ### Quick rejection
+    If the note is longer than the magazine, the answer is `false` without any counting.
+
+    ### A common mistake
+    Checking "is every letter of the note **in** the magazine?" is not enough: in `aa` and `ab` there is an `a`, but only one.
+
+    ### Complexity
+    - Time: **O(n + m)**.
+    - Space: **O(1)**, 26 counters.

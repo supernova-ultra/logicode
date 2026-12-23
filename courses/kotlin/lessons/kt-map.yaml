@@ -1,0 +1,573 @@
+id: kt-map
+title: Lug'atlar — Map va destrukturizatsiya
+minutes: 32
+goals:
+  - Kalit bo'yicha qiymat saqlash va topishni o'rganasiz
+  - So'z, harf va narsalarni sanashning eng qulay usulini egallaysiz
+  - Juftlikni bir yo'la ikki o'zgaruvchiga ajratasiz (destrukturizatsiya)
+
+blocks:
+  - md: |
+      Massivda katakni **son** bilan topamiz: `narx[3]`. Lekin hayotda savol boshqacha: "**Olma** necha pul?" Bizga `narx["olma"]` kerak. Kalit sifatida son emas, istalgan narsani ishlatadigan tuzilma — **lug'at** (*map*).
+
+  - img: keys.webp
+    caption: Lug'at — kiyimxona. Raqamni (kalit) berasiz, aynan o'sha paltoni (qiymat) olasiz.
+
+  - callout: life
+    title: Telefon kitobi
+    text: |
+      Telefoningizda "Onam" ni qidirasiz va raqamini topasiz. Raqam bo'yicha emas, **ism bo'yicha** qidirasiz. Ism — *kalit*, raqam — *qiymat*. Bitta ismga bitta raqam. "Onam" ga yangi raqam yozsangiz, eskisi o'chadi.
+
+  - md: |
+      ### Yaratish va o'qish
+
+      Juftlik `kalit to qiymat` deb yoziladi. O'zgartiriladigani — `mutableMapOf`:
+
+  - trace:
+      code: |
+        fun main() {
+            val narx = mutableMapOf("non" to 3000, "sut" to 9000)
+            println(narx["non"])
+            narx["choy"] = 15000
+            narx["non"] = 3500
+            narx.remove("sut")
+            println(narx["sut"])
+            println(narx)
+        }
+      steps:
+        - line: 2
+          vars: {narx: "{non=3000, sut=9000}"}
+          note: "Ikkita juftlik. Tepada kalit, katak ichida qiymat."
+        - line: 3
+          vars: {narx: "{>non=3000, sut=9000}"}
+          out: "3000\n"
+          note: "Indeks o'rnida — kalit."
+        - line: 4
+          vars: {narx: "{non=3000, sut=9000, choy=15000}"}
+          note: "Bunday kalit yo'q edi, yangi juftlik qo'shildi."
+        - line: 5
+          vars: {narx: "{non=3500, sut=9000, choy=15000}"}
+          note: "`non` bor edi. Yozuv **bir xil**, lekin bu safar eski qiymat almashdi."
+        - line: 6
+          vars: {narx: "{non=3500, choy=15000}"}
+        - line: 7
+          out: "null\n"
+          note: "Topilmagan kalit — xato emas, `null`."
+        - line: 8
+          out: "{non=3500, choy=15000}\n"
+    title: Narxlar lug'ati
+
+  - callout: remember
+    text: |
+      Har bir kalit faqat **bir marta** uchraydi. `m[k] = v` kalit bo'lmasa qo'shadi, bo'lsa almashtiradi. Qiymatlar esa takrorlanishi mumkin.
+
+  - md: |
+      ### Kalit yo'q bo'lsa-chi?
+
+      `narx["sut"]` ning turi `Int` emas, **`Int?`**: kalit topilmasligi mumkin. 5-bo'limda o'rgangan Elvis operatori shu yerda juda asqotadi:
+
+  - scenarios:
+      code: |
+        fun main() {
+            val narx = mapOf("non" to 3500, "choy" to 15000)
+            val nom = readln()
+            val n = narx[nom]
+            if (n == null) {
+                println("$nom sotuvda yo'q")
+            } else {
+                println("$nom: $n so'm, ikkitasi ${n * 2} so'm")
+            }
+            println("Chekda: ${narx[nom] ?: 0}")
+        }
+      cases:
+        - label: "non"
+          stdin: "non"
+          note: "Kalit bor. `else` da smart cast tufayli `n` oddiy `Int`."
+        - label: "qovun"
+          stdin: "qovun"
+          note: "Kalit yo'q: `narx[nom]` `null` qaytardi. `?: 0` esa standart qiymat berdi."
+    title: Bor va yo'q mahsulot
+
+  - md: |
+      Kalit borligini tekshirish: `"non" in narx`. Standart qiymatli o'qish uchun `narx.getOrDefault("qovun", 0)` ham bor, u `narx["qovun"] ?: 0` bilan bir xil.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val m = mutableMapOf("a" to 1)
+            m["b"] = 2
+            m["a"] = 5
+            println("${m.size} ${m["a"]} ${m["c"]}")
+        }
+      options: ["2 5 null", "3 5 null", "2 1 null", "3 1 0"]
+      why: "`b` qo'shildi, `a` almashdi: jami 2 ta kalit. `c` yo'q — `null`."
+
+  - md: |
+      ### Sanash: lug'atning eng mashhur vazifasi
+
+      Matnda har bir so'z necha marta uchraydi? Oldingi darslarda sanoq **massivi** bor edi, lekin unda indeks faqat son bo'lardi. Lug'at bilan istalgan narsani sanash mumkin:
+
+  - trace:
+      code: |
+        fun main() {
+            val soz = listOf("ha", "yo'q", "ha", "ha")
+            val soni = mutableMapOf<String, Int>()
+            for (s in soz) {
+                soni[s] = (soni[s] ?: 0) + 1
+            }
+            println(soni)
+        }
+      steps:
+        - line: 2
+          vars: {soz: "[ha, yo'q, ha, ha]"}
+        - line: 3
+          vars: {soni: "{}"}
+          note: "Bo'sh lug'atda ikkita tur yoziladi: kalit `String`, qiymat `Int`."
+        - line: 5
+          vars: {soz: "[>ha, yo'q, ha, ha]", soni: "{ha=1}"}
+          note: "`soni[\"ha\"]` hali yo'q → `null` → `?: 0` → 0 + 1 = 1."
+        - line: 5
+          vars: {soz: "[ha, >yo'q, ha, ha]", soni: "{ha=1, yo'q=1}"}
+        - line: 5
+          vars: {soz: "[ha, yo'q, >ha, ha]", soni: "{ha=2, yo'q=1}"}
+          note: "Endi `soni[\"ha\"]` = 1. Elvis chap tomonni oladi: 1 + 1 = 2."
+        - line: 5
+          vars: {soz: "[ha, yo'q, ha, >ha]", soni: "{ha=3, yo'q=1}"}
+        - line: 7
+          out: "{ha=3, yo'q=1}\n"
+    title: So'zlarni sanash
+
+  - callout: tip
+    text: |
+      `m[k] = (m[k] ?: 0) + 1` — yod olishga arziydigan qator. "Eskisini ol, bo'lmasa 0, birni qo'shib qaytarib qo'y." Qavslar shart: ularsiz `?: 0 + 1` avval `0 + 1` ni hisoblaydi va natija doim noto'g'ri chiqadi.
+
+  - md: |
+      ### Lug'atni aylanib chiqish
+
+      Har qadamda juftlik keladi. Uni qavsda **ikki nomga** ajratamiz:
+
+  - code: |
+      fun main() {
+          val yosh = mapOf("Ali" to 12, "Lola" to 15, "Bek" to 9)
+
+          for ((ism, y) in yosh) {
+              println("$ism — $y yosh")
+          }
+
+          println(yosh.keys)
+          println(yosh.values.sum())
+      }
+
+  - md: |
+      `keys` — barcha kalitlar, `values` — barcha qiymatlar. Tartib — qo'shilgan tartib. Kalitlar alifbo tartibida kerak bo'lsa: `for ((k, v) in yosh.toSortedMap())`.
+
+      ### Destrukturizatsiya
+
+      `(ism, y)` yozuvi faqat lug'atda ishlamaydi. Bir nechta qismdan iborat narsani bir yo'la bo'laklarga ajratish **destrukturizatsiya** deyiladi. U `withIndex()` da ham uchragan edi:
+
+  - code: |
+      fun engKichikVaKatta(a: List<Int>): Pair<Int, Int> {
+          return a.min() to a.max()
+      }
+
+      fun main() {
+          val (kichik, katta) = engKichikVaKatta(listOf(4, 9, 1, 7))
+          println("$kichik dan $katta gacha")
+
+          val (n, m) = "3 5".split(" ").map { it.toInt() }
+          println(n * m)
+      }
+
+  - md: |
+      - `Pair<Int, Int>` — ikki qiymatli **juftlik**. `a to b` aynan shuni yaratadi. Funksiyadan ikkita natija qaytarishning eng oson yo'li. Qismlari — `p.first` va `p.second`.
+      - Ro'yxatning birinchi elementlarini ham shunday olish mumkin. `val (n, m) = readln().split(" ").map { it.toInt() }` — masalalarda juda ko'p yoziladi.
+      - Kerak bo'lmagan qism o'rniga `_` qo'ying: `for ((_, y) in yosh)`.
+
+  - callout: mistake
+    title: Ro'yxatda element yetishmasa
+    text: |
+      `val (a, b, c) = listOf(1, 2)` — kompilyatsiya bo'ladi, lekin ishlayotganda `IndexOutOfBoundsException` beradi. Elementlar soniga ishonchingiz komil bo'lsagina shunday yozing.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val (a, b) = 7 to 2
+            val p = b to a
+            println("${p.first} ${p.second}")
+        }
+      options: ["2 7", "7 2", "(2, 7)", "2 2"]
+      why: "`a` = 7, `b` = 2. `p` = (2, 7): birinchisi 2, ikkinchisi 7."
+
+  - md: |
+      ### Qiymat ro'yxat bo'lsa
+
+      Har bir kalitga bitta emas, **bir nechta** narsa mos kelsa, qiymat sifatida ro'yxat saqlanadi. Bu guruhlash deyiladi:
+
+  - code: |
+      fun main() {
+          val guruh = mutableMapOf<Int, MutableList<String>>()
+          for (s in listOf("olma", "nok", "uzum", "gul", "anor")) {
+              guruh.getOrPut(s.length) { mutableListOf() }.add(s)
+          }
+          for ((uzunlik, sozlar) in guruh) {
+              println("$uzunlik harfli: $sozlar")
+          }
+      }
+
+  - md: |
+      `getOrPut(kalit) { yangi }` — kalit bo'lsa, qiymatini beradi. Bo'lmasa, blokdagi qiymatni **qo'yadi va o'shani beradi**. Keyin unga `add` qilamiz.
+
+  - callout: deep
+    title: Qachon qaysi biri?
+    text: |
+      | Savol | Tuzilma |
+      |---|---|
+      | Tartib muhim, takror bo'lishi mumkin | `List` |
+      | Hajm aniq, sonlar ko'p, tezlik muhim | `IntArray` |
+      | Bormi yoki yo'qmi? | `Set` |
+      | Bunga nima mos keladi? Necha marta? | `Map` |
+
+  - callout: java
+    text: |
+      `mutableMapOf` ortida `LinkedHashMap` turadi. Java'da `m.get(k)`, `m.put(k, v)` yoziladi. Python'dagi `dict` bilan bir xil g'oya, faqat Python'da yo'q kalit `KeyError` beradi, Kotlin'da esa `null`.
+
+  - md: |
+      ### Xulosa
+
+      - `mapOf("a" to 1)`, `mutableMapOf<String, Int>()`.
+      - `m[k]` → qiymat yoki `null`. `m[k] = v` → qo'shadi yoki almashtiradi.
+      - Sanash: `m[k] = (m[k] ?: 0) + 1`. Guruhlash: `getOrPut`.
+      - `for ((k, v) in m)`, `m.keys`, `m.values`, `m.toSortedMap()`.
+      - `val (a, b) = ...` — juftlik yoki ro'yxatni qismlarga ajratish.
+
+quiz:
+  - choice: "`val m = mapOf(\"x\" to 1)`. `m[\"y\"]` nima beradi?"
+    options: ["0", "`null`", "Dastur xato bilan to'xtaydi", "Bo'sh satr"]
+    answer: 1
+    why: "Topilmagan kalit uchun `null`. Shuning uchun natija turi `Int?`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val m = mutableMapOf<Char, Int>()
+          for (c in "salom ona") {
+              m[c] = (m[c] ?: 0) + 1
+          }
+          println("${m['a']} ${m['o']}")
+      }
+    options: ["2 2", "1 2", "2 1", "3 2"]
+    why: "s-**a**-l-**o**-m, **o**-n-**a**: `a` 2 marta, `o` 2 marta."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val m = mapOf("a" to 3, "b" to 4)
+          var s = 0
+          for ((_, v) in m) s += v
+          println(s)
+      }
+    options: ["7", "2", "ab", "34"]
+    why: "`_` — kalit kerak emas degani. Qiymatlar yig'indisi 3 + 4."
+
+  - fill: "So'zni sanash: hali uchramagan bo'lsa, 0 dan boshlash."
+    code: |
+      fun main() {
+          val m = mutableMapOf<String, Int>()
+          for (s in listOf("a", "b", "a")) {
+              m[s] = (m[s] ___ 0) + 1
+          }
+          println(m)
+      }
+    answer: ["?:"]
+    why: "Elvis: chap tomoni `null` bo'lsa, 0. Natija: `{a=2, b=1}`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun f(n: Int) = n / 10 to n % 10
+
+      fun main() {
+          val (x, y) = f(47)
+          println(x + y)
+      }
+    options: ["11", "47", "(4, 7)", "28"]
+    why: "Funksiya (4, 7) juftligini qaytardi. 4 + 7 = 11."
+
+  - choice: "Har bir sinfdagi o'quvchilar ismlarini saqlash uchun qaysi tur mos?"
+    options:
+      - "`Map<String, Int>`"
+      - "`Set<String>`"
+      - "`Map<String, List<String>>`"
+      - "`List<Int>`"
+    answer: 2
+    why: "Kalit — sinf nomi (`\"7-A\"`), qiymat — ismlar **ro'yxati**."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val m = mutableMapOf("k" to 1)
+          m["k"] = 2
+          m["k"] = 3
+          println(m)
+      }
+    options: ["{k=3}", "{k=1, k=2, k=3}", "{k=1}", "{k=6}"]
+    why: "Kalit bitta, har safar qiymat almashadi."
+
+  - order: "Eng ko'p uchragan so'zni topish."
+    lines:
+      - "fun main() {"
+      - "    val m = mutableMapOf<String, Int>()"
+      - "    for (s in listOf(\"a\", \"b\", \"b\")) m[s] = (m[s] ?: 0) + 1"
+      - "    var eng = \"\""
+      - "    for ((k, v) in m) {"
+      - "        if (v > (m[eng] ?: 0)) eng = k"
+      - "    }"
+      - "    println(eng)"
+      - "}"
+    why: "Avval hammasi sanaladi, keyin lug'at aylanib eng kattasi topiladi."
+
+tasks:
+  - id: price-list
+    title: Do'kon
+    level: 1
+    text: |
+      Do'konda: `non` 3500, `sut` 9000, `choy` 15000, `tuz` 2000 so'm. Bir qatorda xaridlar bo'sh joy bilan berilgan. Umumiy summani chiqaring. Do'konda yo'q mahsulotlar hisobga olinmaydi.
+
+      **Misol:** `non sut non olma` → `16000`.
+    solution: |
+      fun main() {
+          val narx = mapOf("non" to 3500, "sut" to 9000, "choy" to 15000, "tuz" to 2000)
+          var s = 0
+          for (x in readln().split(" ")) {
+              s += narx[x] ?: 0
+          }
+          println(s)
+      }
+    tests:
+      - in: "non sut non olma"
+      - in: "olma"
+      - in: "choy tuz sut non"
+      - in: "tuz tuz tuz"
+    rules:
+      - re: '[mM]apOf'
+        must: true
+        msg: "Narxlarni `mapOf(...)` da saqlang."
+      - re: '\bwhen\b'
+        must: false
+        msg: "`when` emas, lug'at ishlating."
+    hints:
+      - "`mapOf(\"non\" to 3500, ...)`"
+      - "Yo'q mahsulot: `narx[x] ?: 0`."
+
+  - id: letters
+    title: Harflar soni
+    level: 1
+    text: |
+      Bitta so'z berilgan (kichik lotin harflari). Har bir harf necha marta uchrashini `a: 2` ko'rinishida, **alifbo tartibida** chiqaring.
+
+      **Misol:** `banan` → `a: 2`, `b: 1`, `n: 2`.
+    solution: |
+      fun main() {
+          val m = mutableMapOf<Char, Int>()
+          for (c in readln()) {
+              m[c] = (m[c] ?: 0) + 1
+          }
+          for ((k, v) in m.toSortedMap()) {
+              println("$k: $v")
+          }
+      }
+    tests:
+      - in: "banan"
+      - in: "z"
+      - in: "dasturlash"
+      - in: "aaaa"
+    hints:
+      - "Satr bo'ylab `for (c in readln())`: `c` — `Char`."
+      - "Tartiblangan aylanish: `for ((k, v) in m.toSortedMap())`."
+    wrong:
+      - |
+        fun main() {
+            val m = mutableMapOf<Char, Int>()
+            for (c in readln()) m[c] = (m[c] ?: 0) + 1
+            for ((k, v) in m) println("$k: $v")
+        }
+
+  - id: election
+    title: Sinfboshi saylovi
+    level: 2
+    text: |
+      Har bir ovoz — nomzod ismi, hammasi bitta qatorda. Eng ko'p ovoz olgan nomzodni va uning ovozlar sonini chiqaring. Ovozlar teng bo'lsa, **alifbo bo'yicha birinchisi** g'olib.
+
+      **Misol:** `Lola Ali Lola Bek Ali` → `Ali 2`.
+    solution: |
+      fun main() {
+          val m = mutableMapOf<String, Int>()
+          for (s in readln().split(" ")) {
+              m[s] = (m[s] ?: 0) + 1
+          }
+          var kim = ""
+          var eng = 0
+          for ((k, v) in m.toSortedMap()) {
+              if (v > eng) {
+                  eng = v
+                  kim = k
+              }
+          }
+          println("$kim $eng")
+      }
+    explain: |
+      Lug'atni alifbo tartibida aylanamiz va faqat **qat'iy katta** (`>`) bo'lganda almashtiramiz. Shunda teng ovozda birinchi uchragani, ya'ni alifboda oldingisi qoladi. `>=` yozilsa, aksincha oxirgisi g'olib bo'lardi.
+    tests:
+      - in: "Lola Ali Lola Bek Ali"
+      - in: "Bek"
+      - in: "Zafar Zafar Ali"
+      - in: "c b a"
+    hints:
+      - "Avval sanang, keyin `toSortedMap()` bo'ylab eng kattasini qidiring."
+      - "Teng holatda birinchisi qolishi uchun `>` ishlating, `>=` emas."
+    wrong:
+      - |
+        fun main() {
+            val m = mutableMapOf<String, Int>()
+            for (s in readln().split(" ")) m[s] = (m[s] ?: 0) + 1
+            var kim = ""
+            var eng = 0
+            for ((k, v) in m) if (v > eng) { eng = v; kim = k }
+            println("$kim $eng")
+        }
+
+  - id: two-sum
+    title: Sovg'a kartasi
+    level: 2
+    text: |
+      Sizda roppa-rosa `s` so'mlik karta bor. Narxlar ro'yxatidan **ikkita har xil o'rindagi** mahsulot tanlang, narxlari yig'indisi aynan `s` bo'lsin. Ularning indekslarini (0 dan) o'sish tartibida chiqaring. Bunday juftlik ko'pi bilan bitta. Bo'lmasa — `yo'q`.
+
+      Birinchi qatorda `s`, ikkinchisida narxlar. Ro'yxatni **bir marta** aylanib yeching.
+
+      **Misol:** `10`, `3 8 7 5` → 3 + 7 → `0 2`.
+    solution: |
+      fun main() {
+          val s = readln().toInt()
+          val a = readln().split(" ").map { it.toInt() }
+          val orin = mutableMapOf<Int, Int>()
+          for ((i, x) in a.withIndex()) {
+              val j = orin[s - x]
+              if (j != null) {
+                  println("$j $i")
+                  return
+              }
+              orin[x] = i
+          }
+          println("yo'q")
+      }
+    explain: |
+      Har bir narx `x` uchun bizga `s - x` kerak. "U avval uchraganmi, uchragan bo'lsa qayerda?" — bu lug'at savoli: kalit — narx, qiymat — uning indeksi. Har juftlikni tekshiradigan ichma-ich sikl 100 000 elementda milliardlab qadam bo'lardi, bu yechim esa 100 000 qadam. LogiCode'dagi **"Two Sum"** masalasi aynan shu.
+    tests:
+      - in: "10\n3 8 7 5"
+      - in: "6\n3 1 9"
+      - in: "6\n3 4 3"
+      - in: "0\n-5 2 5"
+      - in: "8\n4"
+    rules:
+      - re: '[mM]apOf|HashMap'
+        must: true
+        msg: "Uchragan narxlarni lug'atda saqlang."
+      - re: 'for\b[\s\S]*for\b'
+        must: false
+        msg: "Bitta sikl bilan yeching."
+    hints:
+      - "Lug'at: narx → uning indeksi. Har bir `x` uchun `orin[s - x]` bormi?"
+      - "Avval tekshiring, **keyin** `x` ni lug'atga qo'shing. Aks holda element o'zi bilan juftlashib qoladi."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().toInt()
+            val a = readln().split(" ").map { it.toInt() }
+            val orin = mutableMapOf<Int, Int>()
+            for ((i, x) in a.withIndex()) {
+                orin[x] = i
+                val j = orin[s - x]
+                if (j != null) { println("$j $i"); return }
+            }
+            println("yo'q")
+        }
+
+  - id: anagrams
+    title: Anagrammalar guruhi
+    level: 3
+    text: |
+      Harflari bir xil, tartibi boshqa so'zlar **anagramma** deyiladi: `olma`, `loma`, `amol`. Bir qatorda so'zlar berilgan. Ularni guruhlab, har bir guruhni alohida qatorda chiqaring. Guruhlar ham, guruh ichidagi so'zlar ham kirishdagi tartibda.
+
+      **Misol:** `olma nok amol kon gul` → `olma amol`, `nok kon`, `gul`.
+    solution: |
+      fun main() {
+          val g = mutableMapOf<String, MutableList<String>>()
+          for (s in readln().split(" ")) {
+              val kalit = s.toList().sorted().joinToString("")
+              g.getOrPut(kalit) { mutableListOf() }.add(s)
+          }
+          for (sozlar in g.values) {
+              println(sozlar.joinToString(" "))
+          }
+      }
+    explain: |
+      Kalit so'zning **tartiblangan harflari**: `olma` ham, `amol` ham `almo` ga aylanadi. Demak ikkisi bitta kalitga tushadi. "Bir xil deb hisoblanadigan narsalarga bir xil kalit topish" — guruhlash masalalarining umumiy g'oyasi.
+    tests:
+      - in: "olma nok amol kon gul"
+      - in: "a"
+      - in: "ab ba ab"
+      - in: "aab abb bab baa"
+    hints:
+      - "Satrni harflar ro'yxatiga aylantirish: `s.toList()`. Keyin `.sorted().joinToString(\"\")`."
+      - "`g.getOrPut(kalit) { mutableListOf() }.add(s)`"
+    wrong:
+      - |
+        fun main() {
+            val g = mutableMapOf<String, MutableList<String>>()
+            for (s in readln().split(" ")) {
+                val kalit = s.toSet().sorted().joinToString("")
+                g.getOrPut(kalit) { mutableListOf() }.add(s)
+            }
+            for (sozlar in g.values) println(sozlar.joinToString(" "))
+        }
+
+  - id: roman
+    title: Rim raqamlari
+    level: 3
+    bonus: true
+    text: |
+      Rim raqamlari: `I`=1, `V`=5, `X`=10, `L`=50, `C`=100, `D`=500, `M`=1000. Odatda qiymatlar qo'shiladi, lekin kichik belgi kattasining **oldida** tursa, ayiriladi: `IV` = 4, `XC` = 90.
+
+      To'g'ri yozilgan rim soni berilgan, uni oddiy songa aylantiring.
+
+      **Misol:** `MCMXCIV` → `1994`.
+    solution: |
+      fun main() {
+          val q = mapOf('I' to 1, 'V' to 5, 'X' to 10, 'L' to 50, 'C' to 100, 'D' to 500, 'M' to 1000)
+          val s = readln()
+          var r = 0
+          for (i in s.indices) {
+              val x = q[s[i]] ?: 0
+              val keyingi = if (i < s.lastIndex) q[s[i + 1]] ?: 0 else 0
+              if (x < keyingi) r -= x else r += x
+          }
+          println(r)
+      }
+    tests:
+      - in: "MCMXCIV"
+      - in: "III"
+      - in: "LVIII"
+      - in: "IX"
+      - in: "MMMCMXCIX"
+    hints:
+      - "Har bir belgini **keyingisi** bilan solishtiring: kichik bo'lsa ayiring."
+      - "Oxirgi belgidan keyin hech narsa yo'q, uni 0 deb oling."
+    wrong:
+      - |
+        fun main() {
+            val q = mapOf('I' to 1, 'V' to 5, 'X' to 10, 'L' to 50, 'C' to 100, 'D' to 500, 'M' to 1000)
+            var r = 0
+            for (c in readln()) r += q[c] ?: 0
+            println(r)
+        }

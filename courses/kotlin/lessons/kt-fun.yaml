@@ -120,6 +120,9 @@ blocks:
   - md: |
       `chiziq(5)` chaqirilganda `uzunlik` ga 5 joylanadi va tana shu qiymat bilan bajariladi. Funksiyadagi `uzunlik` — **parametr**, chaqiruvda berilgan `5` esa **argument** deyiladi. Argument tayyor son, o'zgaruvchi yoki butun ifoda bo'lishi mumkin.
 
+  - img: machine.webp
+    caption: "Funksiya — sharbat apparati: ichiga nima solsangiz, shunga qarab natija chiqadi."
+
   - callout: life
     title: Kofe apparati
     text: |

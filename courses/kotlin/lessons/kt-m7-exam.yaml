@@ -1,0 +1,262 @@
+id: kt-m7-exam
+kind: exam
+title: "7-bo'lim imtihoni: Satrlar bilan chuqur ishlash"
+minutes: 45
+goals:
+  - Belgilar, StringBuilder, qidirish va regex bo'yicha bilimingizni tekshirasiz
+  - Matnga oid masalada eng sodda vositani o'zingiz tanlaysiz
+
+blocks:
+  - md: |
+      Matn masalalarida odatda bir nechta yo'l bor. Boshlashdan oldin o'zingizdan so'rang: bitta belgi bilan ishlaymanmi, tayyor funksiya bormi, yoki andoza kerakmi? Eng **soddasini** tanlang.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val c = '5'
+          println("${c - '0' + 1} ${c + 1}")
+      }
+    options: ["6 6", "54 6", "6 51", "51 54"]
+    why: "`c - '0'` = 5 (`Int`), + 1 = 6. `c + 1` — keyingi belgi, `'6'`. Ko'rinishi bir xil, turi boshqa."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("k${'a' + 1}t")
+      }
+    options: ["kbt", "ka1t", "k98t", "kat"]
+    why: "`Char + Int` — keyingi belgi: `b`."
+
+  - choice: "100 000 ta so'zni sikl ichida bitta matnga yig'ish kerak. Nima ishlatasiz?"
+    options: ["`s += soz`", "`StringBuilder`", "`Regex`", "`s = \"$s$soz\"`"]
+    answer: 1
+    why: "Birinchi va to'rtinchisi har safar butun matnni qayta ko'chiradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val sb = StringBuilder("tok")
+          sb.reverse().append("k").insert(1, 'a')
+          println(sb)
+      }
+    options: ["kaotk", "kotka", "akotk", "tokk"]
+    why: "`tok` → `kot` → `kotk` → 1-o'ringa `a`: `kaotk`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("2025-12-23".substringAfter('-').substringBefore('-'))
+      }
+    options: ["12", "23", "2025", "12-23"]
+    why: "Avval `12-23`, keyin birinchi `-` gacha: `12`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(" a b ".split(" ").size)
+      }
+    options: ["4", "2", "3", "5"]
+    why: "Uchta bo'sh joy — 4 bo'lak: bo'sh, `a`, `b`, bo'sh."
+
+  - choice: "`\\d{2,3}` andozasiga to'liq mos **kelmaydigan** matn qaysi?"
+    options: ["`12`", "`123`", "`1234`", "`00`"]
+    answer: 2
+    why: "2 yoki 3 ta raqam bo'lishi kerak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val s = "t1 t22 t3"
+          println(Regex("""t\d""").findAll(s).count())
+      }
+    options: ["3", "2", "4", "1"]
+    why: "`t1`, `t2` (22 ning birinchi raqami bilan), `t3`. `findAll` butun so'zni talab qilmaydi."
+
+  - fill: "Raqamni ikki xonali ko'rinishda chiqarish: `5` → `05`."
+    code: |
+      fun main() {
+          println("5".___(2, '0'))
+      }
+    answer: [padStart]
+    why: "`padStart` **boshidan** to'ldiradi. `padEnd` bo'lsa `50` chiqardi."
+
+  - order: "So'z palindrommi (teskarisi bilan bir xilmi)?"
+    lines:
+      - "fun main() {"
+      - "    val s = \"Kiyik\".lowercase()"
+      - "    var i = 0"
+      - "    var j = s.lastIndex"
+      - "    while (i < j && s[i] == s[j]) {"
+      - "        i++"
+      - "        j--"
+      - "    }"
+      - "    println(i >= j)"
+      - "}"
+    why: "Ikki chetdan markazga yuramiz. O'rtada uchrashsak, hamma juftliklar teng bo'lgan."
+
+tasks:
+  - id: pal
+    title: Gap palindrom
+    level: 1
+    text: |
+      Matn berilgan. Faqat **harflarni** hisobga olsak va katta-kichikligiga qaramasak, u palindrommi? `ha` yoki `yo'q`. Kamida bitta harf bor.
+
+      **Misol:** `Kiyik!` → `ha`. `A, bu uba` → `ha`.
+    solution: |
+      fun main() {
+          val sb = StringBuilder()
+          for (c in readln()) {
+              if (c.isLetter()) sb.append(c.lowercaseChar())
+          }
+          val s = sb.toString()
+          println(if (s == s.reversed()) "ha" else "yo'q")
+      }
+    tests:
+      - in: "Kiyik!"
+      - in: "A, bu uba"
+      - in: "Salom"
+      - in: "x"
+      - in: "Ab 12 ba"
+    hints:
+      - "Avval faqat harflarni, kichik qilib, `StringBuilder` ga yig'ing."
+    wrong:
+      - |
+        fun main() {
+            val s = readln().lowercase()
+            println(if (s == s.reversed()) "ha" else "yo'q")
+        }
+
+  - id: decompress
+    title: Yoyish
+    level: 2
+    text: |
+      Siqilgan matn: har bir harfdan keyin uning soni **bo'lishi mumkin** (bir yoki bir necha xonali), bo'lmasa — 1. Asl matnni chiqaring.
+
+      **Misol:** `a3bc2` → `aaabcc`.
+    solution: |
+      fun main() {
+          val s = readln()
+          val sb = StringBuilder()
+          var i = 0
+          while (i < s.length) {
+              val harf = s[i]
+              i++
+              var n = 0
+              while (i < s.length && s[i].isDigit()) {
+                  n = n * 10 + (s[i] - '0')
+                  i++
+              }
+              if (n == 0) n = 1
+              repeat(n) { sb.append(harf) }
+          }
+          println(sb)
+      }
+    explain: |
+      Ko'p xonali son raqamma-raqam yig'iladi: `n = n * 10 + raqam`. `12` uchun: 0 → 1 → 12.
+    tests:
+      - in: "a3bc2"
+      - in: "x12"
+      - in: "abc"
+      - in: "z1y10"
+    hints:
+      - "Harfni oling, keyin undan keyingi **hamma** raqamlarni sikl bilan o'qing."
+      - "`n = n * 10 + (s[i] - '0')`"
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val sb = StringBuilder()
+            for (i in s.indices) {
+                if (s[i].isDigit()) continue
+                val n = if (i < s.lastIndex && s[i + 1].isDigit()) s[i + 1] - '0' else 1
+                repeat(n) { sb.append(s[i]) }
+            }
+            println(sb)
+        }
+
+  - id: top-words
+    title: Eng ko'p uchragan so'zlar
+    level: 2
+    text: |
+      Matn berilgan (lotin harflari, `'` belgisi, tinish belgilari). So'z — ketma-ket harflar va `'`. Katta-kichik harf farq qilmaydi. Eng ko'p uchragan so'z(lar)ni alifbo tartibida, har birini `soz soni` ko'rinishida chiqaring.
+
+      **Misol:** `Olma pishdi. Olma tushdi, nok ham tushdi!` → `olma 2`, `tushdi 2`.
+    solution: |
+      fun main() {
+          val m = mutableMapOf<String, Int>()
+          for (x in Regex("""[a-z']+""").findAll(readln().lowercase())) {
+              val s = x.value
+              m[s] = (m[s] ?: 0) + 1
+          }
+          val eng = m.values.max()
+          for ((k, v) in m.toSortedMap()) {
+              if (v == eng) println("$k $v")
+          }
+      }
+    tests:
+      - in: "Olma pishdi. Olma tushdi, nok ham tushdi!"
+      - in: "yo'q"
+      - in: "Ha, ha; HA... yo'q-yo'q"
+      - in: "b a"
+    hints:
+      - "So'zlarni `Regex(\"\"\"[a-z']+\"\"\").findAll(...)` bilan ajrating, lug'atda sanang."
+      - "Eng katta son: `m.values.max()`."
+    wrong:
+      - |
+        fun main() {
+            val m = mutableMapOf<String, Int>()
+            for (s in readln().lowercase().split(" ")) m[s] = (m[s] ?: 0) + 1
+            val eng = m.values.max()
+            for ((k, v) in m.toSortedMap()) if (v == eng) println("$k $v")
+        }
+
+  - id: template
+    title: Xat shabloni
+    level: 3
+    text: |
+      Birinchi qatorda shablon: `{nom}` ko'rinishidagi joylar bor (nom — kichik lotin harflari). Keyin kirish tugaguncha `nom=qiymat` qatorlari. Shablondagi joylarni qiymatlar bilan to'ldirib chiqaring. Qiymati berilmagan joy `???` bo'lsin. Qiymat ichida `=` va bo'sh joy ham bo'lishi mumkin.
+
+      **Misol:** `Salom, {ism}! {kun} kuni kuting.` va `ism=Lola opa` → `Salom, Lola opa! ??? kuni kuting.`
+    solution: |
+      fun main() {
+          val s = readln()
+          val m = mutableMapOf<String, String>()
+          while (true) {
+              val q = readlnOrNull() ?: break
+              m[q.substringBefore('=')] = q.substringAfter('=')
+          }
+          val sb = StringBuilder()
+          var i = 0
+          while (i < s.length) {
+              if (s[i] == '{') {
+                  val j = s.indexOf('}', i)
+                  sb.append(m[s.substring(i + 1, j)] ?: "???")
+                  i = j + 1
+              } else {
+                  sb.append(s[i])
+                  i++
+              }
+          }
+          println(sb)
+      }
+    explain: |
+      Shablonni bir marta chapdan o'ngga o'qiymiz. Ketma-ket `replace` qilish ham ishlaydigandek ko'rinadi, lekin qiymatning **ichida** `{kun}` degan matn bo'lsa, u ham almashib ketadi.
+    tests:
+      - in: "Salom, {ism}! {kun} kuni kuting.\nism=Lola opa"
+      - in: "{a}{b}{a}\na=1\nb=x=y"
+      - in: "joy yo'q\nism=Ali"
+      - in: "{a} {b}\na={b}\nb=2"
+    hints:
+      - "`{` uchrasa, `s.indexOf('}', i)` bilan oxirini toping, orasidagi nomni lug'atdan oling."
+      - "`q.substringBefore('=')` va `q.substringAfter('=')`: birinchi `=` bo'yicha bo'ladi."
+    wrong:
+      - |
+        fun main() {
+            var s = readln()
+            while (true) {
+                val q = readlnOrNull() ?: break
+                s = s.replace("{" + q.substringBefore('=') + "}", q.substringAfter('='))
+            }
+            println(s.replace(Regex("""\{[a-z]+\}"""), "???"))
+        }

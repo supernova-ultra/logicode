@@ -2439,6 +2439,36 @@ def fig_split_sum(theme):
     return c
 
 
+def fig_perimeter(theme):
+    g = [[0, 1, 0, 0], [1, 1, 1, 0], [0, 1, 0, 0], [1, 1, 0, 0]]
+    w, x0, y0 = 58, 184, 24
+    c = Canvas(600, 280, theme)
+    grid(c, [[""] * 4 for _ in g], x0, y0, w, {(i, j): c.t["accent_soft"] if v else c.t["water_soft"] for i, r in enumerate(g) for j, v in enumerate(r)})
+    land = lambda i, j: 0 <= i < 4 and 0 <= j < 4 and g[i][j]
+    for i in range(4):
+        for j in range(4):
+            if not land(i, j):
+                continue
+            x, y = x0 + j * w, y0 + i * w
+            for di, dj, a, b in ((-1, 0, (x, y), (x + w, y)), (1, 0, (x, y + w), (x + w, y + w)), (0, -1, (x, y), (x, y + w)), (0, 1, (x + w, y), (x + w, y + w))):
+                if not land(i + di, j + dj):
+                    c.line([a, b], c.t["accent"], 5)
+    return c
+
+
+def fig_life(theme):
+    c = Canvas(600, 220, theme)
+    a, b, w = [[0, 1, 0]] * 3, [[0, 0, 0], [1, 1, 1], [0, 0, 0]], 56
+    for g, x0 in ((a, 70), (b, 362)):
+        grid(c, [["" if v else 0 for v in r] for r in g], x0, 26, w, {(i, j): c.t["accent"] if v else c.t["empty"] for i, r in enumerate(g) for j, v in enumerate(r)})
+        for i, r in enumerate(g):
+            for j, v in enumerate(r):
+                if v:
+                    c.text(x0 + j * w + w / 2, 26 + i * w + w / 2, "1", 16, white(c), path=MONO_BOLD)
+    c.text(300, 110, "→", 34, c.t["text2"], path=FONT_BOLD)
+    return c
+
+
 FIGURES = {
     "container": ("0025-container-with-most-water", fig_container),
     "trap": ("0021-trapping-rain-water", fig_trap),
@@ -2561,6 +2591,8 @@ FIGURES = {
     "pivot": ("0214-find-pivot-index", fig_pivot),
     "ones": ("0217-max-consecutive-ones-iii", fig_ones),
     "provinces": ("0218-number-of-provinces", fig_provinces),
+    "perimeter": ("0231-island-perimeter", fig_perimeter),
+    "life": ("0232-game-of-life", fig_life),
     "split-sum": ("0220-split-array-largest-sum", fig_split_sum),
 }
 

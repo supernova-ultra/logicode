@@ -3,8 +3,8 @@
 Algoritmik masalalar va dasturlash tillarini o'rganish uchun ilova (Android, Web, Linux).
 An app for practising algorithms and learning programming languages (Android, Web, Linux).
 
-- **Masalalar** — 220 ta masala, oson darajadan qiyingacha. Har biriga 5 tilda (Python, Java, C++, Kotlin, JavaScript) namunaviy yechim va bosqichma-bosqich tushuntirish yozilgan.
-- **O'rganish** — dasturlash tillarini noldan o'rgatadigan kurslar. Hozircha Kotlin'ning 1–5-bo'limlari tayyor: 23 dars, 5 imtihon va 165 amaliy topshiriq. Darslarda kodni qadamma-qadam bajaradigan animatsiyalar, testlar va amaliy topshiriqlar bor.
+- **Masalalar** — 234 ta masala, oson darajadan qiyingacha. Har biriga 5 tilda (Python, Java, C++, Kotlin, JavaScript) namunaviy yechim va bosqichma-bosqich tushuntirish yozilgan.
+- **O'rganish** — dasturlash tillarini noldan o'rgatadigan kurslar. Hozircha Kotlin'ning 1–7-bo'limlari tayyor: 32 dars, 7 imtihon va 227 amaliy topshiriq. Darslarda kodni qadamma-qadam bajaradigan animatsiyalar, testlar va amaliy topshiriqlar bor.
 - Kod LogiCode'ning o'z serverida (judge) tekshiriladi. Server Dart'da yozilgan va kodni bubblewrap sandbox ichida ishga tushiradi.
 
 ## Tuzilishi

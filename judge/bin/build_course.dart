@@ -182,6 +182,10 @@ class LessonBuilder {
     final kinds = b.keys.where(blockKinds.contains).toList();
     if (kinds.length != 1) throw BuildError(w, 'a block needs exactly one of $blockKinds, got ${b.keys}');
     final kind = kinds.first;
+    // Titles are drawn as plain text, so markdown in them would show its backticks.
+    for (final t in [b['title'], if (b['flow'] is List) for (final f in b['flow'] as List) (f as Map)['title']]) {
+      if ('${t ?? ''}'.contains('`')) throw BuildError(w, 'backticks in the title "$t"');
+    }
     switch (kind) {
       case 'md':
         return {'type': 'md', 'md': b['md'] as String};

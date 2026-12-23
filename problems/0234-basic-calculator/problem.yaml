@@ -1,0 +1,103 @@
+id: 234
+slug: basic-calculator
+difficulty: hard
+tags: [string, stack, math, recursion]
+title:
+  uz: Kalkulyator
+  en: Basic Calculator
+function:
+  name: calculate
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    `s` satrida arifmetik ifoda berilgan. Unda manfiy bo'lmagan butun sonlar, `+`, `-`, qavslar `(`, `)` va bo'sh joylar bor. Ifoda qiymatini hisoblang.
+
+    `-` belgisi son yoki qavs **oldida** ham kelishi mumkin: `-5`, `-(2 + 3)`. `+` bunday ishlatilmaydi. Ikki amal ketma-ket kelmaydi, ifoda to'g'ri yozilgan.
+
+    Tildagi tayyor `eval` kabi vositalardan foydalanmang.
+  en: |
+    The string `s` holds an arithmetic expression with non-negative integers, `+`, `-`, parentheses `(`, `)` and spaces. Compute its value.
+
+    A `-` may also stand **in front of** a number or a parenthesis: `-5`, `-(2 + 3)`. A `+` is never used that way. Two operators never come one after another, and the expression is always valid.
+
+    Do not use built-in evaluators such as `eval`.
+constraints:
+  - "1 <= s.length <= 3 * 10^5"
+  - "s consists of digits, '+', '-', '(', ')' and spaces"
+  - "All intermediate results fit in a 32-bit integer"
+examples:
+  - input: {s: "1 + 1"}
+  - input: {s: "7 - (2 - (3 + 1)) + 10"}
+    explanation:
+      uz: "3 + 1 = 4, 2 - 4 = -2, 7 - (-2) = 9, 9 + 10 = 19."
+      en: "3 + 1 = 4, 2 - 4 = -2, 7 - (-2) = 9, 9 + 10 = 19."
+  - input: {s: "-(4 - 6)"}
+hints:
+  - uz: "Qavssiz bo'lsa oson: natijaga har sonni o'z ishorasi (+1 yoki −1) bilan qo'shib borasiz. Bir necha xonali sonlarni raqamma-raqam yig'ing."
+    en: "Without parentheses it is easy: add each number with its sign (+1 or −1) to a running result. Build multi-digit numbers digit by digit."
+  - uz: "`(` ga kelganda hozirgi natija va qavs oldidagi ishorani **chetga olib qo'ying**, ichkarini 0 dan boshlang. `)` da ularni qaytarib oling."
+    en: "At `(` **put aside** the current result and the sign before the parenthesis and start the inside from 0. At `)` take them back."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Qavssiz holat
+    Ikki o'zgaruvchi yetadi: `result` — hozirgacha yig'ilgan qiymat, `sign` — navbatdagi sonning ishorasi. Son to'liq o'qilgach, `result += sign * son`.
+
+    ### Qavs — vaqtincha to'xtatib turish
+    `7 - (2 - 4) + 10` ni qo'lda hisoblaganda `7 -` ni eslab qolib, qavs ichini alohida hisoblaysiz. Dastur ham shunday qiladi:
+    - `(`: `result` va `sign` ni stekka qo'yamiz, ikkalasini yangidan boshlaymiz (0 va +1).
+    - `)`: ichki natijani stekdagi ishoraga ko'paytirib, stekdagi eski natijaga qo'shamiz.
+
+    Ichma-ich qavslarda oxirgi ochilgani birinchi yopiladi, shuning uchun aynan stek kerak.
+
+    ### `7 - (2 - (3 + 1)) + 10` misolida
+    | joy | result | stek |
+    |---|---|---|
+    | `7 - (` | 0 | (7, −) |
+    | `2 - (` | 0 | (7, −), (2, −) |
+    | `3 + 1` | 4 | (7, −), (2, −) |
+    | `)` | 2 − 4 = −2 | (7, −) |
+    | `)` | 7 − (−2) = 9 | |
+    | `+ 10` | 19 | |
+
+    ### Son oldidagi minus
+    `-5` va `-(…)` uchun alohida kod kerak emas: `result` 0 dan boshlanadi, demak `-5` o'zi `0 - 5` bo'lib hisoblanadi.
+
+    ### Nega rekursiya xavfli?
+    Rekursiya bilan ham yechsa bo'ladi, lekin 10^5 martadan chuqur qavslar chaqiruvlar stekini to'ldirib yuboradi. O'z stekimiz bunday cheklovga ega emas.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**, har bir belgi bir marta o'qiladi.
+    - Xotira: **O(n)**, qavslar chuqurligicha.
+  en: |
+    ### Without parentheses
+    Two variables are enough: `result` is the value so far and `sign` is the sign of the next number. When a number has been read in full, `result += sign * number`.
+
+    ### A parenthesis is a pause
+    Computing `7 - (2 - 4) + 10` by hand, you remember `7 -` and work out the inside separately. The program does the same:
+    - `(`: push `result` and `sign` on a stack and start both afresh (0 and +1).
+    - `)`: multiply the inner result by the sign from the stack and add it to the old result from the stack.
+
+    With nested parentheses the last one opened closes first, which is exactly why a stack fits.
+
+    ### With `7 - (2 - (3 + 1)) + 10`
+    | place | result | stack |
+    |---|---|---|
+    | `7 - (` | 0 | (7, −) |
+    | `2 - (` | 0 | (7, −), (2, −) |
+    | `3 + 1` | 4 | (7, −), (2, −) |
+    | `)` | 2 − 4 = −2 | (7, −) |
+    | `)` | 7 − (−2) = 9 | |
+    | `+ 10` | 19 | |
+
+    ### A minus in front
+    `-5` and `-(…)` need no special code: `result` starts at 0, so `-5` is computed as `0 - 5` by itself.
+
+    ### Why is recursion risky?
+    Recursion solves it too, but parentheses nested more than 10^5 deep overflow the call stack. Our own stack has no such limit.
+
+    ### Complexity
+    - Time: **O(n)**, every character is read once.
+    - Space: **O(n)**, as deep as the parentheses go.

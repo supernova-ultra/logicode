@@ -1,0 +1,93 @@
+id: 232
+slug: game-of-life
+difficulty: medium
+tags: [array, matrix, simulation]
+title:
+  uz: Hayot o'yini
+  en: Game of Life
+function:
+  name: gameOfLife
+  params:
+    - {name: board, type: "int[][]"}
+  returns: "int[][]"
+statement:
+  uz: |
+    Matematik Jon Konuey o'ylab topgan "Hayot" o'yinida har bir katak yo tirik (`1`), yo o'lik (`0`). Bir qadamda **hamma** kataklar bir vaqtda, o'zining 8 ta qo'shnisiga (yon va diagonal) qarab o'zgaradi:
+
+    - tirik katakning tirik qo'shnilari 2 yoki 3 ta bo'lsa, u yashaydi, aks holda o'ladi;
+    - o'lik katakning tirik qo'shnilari **aynan** 3 ta bo'lsa, u tiriladi.
+
+    `board` holatidan **bitta** qadamdan keyingi holatni qaytaring.
+
+    ![Uch katakli chiziq bir qadamda 90 gradusga buriladi](img/life.webp)
+  en: |
+    In the Game of Life, invented by the mathematician John Conway, every cell is either alive (`1`) or dead (`0`). In one step **all** cells change at the same time, depending on their 8 neighbours (sides and diagonals):
+
+    - a live cell with 2 or 3 live neighbours survives, otherwise it dies;
+    - a dead cell with **exactly** 3 live neighbours comes to life.
+
+    Return the state after **one** step from `board`.
+
+    ![A line of three cells turns by 90 degrees in one step](img/life.webp)
+constraints:
+  - "1 <= board.length, board[i].length <= 100"
+  - "board[i][j] is 0 or 1"
+examples:
+  - input: {board: [[0, 1, 0], [0, 1, 0], [0, 1, 0]]}
+    explanation:
+      uz: "Chiziq uchlari o'ladi (bittadan qo'shni), markazning ikki yonidagi kataklar tiriladi (uchtadan qo'shni)."
+      en: "The ends of the line die (one neighbour each), and the cells on both sides of the centre come to life (three neighbours each)."
+  - input: {board: [[1, 1], [1, 0]]}
+    explanation:
+      uz: "Uch tirik katakning har birida 2 tadan qo'shni bor, o'lik burchakda esa 3 ta: hammasi tirik."
+      en: "Each of the three live cells has 2 neighbours, and the dead corner has 3: everything is alive."
+  - input: {board: [[1]]}
+hints:
+  - uz: "Natijani darhol `board` ning o'ziga yozsangiz, keyingi kataklar **yangi** qiymatlarni ko'rib adashadi."
+    en: "If you write the result straight into `board`, later cells will see **new** values and get it wrong."
+  - uz: "Eng sodda yo'l — yangi jadval. Qo'shimcha xotirasiz: bitta katakda ikkala holatni ham saqlab turing, masalan ikkinchi bitda."
+    en: "The simplest way is a new grid. Without extra memory: keep both states in one cell, for example in the second bit."
+complexity: {time: "O(m · n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Bir vaqtda o'zgarish
+    Qiyinchilik qoidada emas, **bir vaqtda** so'zida. Katakni o'zgartirsak, uning qo'shnisi eski holatni ko'ra olmaydi.
+
+    ### 1-usul: yangi jadval
+    Eski jadvaldan o'qib, yangisiga yozamiz. Sodda va xatosiz, xotira **O(m · n)**.
+
+    ### 2-usul: ikkinchi bit
+    Katakdagi 0 yoki 1 faqat bitta bitni egallaydi. **Eski** holat 0-bitda qoladi, **yangisini** 1-bitga yozamiz:
+    1. Har bir katak uchun tirik qo'shnilarni sanaymiz, faqat 0-bitni o'qib: `x & 1`.
+    2. Katak yangi holatda tirik bo'lsa, `x |= 2`.
+    3. Oxirida hamma katakni bir bitga suramiz: `x >>= 1`. Eski holat yo'qolib, yangisi qoladi.
+
+    Bitta ifoda ikkala qoidani qamraydi: tirik bo'ladi, agar `k == 3` yoki (`k == 2` va katak hozir tirik) bo'lsa.
+
+    ### Qo'shnilarni sanash
+    3 × 3 kvadratni aylanib, markazni tashlab ketamiz va chegarani tekshiramiz. Har katakka ko'pi bilan 8 ta tekshiruv.
+
+    ### Murakkablik
+    - Vaqt: **O(m · n)**.
+    - Xotira: **O(1)** ikkinchi usulda.
+  en: |
+    ### Changing at the same time
+    The difficulty is not in the rules but in the words **at the same time**. Once a cell is changed, its neighbour can no longer see the old state.
+
+    ### Way 1: a new grid
+    Read from the old grid and write into a new one. Simple and safe, **O(m · n)** memory.
+
+    ### Way 2: the second bit
+    A 0 or 1 takes only one bit of the cell. The **old** state stays in bit 0 and the **new** one goes into bit 1:
+    1. For each cell count the live neighbours, reading only bit 0: `x & 1`.
+    2. If the cell will be alive, `x |= 2`.
+    3. At the end shift every cell by one bit: `x >>= 1`. The old state disappears and the new one remains.
+
+    One expression covers both rules: alive if `k == 3`, or if `k == 2` and the cell is alive now.
+
+    ### Counting neighbours
+    Walk over the 3 × 3 square, skip the centre and check the border. At most 8 checks per cell.
+
+    ### Complexity
+    - Time: **O(m · n)**.
+    - Space: **O(1)** with the second way.

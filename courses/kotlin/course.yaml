@@ -48,12 +48,14 @@ modules:
     title: Massivlar va kolleksiyalar
     icon: list
     goal: Ko'p ma'lumotni saqlash va qayta ishlash.
-    topics: [Array, IntArray, List, MutableList, Set, Map, indekslar, iteratsiya, destrukturizatsiya]
+    lessons: [kt-array, kt-list, kt-grid, kt-set, kt-map]
+    exam: kt-m6-exam
   - id: m7
     title: Satrlar bilan chuqur ishlash
     icon: text
     goal: Matnni bo'lish, qidirish, almashtirish va tez yig'ish.
-    topics: [String funksiyalari, Char, StringBuilder, split, substring, regex asoslari, raw satrlar]
+    lessons: [kt-char, kt-builder, kt-text, kt-regex]
+    exam: kt-m7-exam
   - id: m8
     title: Lambdalar va funksional uslub
     icon: lambda

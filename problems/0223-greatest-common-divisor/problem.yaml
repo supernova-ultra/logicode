@@ -1,0 +1,84 @@
+id: 223
+slug: greatest-common-divisor
+difficulty: beginner
+tags: [math, number-theory]
+title:
+  uz: Eng katta umumiy bo'luvchi
+  en: Greatest Common Divisor
+function:
+  name: gcd
+  params:
+    - {name: a, type: int}
+    - {name: b, type: int}
+  returns: int
+statement:
+  uz: |
+    Ikki musbat butun son `a` va `b` berilgan. Ikkalasini ham **qoldiqsiz** bo'ladigan eng katta sonni (EKUB) qaytaring.
+
+    Hayotiy misol: 12 ta olma va 18 ta nokni bir xil to'plamlarga to'liq taqsimlasangiz, ko'pi bilan nechta to'plam chiqadi? Javob — EKUB(12, 18) = 6.
+  en: |
+    Given two positive integers `a` and `b`, return the largest number that divides both of them **without a remainder** (their GCD).
+
+    A real-life example: you split 12 apples and 18 pears completely into identical gift sets. What is the largest number of sets? The answer is GCD(12, 18) = 6.
+constraints:
+  - "1 <= a, b <= 10^9"
+examples:
+  - input: {a: 12, b: 18}
+  - input: {a: 7, b: 13}
+    explanation:
+      uz: "Umumiy bo'luvchisi faqat 1."
+      en: "Their only common divisor is 1."
+  - input: {a: 5, b: 20}
+hints:
+  - uz: "1 dan `min(a, b)` gacha hamma sonni tekshirish to'g'ri ishlaydi, lekin 10^9 qadam juda sekin."
+    en: "Trying every number from 1 to `min(a, b)` is correct, but 10^9 steps is too slow."
+  - uz: "Agar `d` ikkala sonni bo'lsa, `a % b` ni ham bo'ladi. Demak EKUB(a, b) = EKUB(b, a % b)."
+    en: "If `d` divides both numbers, it also divides `a % b`. So GCD(a, b) = GCD(b, a % b)."
+complexity: {time: "O(log(min(a, b)))", space: "O(1)"}
+editorial:
+  uz: |
+    ### Evklid algoritmi
+    2300 yildan beri ishlatiladigan algoritm. Asosiy fikr: `a = q · b + r` bo'lsa, `a` va `b` ni bo'ladigan har bir son `r` ni ham bo'ladi, va aksincha. Shuning uchun
+
+    `EKUB(a, b) = EKUB(b, a % b)`.
+
+    Sonlar tez kichrayadi. `b` nolga aylanganda `a` — javob:
+
+    | a | b | a % b |
+    |---|---|---|
+    | 12 | 18 | 12 |
+    | 18 | 12 | 6 |
+    | 12 | 6 | 0 |
+    | **6** | 0 | |
+
+    Birinchi qatorga qarang: `a < b` bo'lsa, sonlar o'zi o'rin almashadi, alohida tekshirish shart emas.
+
+    ### Nega tez?
+    Har ikki qadamda katta son kamida ikki barobar kichrayadi. 10^9 uchun ko'pi bilan 45 ga yaqin qadam yetadi.
+
+    ### Murakkablik
+    - Vaqt: **O(log(min(a, b)))**.
+    - Xotira: **O(1)**.
+  en: |
+    ### Euclid's algorithm
+    It has been in use for 2300 years. The idea: if `a = q · b + r`, then every number that divides `a` and `b` also divides `r`, and the other way round. So
+
+    `GCD(a, b) = GCD(b, a % b)`.
+
+    The numbers shrink fast. When `b` becomes zero, `a` is the answer:
+
+    | a | b | a % b |
+    |---|---|---|
+    | 12 | 18 | 12 |
+    | 18 | 12 | 6 |
+    | 12 | 6 | 0 |
+    | **6** | 0 | |
+
+    Look at the first row: when `a < b` the numbers swap by themselves, no special case is needed.
+
+    ### Why is it fast?
+    Every two steps the larger number at least halves. For 10^9 about 45 steps are enough at most.
+
+    ### Complexity
+    - Time: **O(log(min(a, b)))**.
+    - Space: **O(1)**.

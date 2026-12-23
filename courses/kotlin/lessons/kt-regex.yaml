@@ -1,0 +1,477 @@
+id: kt-regex
+title: Regex — andoza bilan qidirish
+minutes: 28
+goals:
+  - Regex (muntazam ifoda) nima ekanini va qachon kerakligini tushunasiz
+  - Eng zarur belgilar bilan andoza tuzasiz
+  - Andoza bo'yicha tekshirish, topish va almashtirishni bajarasiz
+
+blocks:
+  - md: |
+      "Matnda `998` bormi?" degan savolga `contains` yetadi. Endi boshqa savol: "Matnda **istalgan telefon raqami** bormi?" Aniq matnni emas, **ko'rinishni** qidiryapmiz: `+998`, keyin 9 ta raqam. Bunday andozani yozish tili — **regex** (*regular expression*).
+
+  - img: sieve.webp
+    caption: Regex — elak. Faqat andozaga mos shakllar o'tadi.
+
+  - callout: life
+    title: Trafaret
+    text: |
+      Mashina raqamini tekshirmoqchisiz. Siz aniq `01 A 123 BC` ni emas, "ikki raqam, harf, uch raqam, ikki harf" **ko'rinishini** tekshirasiz. Shu ko'rinish — trafaret. Regex — kompyuter tushunadigan trafaret.
+
+  - md: |
+      ### Birinchi andoza
+
+      `Regex("...")` andoza yaratadi. `matches` — **butun** satr andozaga mosmi?
+
+  - code: |
+      fun main() {
+          val r = Regex("[0-9]+")
+          println(r.matches("2025"))
+          println(r.matches("20a5"))
+          println(r.matches(""))
+      }
+
+  - flow:
+      - {icon: box, title: "[0-9]", text: "Kvadrat qavs — **bitta** belgi, shu to'plamdan: 0 dan 9 gacha istalgan raqam."}
+      - {icon: repeat, title: "+", text: "O'zidan oldingi narsa **bir yoki ko'p marta** takrorlanadi."}
+      - {icon: check, title: "[0-9]+", text: "Birgalikda: kamida bitta raqamdan iborat matn."}
+    title: Andozani o'qish
+
+  - md: |
+      ### Kerakli belgilar
+
+      | Yozuv | Ma'nosi | Misol |
+      |---|---|---|
+      | `[abc]` | shu belgilardan bittasi | `[ao]lma` → alma, olma |
+      | `[a-z]` | oraliqdan bitta belgi | istalgan kichik harf |
+      | `[^0-9]` | bular**dan boshqa** bitta belgi | raqam emas |
+      | `\d` | raqam, `[0-9]` bilan bir xil | |
+      | `\w` | harf, raqam yoki `_` | |
+      | `\s` | bo'sh joy | |
+      | `.` | istalgan bitta belgi | |
+      | `+` | 1 yoki ko'p marta | `\d+` |
+      | `*` | 0 yoki ko'p marta | `a*` |
+      | `?` | 0 yoki 1 marta | `-?\d+` |
+      | `{3}` | aynan 3 marta | `\d{3}` |
+      | `{2,4}` | 2 dan 4 martagacha | |
+      | `(a\|b)` | `a` yoki `b` | `(ha\|yo'q)` |
+
+  - callout: remember
+    text: |
+      Teskari chiziq oddiy satrda maxsus ma'noga ega, shuning uchun andozalarni **uchta qo'shtirnoqda** yozing: `Regex("""\d+""")`. Oddiy qo'shtirnoqda `"\\d+"` deb ikkilantirish kerak bo'lardi.
+
+  - scenarios:
+      code: |
+        fun main() {
+            val r = Regex("""-?\d+""")
+            val s = readln()
+            println(if (r.matches(s)) "butun son" else "butun son emas")
+        }
+      cases:
+        - label: "42"
+          stdin: "42"
+          note: "`-?` — minus bo'lmasa ham mayli. `\\d+` ikki raqamni oldi."
+        - label: "-7"
+          stdin: "-7"
+        - label: "--7"
+          stdin: "--7"
+          note: "`?` ko'pi bilan **bitta** minusga ruxsat beradi."
+        - label: "4.5"
+          stdin: "4.5"
+          note: "Nuqta andozada yo'q."
+        - label: "-"
+          stdin: "-"
+          note: "`\\d+` kamida bitta raqam talab qiladi."
+    title: Butun son andozasi
+
+  - check:
+      choice: "`[A-Z]\\d{2}` andozasiga **butunlay** mos keladigan matn qaysi?"
+      options: ["`B07`", "`b07`", "`B7`", "`BB07`"]
+      answer: 0
+      why: "Bitta katta harf va aynan ikki raqam. `b` — kichik, `B7` da raqam bitta, `BB07` da harf ikkita."
+
+  - md: |
+      ### Nuqta va boshqa maxsus belgilar
+
+      `.` — "istalgan belgi". Haqiqiy nuqta kerak bo'lsa, oldiga teskari chiziq qo'yiladi: `\.`. `+`, `*`, `?`, `(`, `)`, `[` uchun ham shunday.
+
+  - code: |
+      fun main() {
+          println(Regex("""3.5""").matches("3x5"))
+          println(Regex("""3\.5""").matches("3x5"))
+          println(Regex("""3\.5""").matches("3.5"))
+      }
+
+  - callout: mistake
+    title: matches va containsMatchIn
+    text: |
+      `matches` — satr **boshidan oxirigacha** mos bo'lishi kerak. "Ichida **bormi**?" degan savol uchun `containsMatchIn`: `Regex("""\d""").containsMatchIn("uy 5")` → `true`, `matches` esa bu yerda `false`.
+
+  - md: |
+      ### Hammasini topish: findAll
+
+      Matndan barcha sonlarni ajratib olish. `findAll` har bir moslikni birma-bir beradi, matni — `.value`:
+
+  - trace:
+      code: |
+        fun main() {
+            val s = "3 kg olma, 12 ta non"
+            var jami = 0
+            for (m in Regex("""\d+""").findAll(s)) {
+                jami += m.value.toInt()
+            }
+            println(jami)
+        }
+      kinds: {jami: var}
+      steps:
+        - line: 2
+          vars: {s: "\"3 kg olma, 12 ta non\""}
+        - line: 3
+          vars: {jami: "0"}
+        - line: 4
+          vars: {m.value: "\"3\""}
+          note: "Birinchi moslik: `3`. Undan keyin bo'sh joy, demak ketma-ket raqamlar tugadi."
+        - line: 5
+          vars: {jami: "3"}
+        - line: 4
+          vars: {m.value: "\"12\""}
+          note: "Ikkinchi moslik. `+` **iloji boricha ko'p** oladi: `1` emas, butun `12`."
+        - line: 5
+          vars: {jami: "15"}
+        - line: 7
+          out: "15\n"
+          note: "Boshqa raqam yo'q, sikl tugadi."
+    title: Matndagi sonlar yig'indisi
+
+  - md: |
+      Faqat birinchisi kerak bo'lsa — `find(s)`. U topolmasa `null` qaytaradi, shuning uchun `?.value` yozamiz.
+
+      ### Almashtirish va bo'lish
+
+      `replace` va `split` matn o'rnida regex ham oladi:
+
+  - code: |
+      fun main() {
+          println("tel: 90 123-45-67".replace(Regex("""\D"""), ""))
+          println("karta 8600 1234".replace(Regex("""\d"""), "*"))
+          println("bir   ikki  uch".split(Regex("""\s+""")))
+          println("juda     ko'p   joy".replace(Regex("""\s+"""), " "))
+      }
+
+  - md: |
+      Katta harfli `\D` — `\d` ning teskarisi: raqam **bo'lmagan** belgi. `\W` va `\S` ham shunday. Uchinchi qatorga qarang: `\s+` bo'yicha bo'lganda bo'sh bo'laklar umuman chiqmadi.
+
+  - md: |
+      ### Guruhlar: qismlarni ajratish
+
+      Qavsga olingan qism — **guruh**. Moslikdan guruhlarni alohida olish mumkin. `destructured` ularni to'g'ridan-to'g'ri nomlarga ajratadi:
+
+  - code: |
+      fun main() {
+          val r = Regex("""(\d{2})\.(\d{2})\.(\d{4})""")
+          val m = r.find("Tug'ilgan sana: 09.02.1441, Hirot")
+          if (m != null) {
+              val (kun, oy, yil) = m.destructured
+              println("$yil-yil, $oy-oy, $kun-kun")
+              println(m.value)
+          }
+      }
+
+  - compare:
+      - label: Regex shart emas
+        good: false
+        code: |
+          Regex("""^salom""")
+              .containsMatchIn(s)
+      - label: Oddiy funksiya
+        good: true
+        code: |
+          s.startsWith("salom")
+    note: "Regex kuchli, lekin o'qilishi qiyin. Oddiy funksiya yetsa, o'shani ishlating. `^` — satr boshi, `$` — satr oxiri degani."
+
+  - callout: warn
+    title: Regex hamma narsani tekshirmaydi
+    text: |
+      `\d{2}\.\d{2}\.\d{4}` andozasiga `99.99.0000` ham mos keladi. Regex **ko'rinishni** tekshiradi, ma'noni emas. Oy 1–12 oralig'ida ekanini baribir kod bilan tekshirasiz.
+
+  - callout: java
+    text: |
+      Regex tili deyarli hamma dasturlash tillarida bir xil. Bu yerda o'rgangan andozalaringiz Java, Python, JavaScript'da, hatto matn muharriridagi "Qidirish" oynasida ham ishlaydi.
+
+  - md: |
+      ### Xulosa
+
+      - `Regex("""...""")` — andoza. `[...]` bitta belgi, `+ * ? {n}` — necha marta.
+      - `matches(s)` — butun satr, `containsMatchIn(s)` — ichida bormi.
+      - `findAll(s)` — hamma mosliklar, `.value` — matni. `find(s)` — birinchisi yoki `null`.
+      - `s.replace(regex, x)`, `s.split(regex)`.
+      - Haqiqiy nuqta — `\.`. Qavs — guruh.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val r = Regex("""[a-z]+\d""")
+          println("${r.matches("abc7")} ${r.matches("abc77")}")
+      }
+    options: ["true false", "true true", "false false", "false true"]
+    why: "Andoza oxirida aynan **bitta** raqam. `abc77` da ikkita."
+
+  - choice: "`ha?` andozasiga qaysi matnlar to'liq mos?"
+    options: ["`h` va `ha`", "faqat `ha`", "`ha` va `haa`", "`ha?`"]
+    answer: 0
+    why: "`?` faqat o'zidan oldingi **bitta** belgiga, ya'ni `a` ga tegishli: 0 yoki 1 marta."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("a1b22c".replace(Regex("""\d+"""), "#"))
+      }
+    options: ["a#b#c", "a#b##c", "#1#22#", "abc"]
+    why: "`\\d+` ketma-ket raqamlarni bitta moslik deb oladi: `22` o'rniga bitta `#`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val r = Regex("""\d+""")
+          println("${r.matches("uy 5")} ${r.containsMatchIn("uy 5")}")
+      }
+    options: ["false true", "true true", "false false", "true false"]
+    why: "`matches` butun satrni talab qiladi, `containsMatchIn` esa ichidan qidiradi."
+
+  - fill: "Bir yoki bir nechta bo'sh joy bo'yicha bo'lish."
+    code: |
+      fun main() {
+          println("a  b   c".split(Regex("""\s___""")).size)
+      }
+    answer: ["+"]
+    why: "`\\s+` — ketma-ket bo'sh joylar bitta ajratgich bo'ladi. Natija 3."
+
+  - choice: "`3.14` ga mos, `3x14` ga mos **emas** andoza qaysi?"
+    options: ["`3.14`", "`3\\.14`", "`3[^.]14`", "`3?14`"]
+    answer: 1
+    why: "Oldida teskari chiziq bo'lmagan nuqta istalgan belgini bildiradi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var k = 0
+          for (m in Regex("""[A-Z]""").findAll("Ali va Bek MTM da")) k++
+          println(k)
+      }
+    options: ["5", "3", "2", "1"]
+    why: "`+` yo'q, demak har bir katta harf alohida moslik: A, B, M, T, M."
+
+tasks:
+  - id: phone
+    title: Telefon raqami
+    level: 1
+    text: |
+      To'g'ri telefon raqami: `+998`, bo'sh joy, keyin aynan 9 ta raqam. Bir qator matn berilgan, `ha` yoki `yo'q` chiqaring. Regex ishlating.
+
+      **Misol:** `+998 901234567` → `ha`.
+    starter: |
+      fun main() {
+          val r = Regex("""...""")
+          println(if (r.matches(readln())) "ha" else "yo'q")
+      }
+    solution: |
+      fun main() {
+          val r = Regex("""\+998 \d{9}""")
+          println(if (r.matches(readln())) "ha" else "yo'q")
+      }
+    tests:
+      - in: "+998 901234567"
+      - in: "998 901234567"
+      - in: "+998 90123456"
+      - in: "+998 9012345678"
+      - in: "+998 90123456a"
+    rules:
+      - re: 'Regex\s*\(|toRegex'
+        must: true
+        msg: "`Regex` ishlating."
+    hints:
+      - "`+` maxsus belgi, haqiqiy plyus uchun `\\+` yozing."
+      - "Aynan 9 ta raqam: `\\d{9}`."
+    wrong:
+      - |
+        fun main() {
+            val r = Regex("""\+998 \d+""")
+            println(if (r.matches(readln())) "ha" else "yo'q")
+        }
+
+  - id: mask
+    title: Karta raqamini yashirish
+    level: 1
+    text: |
+      Matndagi har bir raqamni `*` ga almashtiring, lekin ketma-ket bo'sh joylarni ham **bittaga** qisqartiring.
+
+      **Misol:** `Karta:  8600   12` → `Karta: **** **`.
+    solution: |
+      fun main() {
+          println(readln().replace(Regex("""\d"""), "*").replace(Regex("""\s+"""), " "))
+      }
+    tests:
+      - in: "Karta:  8600   12"
+      - in: "salom dunyo"
+      - in: "1 22  333"
+    hints:
+      - "Ikkita `replace` ni zanjir qiling."
+      - "Raqamlar **soni saqlanishi** kerak, shuning uchun `\\d+` emas, `\\d`."
+    wrong:
+      - |
+        fun main() {
+            println(readln().replace(Regex("""\d+"""), "*").replace(Regex("""\s+"""), " "))
+        }
+
+  - id: sum-all
+    title: Matndagi sonlar
+    level: 2
+    text: |
+      Matnda butun sonlar yashiringan, ba'zilari manfiy (`-` belgisi raqamga yopishgan). Ularning sonini va yig'indisini bo'sh joy bilan chiqaring.
+
+      **Misol:** `kecha -5, bugun 12, ertaga 7` → `3 14`.
+    solution: |
+      fun main() {
+          var k = 0
+          var s = 0
+          for (m in Regex("""-?\d+""").findAll(readln())) {
+              k++
+              s += m.value.toInt()
+          }
+          println("$k $s")
+      }
+    tests:
+      - in: "kecha -5, bugun 12, ertaga 7"
+      - in: "son yo'q"
+      - in: "a1b22c333"
+      - in: "0 - 5"
+    hints:
+      - "Ixtiyoriy minus: `-?`, keyin `\\d+`."
+    wrong:
+      - |
+        fun main() {
+            var k = 0
+            var s = 0
+            for (m in Regex("""\d+""").findAll(readln())) { k++; s += m.value.toInt() }
+            println("$k $s")
+        }
+
+  - id: login
+    title: Login qoidasi
+    level: 2
+    text: |
+      Login: kichik lotin harfi bilan boshlanadi, keyin 2 dan 15 tagacha kichik lotin harfi, raqam yoki `_`. Kirish tugaguncha loginlar keladi. To'g'rilarini alohida qatorlarda chiqaring. Birortasi ham to'g'ri bo'lmasa — `yo'q`.
+    solution: |
+      fun main() {
+          val r = Regex("""[a-z][a-z0-9_]{2,15}""")
+          var bor = false
+          while (true) {
+              val s = readlnOrNull() ?: break
+              if (r.matches(s)) {
+                  println(s)
+                  bor = true
+              }
+          }
+          if (!bor) println("yo'q")
+      }
+    tests:
+      - in: "lola_k\n7ali\nab\nabc\nBek10\nfoydalanuvchi_2025"
+      - in: "_a_b\nA"
+      - in: "abcdefghijklmnop\nabcdefghijklmnopq"
+      - in: "a b c"
+    hints:
+      - "Birinchi belgi alohida: `[a-z]`. Qolganlari: `[a-z0-9_]{2,15}`."
+    wrong:
+      - |
+        fun main() {
+            val r = Regex("""\w{3,16}""")
+            var bor = false
+            while (true) {
+                val s = readlnOrNull() ?: break
+                if (r.matches(s)) { println(s); bor = true }
+            }
+            if (!bor) println("yo'q")
+        }
+
+  - id: dates
+    title: Sanalarni topish
+    level: 3
+    text: |
+      Matnda `KK.OO.YYYY` ko'rinishidagi sanalar bor. Oyi 1–12, kuni 1–31 oralig'ida bo'lganlarini `YYYY-OO-KK` ko'rinishida, matndagi tartibda alohida qatorlarda chiqaring. Birortasi topilmasa — `yo'q`.
+
+      **Misol:** `Dars 05.09.2025 da, 45.13.2025 esa xato` → `2025-09-05`.
+    solution: |
+      fun main() {
+          val r = Regex("""(\d{2})\.(\d{2})\.(\d{4})""")
+          var bor = false
+          for (m in r.findAll(readln())) {
+              val (k, o, y) = m.destructured
+              if (k.toInt() in 1..31 && o.toInt() in 1..12) {
+                  println("$y-$o-$k")
+                  bor = true
+              }
+          }
+          if (!bor) println("yo'q")
+      }
+    explain: |
+      Regex ko'rinishni topadi, kod esa ma'nosini tekshiradi. Guruhlar matn bo'lgani uchun boshidagi nollar saqlanib qoladi: `09` ni songa aylantirib chiqarsak, `9` bo'lib qolardi.
+    tests:
+      - in: "Dars 05.09.2025 da, 45.13.2025 esa xato"
+      - in: "sana yo'q 1.2.2025"
+      - in: "01.01.2000 31.12.1999"
+      - in: "00.05.2020 10-10-2020 12x11x2020"
+    hints:
+      - "Uchta guruh: `(\\d{2})\\.(\\d{2})\\.(\\d{4})`."
+      - "`val (k, o, y) = m.destructured`: hammasi `String`."
+    wrong:
+      - |
+        fun main() {
+            val r = Regex("""(\d{2}).(\d{2}).(\d{4})""")
+            var bor = false
+            for (m in r.findAll(readln())) {
+                val (k, o, y) = m.destructured
+                if (k.toInt() in 1..31 && o.toInt() in 1..12) { println("$y-$o-$k"); bor = true }
+            }
+            if (!bor) println("yo'q")
+        }
+
+  - id: calc
+    title: Kalkulyator qatori
+    level: 3
+    bonus: true
+    text: |
+      `son amal son` ko'rinishidagi ifoda berilgan: amal `+`, `-`, `*` yoki `/`. Bo'sh joylar istalgancha bo'lishi yoki umuman bo'lmasligi mumkin, sonlar manfiy bo'lishi mumkin. Natijani (bo'lish — butun) chiqaring. Ko'rinishi noto'g'ri bo'lsa yoki 0 ga bo'linsa — `xato`.
+
+      **Misol:** `12*  -3` → `-36`.
+    solution: |
+      fun main() {
+          val r = Regex("""\s*(-?\d+)\s*([-+*/])\s*(-?\d+)\s*""")
+          val m = r.matchEntire(readln())
+          if (m == null) {
+              println("xato")
+              return
+          }
+          val (x, amal, y) = m.destructured
+          val a = x.toInt()
+          val b = y.toInt()
+          when (amal) {
+              "+" -> println(a + b)
+              "-" -> println(a - b)
+              "*" -> println(a * b)
+              else -> println(if (b == 0) "xato" else a / b)
+          }
+      }
+    explain: |
+      `matchEntire` — `matches` ning akasi: butun satr mos bo'lsa moslikni, aks holda `null` ni qaytaradi. `[-+*/]` ichida `-` **birinchi** turibdi: o'rtada tursa, oraliq deb tushunilardi.
+    tests:
+      - in: "12*  -3"
+      - in: "7-10"
+      - in: " 9 / 2 "
+      - in: "5 / 0"
+      - in: "5 + "
+      - in: "5 -- 3"
+      - in: "2 + 3 + 4"
+    hints:
+      - "Guruhlarni butun satrdan olish: `r.matchEntire(s)`. Mos kelmasa `null`."
+      - "Bo'sh joylar: har joyda `\\s*`."

@@ -1,0 +1,644 @@
+id: kt-grid
+title: Ikki o'lchamli massivlar
+minutes: 28
+goals:
+  - Qator va ustunlardan iborat jadvalni massivda saqlashni o'rganasiz
+  - Jadvalni qator, ustun va diagonal bo'yicha aylanib chiqasiz
+  - Katakning qo'shnilarini xavfsiz tekshirasiz
+
+blocks:
+  - md: |
+      Shaxmat taxtasi, kinoteatr zali, sinf jurnali, rasmdagi piksellar... Bularning hammasi — **jadval**: qatorlar va ustunlar. Bitta oddiy massiv bilan buni ifodalash noqulay. Yechim oddiy: **massivlar massivi**. Tashqi massivning har bir elementi — bitta qator, ya'ni yana bir massiv.
+
+  - callout: life
+    title: Kinoteatr chiptasi
+    text: |
+      Chiptada "3-qator, 7-o'rin" deb yozilgan. O'rinni topish uchun **ikkita** son kerak: avval qator, keyin shu qatordagi o'rin. Jadvalda ham shunday: `zal[qator][orin]`. Tartib doim bir xil — **avval qator, keyin ustun**.
+
+  - md: |
+      ### Yaratish
+
+      `Array(qatorlar) { IntArray(ustunlar) }` — "nechta qator bo'lsa, shuncha marta yangi `IntArray` yarat":
+
+  - trace:
+      code: |
+        fun main() {
+            val t = Array(3) { IntArray(4) }
+            t[0][1] = 5
+            t[2][3] = 8
+            t[1][0] = t[0][1] + t[2][3]
+            println("${t.size} qator, ${t[0].size} ustun")
+        }
+      steps:
+        - line: 2
+          vars: {t: "[0, 0, 0, 0 / 0, 0, 0, 0 / 0, 0, 0, 0]"}
+          note: "3 ta qator, har birida 4 ta nol."
+        - line: 3
+          vars: {t: "[0, >5, 0, 0 / 0, 0, 0, 0 / 0, 0, 0, 0]"}
+          note: "0-qator (eng yuqorisi), 1-ustun."
+        - line: 4
+          vars: {t: "[0, 5, 0, 0 / 0, 0, 0, 0 / 0, 0, 0, >8]"}
+          note: "2-qator, 3-ustun — o'ng pastki burchak."
+        - line: 5
+          vars: {t: "[0, 5, 0, 0 / >13, 0, 0, 0 / 0, 0, 0, 8]"}
+          note: "1-qator, 0-ustun: 5 + 8 = 13."
+        - line: 6
+          vars: {t: "[0, 5, 0, 0 / 13, 0, 0, 0 / 0, 0, 0, 8]"}
+          out: "3 qator, 4 ustun\n"
+          note: "`t.size` — qatorlar soni. Ustunlar soni — bitta qatorning hajmi: `t[0].size`."
+    title: Jadvalga yozish
+
+  - callout: remember
+    text: |
+      `t[r][c]`: `r` — *row* (qator), yuqoridan pastga. `c` — *column* (ustun), chapdan o'ngga. Matematikadagi (x, y) bilan adashtirmang: bu yerda **birinchi bo'lib vertikal** o'rin yoziladi.
+
+  - md: |
+      Tayyor qiymatlar bilan yaratish va chiroyli chiqarish:
+
+  - code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(1, 2, 3),
+              intArrayOf(4, 5, 6)
+          )
+          for (qator in t) {
+              println(qator.joinToString(" "))
+          }
+      }
+
+  - md: |
+      `for (qator in t)` da `qator` — bitta butun qator, ya'ni `IntArray`.
+
+      Qiymat katakning **o'rniga** bog'liq bo'lsa, blokning o'zida hisoblash mumkin. Lekin ichma-ich ikkita blokda ikkita `it` bo'lib, chalkashib ketadi. Shuning uchun ularga nom beramiz: `r ->` — "bu blokda indeksni `r` deb ataymiz":
+
+  - code: |
+      fun main() {
+          val karra = Array(3) { r -> IntArray(4) { c -> (r + 1) * (c + 1) } }
+          for (qator in karra) {
+              println(qator.joinToString(" "))
+          }
+      }
+
+  - md: |
+      ### Jadvalni kirishdan o'qish
+
+      Odatda birinchi qatorda o'lchamlar, keyin jadvalning o'zi keladi. Har bir qatorni o'qib, `IntArray` ga aylantiramiz:
+
+  - code: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val m = olcham[1]
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          println("O'ng pastki burchak: ${t[n - 1][m - 1]}")
+      }
+    stdin: "2 3\n1 2 3\n4 5 6"
+
+  - md: |
+      ### Aylanib chiqish: ichma-ich sikl
+
+      Tashqi sikl qatorlarni, ichki sikl shu qatorning ustunlarini aylanadi. 3-bo'limdagi ichma-ich sikllar aynan shu yerda ish beradi:
+
+  - code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(3, 8, 1),
+              intArrayOf(9, 2, 4)
+          )
+          for (r in t.indices) {
+              for (c in t[r].indices) {
+                  if (t[r][c] > 7) println("($r, $c) da ${t[r][c]}")
+              }
+          }
+      }
+
+  - md: |
+      Sikllar o'rnini almashtirsangiz, **ustun** bo'yicha yurasiz. Har bir ustun yig'indisi:
+
+  - trace:
+      code: |
+        fun main() {
+            val t = arrayOf(
+                intArrayOf(3, 8),
+                intArrayOf(9, 2)
+            )
+            for (c in 0..1) {
+                var s = 0
+                for (r in 0..1) {
+                    s += t[r][c]
+                }
+                println("$c-ustun: $s")
+            }
+        }
+      kinds: {s: var, c: val, r: val}
+      steps:
+        - line: 2
+          vars: {t: "[3, 8 / 9, 2]"}
+        - line: 7
+          vars: {c: "0", s: "0"}
+          note: "Tashqi sikl endi **ustunlar** ustida. `s` har bir ustun uchun qaytadan 0."
+        - line: 9
+          vars: {t: "[>3, 8 / 9, 2]", r: "0", s: "3"}
+        - line: 9
+          vars: {t: "[3, 8 / >9, 2]", r: "1", s: "12"}
+          note: "Pastga tushdik: ustun o'sha, qator o'zgardi."
+        - line: 11
+          out: "0-ustun: 12\n"
+        - line: 7
+          vars: {t: "[3, 8 / 9, 2]", c: "1", s: "0"}
+        - line: 9
+          vars: {t: "[3, >8 / 9, 2]", r: "0", s: "8"}
+        - line: 9
+          vars: {t: "[3, 8 / 9, >2]", r: "1", s: "10"}
+        - line: 11
+          vars: {t: "[3, 8 / 9, 2]"}
+          out: "1-ustun: 10\n"
+    title: Ustun bo'yicha yurish
+
+  - callout: mistake
+    title: "var s = 0 qayerda turishi kerak?"
+    text: |
+      Har bir ustun yig'indisi **alohida** kerak bo'lsa, `s` tashqi sikl **ichida** yaratiladi. Uni sikldan tashqariga chiqarib qo'ysangiz, ikkinchi ustunga birinchisining yig'indisi qo'shilib ketadi: 12 va 22.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val t = arrayOf(
+                intArrayOf(1, 2, 3),
+                intArrayOf(4, 5, 6)
+            )
+            println(t[1][0] + t[0][2])
+        }
+      options: ["7", "8", "5", "6"]
+      why: "`t[1][0]` — pastki qatorning birinchisi, 4. `t[0][2]` — yuqori qatorning oxirgisi, 3. Yig'indi 7."
+
+  - md: |
+      ### Diagonallar
+
+      Kvadrat jadvalda (`n × n`) ikkita diagonal bor:
+
+      - **bosh diagonal** (chap yuqoridan o'ng pastga): qator va ustun teng — `t[i][i]`;
+      - **yon diagonal** (o'ng yuqoridan chap pastga): yig'indisi `n - 1` — `t[i][n - 1 - i]`.
+
+  - code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(1, 2, 3),
+              intArrayOf(4, 5, 6),
+              intArrayOf(7, 8, 9)
+          )
+          val n = t.size
+          for (i in 0 until n) print("${t[i][i]} ")
+          println()
+          for (i in 0 until n) print("${t[i][n - 1 - i]} ")
+          println()
+      }
+
+  - md: |
+      ### Qo'shni kataklar
+
+      O'yinlar va xaritalarda ko'pincha "yuqorida, pastda, chapda, o'ngda nima bor?" degan savol chiqadi. Lekin chetdagi katakning ba'zi qo'shnilari **yo'q**. Har safar tekshirish kerak. To'rt yo'nalishni ikkita kichik massivda saqlash bu ishni osonlashtiradi:
+
+  - code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(1, 2, 3),
+              intArrayOf(4, 5, 6),
+              intArrayOf(7, 8, 9)
+          )
+          val dr = intArrayOf(-1, 1, 0, 0)
+          val dc = intArrayOf(0, 0, -1, 1)
+          val r = 0
+          val c = 1
+          for (k in 0..3) {
+              val nr = r + dr[k]
+              val nc = c + dc[k]
+              if (nr in t.indices && nc in t[0].indices) {
+                  println("qo'shni: ${t[nr][nc]}")
+              }
+          }
+      }
+
+  - md: |
+      2 soni yuqori chetda turibdi, shuning uchun to'rtta emas, uchta qo'shnisi chiqdi. `nr = -1` bo'lgan yo'nalish `in t.indices` tekshiruvidan o'tmadi.
+
+  - callout: tip
+    text: |
+      `dr` va `dc` usuli labirint, orol sanash, "ilon" o'yini kabi o'nlab masalalarda ishlatiladi. Diagonal qo'shnilar ham kerak bo'lsa, massivlarga yana to'rttadan qiymat qo'shasiz, qolgan kod o'zgarmaydi.
+
+  - md: |
+      ### Belgilar jadvali
+
+      Xarita ko'pincha belgilar bilan beriladi: `#` — devor, `.` — yo'l. Bu holda har bir qator — oddiy satr, `Array<String>` yoki `List<String>` yetarli. `xarita[r][c]` satrning bitta belgisini beradi:
+
+  - code: |
+      fun main() {
+          val xarita = List(3) { readln() }
+          var devor = 0
+          for (qator in xarita) {
+              for (belgi in qator) {
+                  if (belgi == '#') devor++
+              }
+          }
+          println("Devorlar: $devor")
+          println(xarita[1][0])
+      }
+    stdin: "..#\n#..\n..#"
+
+  - md: |
+      `List(3) { readln() }` — `IntArray(3) { ... }` ning ro'yxat uchun ko'rinishi: blok uch marta bajariladi, har safar bitta qator o'qiladi.
+
+  - callout: warn
+    title: Satrni o'zgartirib bo'lmaydi
+    text: |
+      `xarita[1][0] = '.'` — xato, chunki satrlar o'zgarmas. Belgilarni o'zgartirish kerak bo'lsa, har qatorni `toCharArray()` bilan belgilar massiviga aylantiring.
+
+  - md: |
+      ### Xulosa
+
+      - `Array(n) { IntArray(m) }` — `n` qator, `m` ustun, nollar bilan.
+      - `t[r][c]` — avval qator, keyin ustun. `t.size` — qatorlar, `t[0].size` — ustunlar.
+      - Tashqi sikl qatorlarda bo'lsa — qatorma-qator, ustunlarda bo'lsa — ustunma-ustun yuramiz.
+      - Diagonallar: `t[i][i]` va `t[i][n - 1 - i]`.
+      - Qo'shnini o'qishdan **oldin** chegarani tekshiring: `nr in t.indices && nc in t[0].indices`.
+
+quiz:
+  - choice: "`val t = Array(5) { IntArray(2) }`. Bu jadvalda nechta qator va ustun bor?"
+    options: ["2 qator, 5 ustun", "5 qator, 2 ustun", "5 qator, 5 ustun", "7 ta katak"]
+    answer: 1
+    why: "Tashqi `Array(5)` — 5 ta qator, har biri 2 katakli `IntArray`. Jami 10 katak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val t = Array(2) { IntArray(2) }
+          t[1][0] = 3
+          println(t[0].joinToString("") + t[1].joinToString(""))
+      }
+    options: ["0030", "0300", "3000", "0003"]
+    why: "0-qator: 0 0. 1-qatorning 0-ustuniga 3 yozildi: 3 0."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(1, 2),
+              intArrayOf(3, 4),
+              intArrayOf(5, 6)
+          )
+          println("${t.size} ${t[0].size} ${t[2][1]}")
+      }
+    options: ["3 2 6", "2 3 6", "3 2 4", "6 2 5"]
+    why: "3 qator, 2 ustun. `t[2][1]` — oxirgi qatorning ikkinchisi, 6."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val t = arrayOf(
+              intArrayOf(1, 2, 3),
+              intArrayOf(4, 5, 6),
+              intArrayOf(7, 8, 9)
+          )
+          var s = 0
+          for (i in 0..2) s += t[i][2 - i]
+          println(s)
+      }
+    options: ["15", "45", "6", "18"]
+    why: "Yon diagonal: 3 + 5 + 7 = 15."
+
+  - fill: "Jadvalda bunday qator bormi?"
+    code: |
+      fun main() {
+          val t = Array(3) { IntArray(3) }
+          val nr = -1
+          println(nr in t.___)
+      }
+    answer: [indices]
+    why: "`t.indices` — 0..2. -1 u yerda yo'q, natija `false`."
+
+  - choice: "`n × n` jadvalda `t[r][c]` bosh diagonalda turishi uchun qanday shart bajariladi?"
+    options: ["`r == c`", "`r + c == n`", "`r + c == n - 1`", "`r > c`"]
+    answer: 0
+    why: "Bosh diagonal: (0,0), (1,1), (2,2). `r + c == n - 1` — yon diagonal."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val x = listOf("ab", "cd")
+          println("${x[1][0]}${x[0][1]}")
+      }
+    options: ["cb", "bc", "ad", "ca"]
+    why: "`x[1]` = `cd`, uning 0-belgisi `c`. `x[0][1]` = `b`."
+
+tasks:
+  - id: row-sums
+    title: Sinf jurnali
+    level: 1
+    text: |
+      Birinchi qatorda `n` va `m` (1 ≤ n, m ≤ 50): `n` o'quvchi, har birida `m` ta baho. Keyin `n` ta qatorda baholar. Har bir o'quvchi baholarining yig'indisini alohida qatorda chiqaring.
+    starter: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          // har bir qator yig'indisini chiqaring
+      }
+    solution: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          for (qator in t) {
+              println(qator.sum())
+          }
+      }
+    tests:
+      - in: "2 3\n5 4 5\n3 3 4"
+      - in: "1 1\n5"
+      - in: "3 2\n0 1\n2 2\n5 5"
+    hints:
+      - "`for (qator in t)` da `qator` — `IntArray`. Uning `sum()` funksiyasi bor."
+
+  - id: col-max
+    title: Ustun rekordlari
+    level: 1
+    text: |
+      `n × m` jadval berilgan (1 ≤ n, m ≤ 50, sonlar manfiy ham bo'lishi mumkin). Har bir **ustunning** eng katta sonini bitta qatorda bo'sh joy bilan chiqaring.
+
+      **Misol:**
+
+      ```
+      2 3
+      1 9 4
+      7 2 6
+      ```
+
+      → `7 9 6`.
+    solution: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val m = olcham[1]
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          for (c in 0 until m) {
+              var eng = t[0][c]
+              for (r in 0 until n) {
+                  if (t[r][c] > eng) eng = t[r][c]
+              }
+              print("$eng ")
+          }
+      }
+    tests:
+      - in: "2 3\n1 9 4\n7 2 6"
+      - in: "3 1\n-5\n-2\n-9"
+      - in: "1 4\n1 2 3 4"
+      - in: "3 3\n1 0 5\n2 2 2\n0 9 -1"
+    hints:
+      - "Tashqi sikl — ustunlar, ichki sikl — qatorlar."
+      - "`eng` har ustun boshida `t[0][c]` ga teng bo'lsin, 0 ga emas."
+    wrong:
+      - |
+        fun main() {
+            val olcham = readln().split(" ").map { it.toInt() }
+            val t = Array(olcham[0]) { readln().split(" ").map { it.toInt() }.toIntArray() }
+            for (qator in t) print("${qator.max()} ")
+        }
+      - |
+        fun main() {
+            val olcham = readln().split(" ").map { it.toInt() }
+            val t = Array(olcham[0]) { readln().split(" ").map { it.toInt() }.toIntArray() }
+            for (c in 0 until olcham[1]) {
+                var eng = 0
+                for (r in t.indices) if (t[r][c] > eng) eng = t[r][c]
+                print("$eng ")
+            }
+        }
+
+  - id: diagonals
+    title: Ikki diagonal
+    level: 2
+    text: |
+      `n × n` jadval berilgan (1 ≤ n ≤ 50). Ikkala diagonaldagi sonlar yig'indisini toping. `n` toq bo'lsa, markazdagi katak ikkala diagonalda ham bor, uni **bir marta** hisoblang.
+
+      Birinchi qatorda `n`, keyin jadval.
+
+      **Misol:** `3`, `1 2 3`, `4 5 6`, `7 8 9` → 1 + 5 + 9 + 3 + 7 = `25`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          var s = 0
+          for (i in 0 until n) {
+              s += t[i][i]
+              if (i != n - 1 - i) s += t[i][n - 1 - i]
+          }
+          println(s)
+      }
+    tests:
+      - in: "3\n1 2 3\n4 5 6\n7 8 9"
+      - in: "2\n1 2\n3 4"
+      - in: "1\n8"
+      - in: "4\n1 0 0 1\n0 1 1 0\n0 1 1 0\n1 0 0 1"
+    hints:
+      - "Bitta sikl yetarli: `t[i][i]` va `t[i][n - 1 - i]`."
+      - "Ikki katak ustma-ust tushadigan holat: `i == n - 1 - i`."
+    wrong:
+      - |
+        fun main() {
+            val n = readln().toInt()
+            val t = Array(n) { readln().split(" ").map { it.toInt() }.toIntArray() }
+            var s = 0
+            for (i in 0 until n) s += t[i][i] + t[i][n - 1 - i]
+            println(s)
+        }
+
+  - id: transpose
+    title: Jadvalni ag'darish
+    level: 2
+    text: |
+      `n × m` jadvalni **transponirlang**: qatorlar ustunga, ustunlar qatorga aylansin. Natija `m × n` bo'ladi.
+
+      **Misol:**
+
+      ```
+      2 3
+      1 2 3
+      4 5 6
+      ```
+
+      →
+
+      ```
+      1 4
+      2 5
+      3 6
+      ```
+    solution: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val m = olcham[1]
+          val t = Array(n) {
+              readln().split(" ").map { it.toInt() }.toIntArray()
+          }
+          val yangi = Array(m) { IntArray(n) }
+          for (r in 0 until n) {
+              for (c in 0 until m) {
+                  yangi[c][r] = t[r][c]
+              }
+          }
+          for (qator in yangi) println(qator.joinToString(" "))
+      }
+    tests:
+      - in: "2 3\n1 2 3\n4 5 6"
+      - in: "1 3\n7 8 9"
+      - in: "2 2\n1 2\n3 4"
+      - in: "3 1\n1\n2\n3"
+    hints:
+      - "Yangi jadval o'lchamlari almashgan: `Array(m) { IntArray(n) }`."
+      - "`yangi[c][r] = t[r][c]`"
+    wrong:
+      - |
+        fun main() {
+            val olcham = readln().split(" ").map { it.toInt() }
+            val t = Array(olcham[0]) { readln().split(" ").map { it.toInt() }.toIntArray() }
+            for (qator in t) println(qator.joinToString(" "))
+        }
+
+  - id: mines
+    title: Mina qidiruvchi
+    level: 3
+    text: |
+      `n × m` maydon berilgan (1 ≤ n, m ≤ 30): `*` — mina, `.` — bo'sh. Har bir bo'sh katak o'rniga atrofidagi **8 ta** qo'shni katakdagi minalar sonini yozing. Minalar `*` bo'lib qolsin.
+
+      **Misol:**
+
+      ```
+      3 4
+      *...
+      ..*.
+      ....
+      ```
+
+      →
+
+      ```
+      *211
+      12*1
+      0111
+      ```
+    solution: |
+      fun main() {
+          val olcham = readln().split(" ").map { it.toInt() }
+          val n = olcham[0]
+          val m = olcham[1]
+          val t = List(n) { readln() }
+          for (r in 0 until n) {
+              for (c in 0 until m) {
+                  if (t[r][c] == '*') {
+                      print('*')
+                      continue
+                  }
+                  var k = 0
+                  for (nr in r - 1..r + 1) {
+                      for (nc in c - 1..c + 1) {
+                          if (nr in 0 until n && nc in 0 until m && t[nr][nc] == '*') k++
+                      }
+                  }
+                  print(k)
+              }
+              println()
+          }
+      }
+    explain: |
+      8 ta qo'shnini alohida yozish o'rniga, atrofdagi 3 × 3 kvadratni aylanamiz. Markazdagi katakning o'zi mina emas (uni oldin tekshirdik), shuning uchun u sanoqqa ta'sir qilmaydi. Chegara tekshiruvi `t[nr][nc]` dan **oldin** turishi shart: `&&` chapdan o'ngga tekshiradi va birinchi `false` da to'xtaydi.
+    tests:
+      - in: "3 4\n*...\n..*.\n...."
+      - in: "1 1\n."
+      - in: "2 2\n**\n**"
+      - in: "3 3\n***\n*.*\n***"
+      - in: "1 5\n.*.*."
+    hints:
+      - "Qatorlarni ro'yxatga o'qish: `val t = List(n) { readln() }`. `IntArray(n) { ... }` kabi ishlaydi."
+      - "Qo'shnilar: `for (nr in r - 1..r + 1) for (nc in c - 1..c + 1)`, ichida chegara tekshiruvi."
+    wrong:
+      - |
+        fun main() {
+            val olcham = readln().split(" ").map { it.toInt() }
+            val n = olcham[0]
+            val m = olcham[1]
+            val t = List(n) { readln() }
+            val dr = intArrayOf(-1, 1, 0, 0)
+            val dc = intArrayOf(0, 0, -1, 1)
+            for (r in 0 until n) {
+                for (c in 0 until m) {
+                    if (t[r][c] == '*') { print('*'); continue }
+                    var k = 0
+                    for (d in 0..3) {
+                        val nr = r + dr[d]
+                        val nc = c + dc[d]
+                        if (nr in 0 until n && nc in 0 until m && t[nr][nc] == '*') k++
+                    }
+                    print(k)
+                }
+                println()
+            }
+        }
+
+  - id: spiral
+    title: Spiral
+    level: 3
+    bonus: true
+    text: |
+      `n` berilgan (1 ≤ n ≤ 20). `n × n` jadvalni chap yuqori burchakdan boshlab soat mili bo'yicha ichkariga qarab 1, 2, 3, ... sonlari bilan to'ldiring. Sonlarni bo'sh joy bilan ajrating.
+
+      **Misol:** `3` →
+
+      ```
+      1 2 3
+      8 9 4
+      7 6 5
+      ```
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val t = Array(n) { IntArray(n) }
+          val dr = intArrayOf(0, 1, 0, -1)
+          val dc = intArrayOf(1, 0, -1, 0)
+          var r = 0
+          var c = 0
+          var d = 0
+          for (x in 1..n * n) {
+              t[r][c] = x
+              val nr = r + dr[d]
+              val nc = c + dc[d]
+              if (nr !in 0 until n || nc !in 0 until n || t[nr][nc] != 0) {
+                  d = (d + 1) % 4
+              }
+              r += dr[d]
+              c += dc[d]
+          }
+          for (qator in t) println(qator.joinToString(" "))
+      }
+    explain: |
+      Yo'nalishlar tartibi: o'ngga, pastga, chapga, yuqoriga. Oldinda devor yoki to'ldirilgan katak bo'lsa, buriladi: `d = (d + 1) % 4`. Bo'sh katakni 0 dan bilamiz. Oxirgi sondan keyingi siljish hech narsa yozmaydi, shuning uchun xavfsiz.
+    tests:
+      - in: "3"
+      - in: "1"
+      - in: "2"
+      - in: "4"
+      - in: "7"
+    hints:
+      - "Yo'nalishlarni `dr` va `dc` da saqlang, burilganda keyingisiga o'ting."
+      - "Burilish sharti: keyingi katak chegaradan tashqarida **yoki** 0 emas."

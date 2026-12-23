@@ -1,0 +1,490 @@
+id: kt-char
+title: Belgilar bilan ishlash — Char
+minutes: 26
+goals:
+  - Belgi ortida son turishini tushunib, belgilar ustida hisob-kitob qilasiz
+  - Harf, raqam va tinish belgisini farqlaysiz, katta-kichikligini o'zgartirasiz
+  - Raqam belgisini songa va aksincha to'g'ri aylantirasiz, shifr yozasiz
+
+blocks:
+  - md: |
+      Matn bilan ishlaydigan har bir dastur — qidiruv, parol tekshiruvi, shifrlash — pastda bitta-bitta **belgilar** bilan ishlaydi. `Char` turi sizga tanish. Endi uning ichiga qaraymiz.
+
+  - img: beads.webp
+    caption: Satr — ipga terilgan munchoqlar. Har bir munchoq — bitta belgi.
+
+  - md: |
+      ### Belgi — aslida son
+
+      Kompyuter faqat sonlarni saqlaydi. Shuning uchun har bir belgiga raqam biriktirilgan. Bu jadval **Unicode** deyiladi. Raqamni `.code` bilan ko'ramiz:
+
+  - code: |
+      fun main() {
+          println('A'.code)
+          println('B'.code)
+          println('a'.code)
+          println('0'.code)
+          println(' '.code)
+          println(67.toChar())
+      }
+
+  - callout: life
+    title: Uylar raqami
+    text: |
+      Ko'chadagi uylarni tasavvur qiling. `A` 65-uyda, `B` 66-da, `C` 67-da yashaydi. Kichik `a` esa ko'chaning narirog'ida, 97-uyda, yonida `b`, `c`... Siz raqamlarni yod olmaysiz. Muhimi bitta: **alifbodagi qo'shnilar ko'chada ham qo'shni**.
+
+  - callout: remember
+    text: |
+      `'A'..'Z'`, `'a'..'z'` va `'0'..'9'` — har biri ketma-ket turadi. Aniq raqamlarni yodlash shart emas, kerak bo'lsa `'a'` ning o'zini yozasiz.
+
+  - md: |
+      ### Belgilar ustida arifmetika
+
+      Belgiga son qo'shsangiz — keyingi belgi. Belgidan belgini ayirsangiz — orasidagi **masofa**, ya'ni son:
+
+  - trace:
+      code: |
+        fun main() {
+            val c = 'e'
+            val orin = c - 'a'
+            val keyingi = c + 1
+            val katta = 'A' + orin
+            println("$orin $keyingi $katta")
+        }
+      steps:
+        - line: 2
+          vars: {c: "'e'"}
+        - line: 3
+          vars: {orin: "4"}
+          note: "`Char - Char` = `Int`. `e` harfi `a` dan 4 qadam narida. Ya'ni alifbodagi o'rni (noldan) — 4."
+        - line: 4
+          vars: {keyingi: "'f'"}
+          note: "`Char + Int` = `Char`. Bir qadam oldinga."
+        - line: 5
+          vars: {katta: "'E'"}
+          note: "`A` dan 4 qadam — `E`. Shunday qilib kichik harf kattasiga aylandi."
+        - line: 6
+          out: "4 f E\n"
+    title: Alifbo bo'ylab yurish
+
+  - callout: mistake
+    title: "Char + Char yo'q"
+    text: |
+      `'a' + 'b'` — kompilyatsiya xatosi. Ikki belgini yonma-yon qo'yish kerak bo'lsa, satr ishlating: `"$a$b"`.
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            println("${'d' - 'a'} ${'x' + 2}")
+        }
+      options: ["3 z", "4 z", "3 y", "d z"]
+      why: "a → b → c → d: 3 qadam. x → y → z."
+
+  - md: |
+      ### Eng ko'p uchraydigan xato: raqam belgisi
+
+      `'7'` — belgi, 7 — son. Belgining kodi 55, shuning uchun to'g'ridan-to'g'ri kodini olsak, g'alati natija chiqadi:
+
+  - code: |
+      fun main() {
+          val c = '7'
+          println(c.code)
+          println(c - '0')
+          println(c.digitToInt())
+
+          var s = 0
+          for (d in "1234") s += d - '0'
+          println("Raqamlar yig'indisi: $s")
+      }
+
+  - md: |
+      `c - '0'` — "noldan necha qadam narida?" 7 qadam, ya'ni 7. `digitToInt()` aynan shuni qiladi, faqat raqam bo'lmagan belgida xato beradi. Teskarisi — `'0' + 7` yoki `7.digitToChar()`.
+
+  - compare:
+      - label: Kod qo'shiladi
+        good: false
+        code: |
+          var s = 0
+          for (d in "12") s += d.code
+          // 49 + 50 = 99
+      - label: Raqam qo'shiladi
+        good: true
+        code: |
+          var s = 0
+          for (d in "12") s += d - '0'
+          // 1 + 2 = 3
+    note: "Natija kutilganidan juda katta chiqsa, birinchi navbatda shuni tekshiring."
+
+  - md: |
+      ### Bu qanday belgi?
+
+  - scenarios:
+      code: |
+        fun main() {
+            val c = readln()[0]
+            println("harf: ${c.isLetter()}")
+            println("raqam: ${c.isDigit()}")
+            println("katta harf: ${c.isUpperCase()}")
+            println("bo'sh joy: ${c.isWhitespace()}")
+            println("${c.uppercaseChar()} ${c.lowercaseChar()}")
+        }
+      cases:
+        - label: "g"
+          stdin: "g"
+          note: "Kichik harf: `uppercaseChar()` uni `G` ga aylantiradi."
+        - label: "Q"
+          stdin: "Q"
+        - label: "5"
+          stdin: "5"
+          note: "Raqamda katta-kichiklik yo'q, u o'zgarmaydi."
+        - label: "!"
+          stdin: "!"
+          note: "Harf ham, raqam ham emas."
+    title: Turli belgilarni tekshiring
+
+  - md: |
+      Yana biri — `isLetterOrDigit()`: harf yoki raqam. Tinish belgilari va bo'sh joylarni tashlab yuborishda qulay.
+
+  - callout: warn
+    title: isLetter faqat lotin emas
+    text: |
+      `'ж'.isLetter()` ham, `'ö'.isLetter()` ham `true`: Unicode'da hamma alifbolar bor. Faqat inglizcha harflar kerak bo'lsa, `c in 'a'..'z' || c in 'A'..'Z'` deb tekshiring.
+
+  - md: |
+      ### Sezar shifri
+
+      Yuliy Sezar xatlarini shunday yashirgan: har bir harfni alifboda **3 qadam oldinga** surgan. `a` → `d`, `b` → `e`. Alifbo oxirida esa boshiga qaytiladi: `z` → `c`. "Boshiga qaytish" ni sizga tanish `%` bajaradi:
+
+  - trace:
+      code: |
+        fun surish(c: Char, k: Int): Char {
+            val orin = c - 'a'
+            val yangi = (orin + k) % 26
+            return 'a' + yangi
+        }
+
+        fun main() {
+            println(surish('b', 3))
+            println(surish('y', 3))
+        }
+      steps:
+        - line: 2
+          vars: {c: "'b'", k: "3", orin: "1"}
+          note: "`b` → o'rni 1."
+        - line: 3
+          vars: {yangi: "4"}
+          note: "(1 + 3) % 26 = 4."
+        - line: 8
+          out: "e\n"
+          note: "`a` dan 4 qadam — `e`."
+        - line: 2
+          vars: {c: "'y'", k: "3", orin: "24"}
+          note: "`y` → o'rni 24."
+        - line: 3
+          vars: {yangi: "1"}
+          note: "(24 + 3) % 26 = 27 % 26 = 1. Alifbo tugab, boshiga o'tdik."
+        - line: 9
+          out: "b\n"
+    title: Harfni surish
+
+  - callout: tip
+    text: |
+      "Harf → o'rin (0–25) → hisob → harf" — harflar bilan ishlashning universal yo'li. Harflarni sanash ham shunday: `IntArray(26)` va `soni[c - 'a']++`.
+
+  - callout: java
+    text: |
+      Java'da `'e' - 'a'` ham `int` beradi, lekin `'e' + 1` ham `int` bo'lib qoladi va uni `(char)` ga aylantirish kerak. Kotlin'da `Char + Int` darhol `Char`.
+
+  - md: |
+      ### Xulosa
+
+      - `c.code` — belgi raqami, `n.toChar()` — teskarisi.
+      - `Char - Char` → `Int`, `Char + Int` → `Char`.
+      - Raqam belgisi: `c - '0'` yoki `c.digitToInt()`. `c.code` **emas**.
+      - `isLetter()`, `isDigit()`, `isLetterOrDigit()`, `isUpperCase()`, `isWhitespace()`.
+      - `uppercaseChar()`, `lowercaseChar()`.
+      - Aylanma surish: `'a' + (c - 'a' + k) % 26`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println('9' - '4')
+      }
+    options: ["5", "'5'", "-5", "94"]
+    why: "`Char - Char` — orasidagi masofa: 5, turi `Int`."
+
+  - choice: "`'8'` belgisidan 8 sonini olishning to'g'ri yo'li qaysi?"
+    options: ["`'8'.code`", "`'8' - '0'`", "`'8' + 0`", "`'8'.toChar()`"]
+    answer: 1
+    why: "`.code` 56 beradi. `'8' + 0` — yana belgi. `'8' - '0'` = 8."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          var k = 0
+          for (c in "Uy 12, xona 5") {
+              if (c.isDigit()) k++
+          }
+          println(k)
+      }
+    options: ["3", "2", "17", "13"]
+    why: "Raqam **belgilari** sanaladi: 1, 2, 5 — uchta."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val c = 'z'
+          println('a' + (c - 'a' + 2) % 26)
+      }
+    options: ["b", "c", "a", "|"]
+    why: "`z` → 25. (25 + 2) % 26 = 1 → `b`."
+
+  - fill: "Har bir harfni sanash uchun o'rnini topish."
+    code: |
+      fun main() {
+          val soni = IntArray(26)
+          for (c in "salom") soni[c - ___]++
+          println(soni[0])
+      }
+    answer: ["'a'"]
+    why: "`c - 'a'` harfni 0–25 oralig'idagi indeksga aylantiradi. `a` bir marta uchraydi: 1."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          for (c in "aB3!") {
+              print(if (c.isUpperCase()) c.lowercaseChar() else c.uppercaseChar())
+          }
+      }
+    options: ["Ab3!", "AB3!", "ab3!", "Ab"]
+    why: "`a` → `A`, `B` → `b`. Raqam va `!` o'zgarmaydi."
+
+  - choice: "Qaysi ifoda **kompilyatsiya bo'lmaydi**?"
+    options: ["`'a' + 1`", "`'c' - 'a'`", "`'a' + 'b'`", "`'c' - 1`"]
+    answer: 2
+    why: "Ikki belgini qo'shish ma'nosiz, Kotlin bunga ruxsat bermaydi."
+
+tasks:
+  - id: digit-sum
+    title: Raqamlar yig'indisi
+    level: 1
+    text: |
+      Matn berilgan. Ichidagi barcha raqamlar yig'indisini chiqaring. Raqam bo'lmasa — `0`.
+
+      **Misol:** `Uy 12, xona 5` → 1 + 2 + 5 = `8`.
+    solution: |
+      fun main() {
+          var s = 0
+          for (c in readln()) {
+              if (c.isDigit()) s += c - '0'
+          }
+          println(s)
+      }
+    tests:
+      - in: "Uy 12, xona 5"
+      - in: "salom"
+      - in: "999999999999999999999"
+      - in: "0a0b7"
+    hints:
+      - "`c.isDigit()` va `c - '0'`."
+    wrong:
+      - |
+        fun main() {
+            var s = 0
+            for (c in readln()) if (c.isDigit()) s += c.code
+            println(s)
+        }
+
+  - id: swap-case
+    title: Teskari registr
+    level: 1
+    text: |
+      Matndagi har bir katta harfni kichik, kichik harfni katta qiling. Boshqa belgilar o'zgarmasin.
+
+      **Misol:** `Salom, Dunyo!` → `sALOM, dUNYO!`.
+    solution: |
+      fun main() {
+          for (c in readln()) {
+              print(if (c.isUpperCase()) c.lowercaseChar() else c.uppercaseChar())
+          }
+      }
+    tests:
+      - in: "Salom, Dunyo!"
+      - in: "ABC"
+      - in: "x1 Y2"
+    hints:
+      - "Belgilarni bittalab `print` qiling."
+
+  - id: caesar
+    title: Sezar shifri
+    level: 2
+    text: |
+      Birinchi qatorda matn, ikkinchisida `k` (0 ≤ k ≤ 1000). Har bir lotin harfini alifboda `k` qadam oldinga suring. Katta harf katta, kichik harf kichik qolsin. Boshqa belgilar o'zgarmasin.
+
+      **Misol:** `Xat, yoz!` va `3` → `Adw, brc!`.
+    solution: |
+      fun surish(c: Char, k: Int): Char = when (c) {
+          in 'a'..'z' -> 'a' + (c - 'a' + k) % 26
+          in 'A'..'Z' -> 'A' + (c - 'A' + k) % 26
+          else -> c
+      }
+
+      fun main() {
+          val s = readln()
+          val k = readln().toInt()
+          for (c in s) print(surish(c, k))
+      }
+    explain: |
+      `k` 26 dan katta bo'lishi mumkin (masalan 1000), lekin `% 26` qavs ichidagi butun yig'indiga qo'llangani uchun bu muammo emas: 26 qadam — to'liq aylana.
+    tests:
+      - in: "Xat, yoz!\n3"
+      - in: "abc XYZ\n0"
+      - in: "Zz\n1000"
+      - in: "Salom 2025\n26"
+    hints:
+      - "Kichik va katta harflarni alohida holat qiling: biri `'a'` dan, ikkinchisi `'A'` dan hisoblanadi."
+      - "`when (c) { in 'a'..'z' -> ...; in 'A'..'Z' -> ...; else -> c }`"
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val k = readln().toInt()
+            for (c in s) print(if (c.isLetter()) c + k else c)
+        }
+
+  - id: password
+    title: Parol kuchi
+    level: 2
+    text: |
+      Parol **kuchli** bo'lishi uchun: kamida 8 belgi, kamida bitta katta harf, kichik harf, raqam va bitta harf ham, raqam ham bo'lmagan belgi.
+
+      Parol berilgan. Kuchli bo'lsa `kuchli`, aks holda bajarilmagan shartlar **sonini** chiqaring.
+
+      **Misol:** `salom12` → uzunlik, katta harf va maxsus belgi yetishmaydi → `3`.
+    solution: |
+      fun main() {
+          val s = readln()
+          var katta = false
+          var kichik = false
+          var raqam = false
+          var maxsus = false
+          for (c in s) {
+              if (c.isUpperCase()) katta = true
+              else if (c.isLowerCase()) kichik = true
+              else if (c.isDigit()) raqam = true
+              else maxsus = true
+          }
+          var k = 0
+          if (s.length < 8) k++
+          for (bor in listOf(katta, kichik, raqam, maxsus)) {
+              if (!bor) k++
+          }
+          println(if (k == 0) "kuchli" else k)
+      }
+    tests:
+      - in: "salom12"
+      - in: "Salom_2025"
+      - in: "Salom_25"
+      - in: "a"
+      - in: "ABCDEFGH1!"
+      - in: "Aa1!Aa1"
+    hints:
+      - "To'rtta `Boolean` bayroq: hammasi `false` dan boshlanadi, belgi topilsa `true` bo'ladi."
+      - "Maxsus belgi: `!c.isLetterOrDigit()`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            var k = 0
+            if (s.length <= 8) k++
+            if (s == s.lowercase()) k++
+            if (s == s.uppercase()) k++
+            var r = false
+            var m = false
+            for (c in s) { if (c.isDigit()) r = true; if (!c.isLetterOrDigit()) m = true }
+            if (!r) k++
+            if (!m) k++
+            println(if (k == 0) "kuchli" else k)
+        }
+
+  - id: anagram
+    title: Anagramma
+    level: 2
+    text: |
+      Ikki qatorda ikkita so'z (kichik lotin harflari). Ular bir-birining harflarini almashtirishdan hosil bo'lsa `ha`, aks holda `yo'q` chiqaring. `sort` ishlatmang, `IntArray(26)` bilan sanang.
+
+      **Misol:** `olma` va `amol` → `ha`.
+    solution: |
+      fun main() {
+          val a = readln()
+          val b = readln()
+          val soni = IntArray(26)
+          for (c in a) soni[c - 'a']++
+          for (c in b) soni[c - 'a']--
+          var teng = true
+          for (x in soni) {
+              if (x != 0) teng = false
+          }
+          println(if (teng) "ha" else "yo'q")
+      }
+    explain: |
+      Birinchi so'z hisoblagichlarni oshiradi, ikkinchisi kamaytiradi. Harflar aynan bir xil bo'lsa, hammasi nolga qaytadi. Bitta massiv yetdi.
+    tests:
+      - in: "olma\namol"
+      - in: "olma\nolmaa"
+      - in: "aab\nabb"
+      - in: "z\nz"
+    rules:
+      - re: '\bsort'
+        must: false
+        msg: "Tartiblashsiz, sanab yeching."
+    hints:
+      - "Harf indeksi: `c - 'a'`."
+      - "Birinchisi uchun `++`, ikkinchisi uchun `--`, oxirida hammasi 0 bo'lishi kerak."
+    wrong:
+      - |
+        fun main() {
+            println(if (readln().toSet() == readln().toSet()) "ha" else "yo'q")
+        }
+
+  - id: break-caesar
+    title: Shifrni buzish
+    level: 3
+    bonus: true
+    text: |
+      Matn Sezar shifri bilan yashirilgan, `k` noma'lum. Lekin ochiq matnda **eng ko'p uchraydigan harf `a`** ekani ma'lum. Shifrni oching (kichik lotin harflari va bo'sh joylar; eng ko'p uchraydigan harf bitta).
+
+      **Misol:** `dqd` → eng ko'pi `d`, demak `k` = 3 → `ana`.
+    solution: |
+      fun main() {
+          val s = readln()
+          val soni = IntArray(26)
+          for (c in s) {
+              if (c in 'a'..'z') soni[c - 'a']++
+          }
+          val k = soni.indexOf(soni.max())
+          for (c in s) {
+              print(if (c in 'a'..'z') 'a' + (c - 'a' - k + 26) % 26 else c)
+          }
+      }
+    explain: |
+      Orqaga surishda `c - 'a' - k` manfiy bo'lishi mumkin, manfiy sonning `%` i ham manfiy. Shuning uchun oldin 26 qo'shamiz. Bu usul — *chastota tahlili*, haqiqiy shifrlar ham ming yil davomida shunday buzilgan.
+    tests:
+      - in: "dqd"
+      - in: "fytf fsf"
+      - in: "banana"
+      - in: "zmz zmzmzr"
+    hints:
+      - "`k` — eng ko'p uchragan harfning o'rni."
+      - "Orqaga: `(c - 'a' - k + 26) % 26`."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val soni = IntArray(26)
+            for (c in s) if (c in 'a'..'z') soni[c - 'a']++
+            val k = soni.indexOf(soni.max())
+            for (c in s) print(if (c in 'a'..'z') 'a' + (c - 'a' + k) % 26 else c)
+        }

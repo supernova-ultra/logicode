@@ -471,12 +471,12 @@ class _TracePlayerState extends State<TracePlayer> {
     final step = _i >= 0 ? steps[_i] : null;
     final vars = <String, String>{};
     final printed = StringBuffer();
-    String? changed;
+    final changed = <String, String>{}; // name -> value before this step
     for (var k = 0; k <= _i; k++) {
       final st = steps[k];
       final v = (st['vars'] as Map).cast<String, String>();
       for (final e in v.entries) {
-        if (k == _i && vars[e.key] != e.value) changed = e.key;
+        if (k == _i && vars[e.key] != e.value) changed[e.key] = vars[e.key] ?? '';
         vars[e.key] = e.value;
       }
       if (st['out'] != null) printed.write(st['out']);
@@ -555,7 +555,7 @@ class _TracePlayerState extends State<TracePlayer> {
 class _Memory extends StatelessWidget {
   final Map<String, String> vars;
   final Map<String, String> kinds;
-  final String? changed;
+  final Map<String, String> changed;
   const _Memory({required this.vars, required this.kinds, required this.changed});
 
   @override
@@ -578,7 +578,7 @@ class _Memory extends StatelessWidget {
           Text(s.t('learn.memoryEmpty'), style: AppText.ui(13, color: p.text3))
         else
           Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final e in vars.entries) _VarBox(name: e.key, value: e.value, kind: kinds[e.key], fresh: e.key == changed),
+            for (final e in vars.entries) _VarBox(name: e.key, value: e.value, kind: kinds[e.key], before: changed[e.key]),
           ]),
       ]),
     );
@@ -589,14 +589,25 @@ class _VarBox extends StatelessWidget {
   final String name;
   final String value;
   final String? kind;
-  final bool fresh;
-  const _VarBox({required this.name, required this.value, required this.kind, required this.fresh});
+
+  /// The value before this step; null when the step did not change it.
+  final String? before;
+  const _VarBox({required this.name, required this.value, required this.kind, required this.before});
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final isVal = kind == 'val';
     final c = isVal ? p.teal : p.accent;
+    final fresh = before != null;
+    final cells = _Cells.parse(value);
+    if (cells != null) {
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(name, style: AppText.mono(12.5, color: p.text, weight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        _CellsView(cells: cells, before: before == null ? null : _Cells.parse(before!)),
+      ]);
+    }
     return TweenAnimationBuilder<double>(
       key: ValueKey('$name=$value'),
       tween: Tween(begin: fresh ? 0 : 1, end: 1),
@@ -627,6 +638,121 @@ class _VarBox extends StatelessWidget {
         ),
       ]),
     );
+  }
+}
+
+/// A collection written in a trace step:
+///   `[3, 8, 5]` list or array (indices under the cells), `[1, 2 / 3, 4]` grid,
+///   `{a, b}` set, `{olma=3, nok=1}` map (keys above the cells).
+/// `>` in front of an item marks the one the program is looking at.
+class _Cells {
+  final List<List<String>> rows;
+  final List<String>? keys;
+  final bool indexed;
+  final Set<(int, int)> active;
+  const _Cells(this.rows, this.keys, this.indexed, this.active);
+
+  static _Cells? parse(String v) {
+    final list = v.startsWith('[') && v.endsWith(']');
+    if (!list && !(v.startsWith('{') && v.endsWith('}'))) return null;
+    final body = v.substring(1, v.length - 1);
+    final rows = <List<String>>[];
+    final active = <(int, int)>{};
+    for (final line in body.isEmpty ? const <String>[] : body.split(' / ')) {
+      final row = <String>[];
+      for (var item in line.split(', ')) {
+        if (item.startsWith('>')) {
+          active.add((rows.length, row.length));
+          item = item.substring(1);
+        }
+        row.add(item);
+      }
+      rows.add(row);
+    }
+    if (!list && rows.isNotEmpty && rows.first.every((e) => e.contains('='))) {
+      final items = rows.first;
+      return _Cells([
+        [for (final e in items) e.substring(e.indexOf('=') + 1)]
+      ], [
+        for (final e in items) e.substring(0, e.indexOf('='))
+      ], false, active);
+    }
+    return _Cells(rows, null, list, active);
+  }
+
+  /// Whether the cell differs from the same place (or key) in [old].
+  bool changedFrom(_Cells? old, int r, int c) {
+    if (old == null) return true;
+    if (keys != null) {
+      final k = old.keys?.indexOf(keys![c]) ?? -1;
+      return k < 0 || old.rows[0][k] != rows[r][c];
+    }
+    if (!indexed) return old.rows.isEmpty || !old.rows.first.contains(rows[r][c]);
+    return r >= old.rows.length || c >= old.rows[r].length || old.rows[r][c] != rows[r][c];
+  }
+}
+
+class _CellsView extends StatelessWidget {
+  final _Cells cells;
+
+  /// The collection before this step; null when nothing changed.
+  final _Cells? before;
+  const _CellsView({required this.cells, required this.before});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    if (cells.rows.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: p.separator)),
+        child: Text(S.of(context).t('learn.cellsEmpty'), style: AppText.ui(12.5, color: p.text3)),
+      );
+    }
+    final grid = cells.rows.length > 1;
+    Widget cell(int r, int c) {
+      final active = cells.active.contains((r, c));
+      final fresh = before != null && cells.changedFrom(before, r, c);
+      final under = cells.indexed && !grid ? '$c' : null;
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        if (cells.keys != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(cells.keys![c], style: AppText.mono(12, color: active ? p.accent : p.text2, weight: FontWeight.w600)),
+          ),
+        TweenAnimationBuilder<double>(
+          key: ValueKey('$r.$c=${cells.rows[r][c]}'),
+          tween: Tween(begin: fresh ? 0 : 1, end: 1),
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOutBack,
+          builder: (context, t, child) => Transform.scale(scale: 0.7 + 0.3 * t, child: child),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            constraints: const BoxConstraints(minWidth: 34),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            decoration: BoxDecoration(
+              color: fresh ? p.accent.withValues(alpha: 0.28) : (active ? p.accentSoft : p.surface),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: active || fresh ? p.accent : p.separator, width: active || fresh ? 2 : 1),
+            ),
+            child: Text(cells.rows[r][c], textAlign: TextAlign.center, style: AppText.mono(14, color: p.text, weight: FontWeight.w600)),
+          ),
+        ),
+        if (under != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(under, style: AppText.mono(11, color: active ? p.accent : p.text3, weight: active ? FontWeight.w700 : FontWeight.w400)),
+          ),
+      ]);
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (var r = 0; r < cells.rows.length; r++)
+        Padding(
+          padding: EdgeInsets.only(bottom: grid ? 3 : 0),
+          child: Wrap(spacing: 3, runSpacing: 6, children: [for (var c = 0; c < cells.rows[r].length; c++) cell(r, c)]),
+        ),
+    ]);
   }
 }
 

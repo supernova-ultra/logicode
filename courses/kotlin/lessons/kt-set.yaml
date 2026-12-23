@@ -1,0 +1,457 @@
+id: kt-set
+title: To'plamlar — Set
+minutes: 22
+goals:
+  - To'plam ro'yxatdan nimasi bilan farq qilishini tushunasiz
+  - Takrorlarni yo'qotish va "bu avval uchraganmi?" savoliga tez javob topishni o'rganasiz
+  - Ikki to'plamning birlashmasi, kesishmasi va ayirmasini hisoblaysiz
+
+blocks:
+  - md: |
+      Saytga bir kunda 1000 marta kirildi. Lekin bitta odam bir necha marta kirgan bo'lishi mumkin. **Nechta har xil odam** kirgan? Ro'yxat bilan har bir yangi ism uchun butun ro'yxatni ko'rib chiqish kerak. **To'plam** (*set*) buni o'zi hal qiladi: unda har bir qiymat faqat **bir marta** turadi.
+
+  - img: stamps.webp
+    caption: To'plam — markalar albomi. Bor marka ikkinchi marta yopishtirilmaydi.
+
+  - callout: life
+    title: Mehmonlar ro'yxati
+    text: |
+      To'yda eshik oldida mehmonlar ismini yozib turibsiz. Karim aka hovliga chiqib, qaytib kirdi. Uni yana bir marta yozmaysiz, chunki ro'yxatda allaqachon bor. Sizga **kim borligi** muhim, necha marta kirgani emas.
+
+  - md: |
+      ### setOf va mutableSetOf
+
+      Ro'yxatdagi kabi ikki xili bor: o'qish uchun `setOf`, o'zgartirish uchun `mutableSetOf`.
+
+  - trace:
+      code: |
+        fun main() {
+            val s = mutableSetOf<String>()
+            s.add("Ali")
+            s.add("Lola")
+            s.add("Ali")
+            s.remove("Ali")
+            println(s)
+        }
+      steps:
+        - line: 2
+          vars: {s: "{}"}
+          note: "Bo'sh to'plam. Turi burchak qavsda, ro'yxatdagi kabi."
+        - line: 3
+          vars: {s: "{Ali}"}
+        - line: 4
+          vars: {s: "{Ali, Lola}"}
+        - line: 5
+          vars: {s: "{>Ali, Lola}"}
+          note: "`Ali` allaqachon bor. To'plam **o'zgarmadi**, xato ham chiqmadi."
+        - line: 6
+          vars: {s: "{Lola}"}
+        - line: 7
+          out: "[Lola]\n"
+          note: "Chiqarishda to'plam ham kvadrat qavsda ko'rinadi."
+    title: Ikkinchi marta qo'shib bo'lmaydi
+
+  - code: |
+      fun main() {
+          val s = setOf(3, 1, 3, 2, 1)
+          println(s)
+          println(s.size)
+          println(2 in s)
+          println(7 in s)
+          for (x in s) print("$x ")
+      }
+
+  - callout: warn
+    title: To'plamda indeks yo'q
+    text: |
+      `s[0]` — kompilyatsiya xatosi. To'plam "nechanchi o'rinda?" degan savolga emas, "**bormi yoki yo'qmi?**" degan savolga javob beradi. O'rin kerak bo'lsa, `List` ishlating.
+
+  - md: |
+      ### Takrorlarni yo'qotish
+
+      Eng ko'p ishlatiladigan usul: ro'yxatni to'plamga aylantirish — `toSet()`.
+
+  - code: |
+      fun main() {
+          val kirganlar = "Ali Bek Ali Lola Bek Ali".split(" ")
+          println("Jami: ${kirganlar.size}")
+          println("Har xil: ${kirganlar.toSet().size}")
+          println(kirganlar.distinct())
+      }
+
+  - md: |
+      `distinct()` ham takrorlarni olib tashlaydi, lekin natijasi **ro'yxat**. Keyin indeks bilan ishlamoqchi bo'lsangiz, shu qulay.
+
+      ### add nima qaytaradi?
+
+      `add` faqat qo'shmaydi, balki **javob ham beradi**: yangi element qo'shilgan bo'lsa `true`, allaqachon bor bo'lsa `false`. Birinchi takrorni topish shu tufayli bir qatorga sig'adi:
+
+  - trace:
+      code: |
+        fun main() {
+            val a = listOf(4, 7, 1, 7, 4)
+            val korilgan = mutableSetOf<Int>()
+            for (x in a) {
+                if (!korilgan.add(x)) {
+                    println("Birinchi takror: $x")
+                    break
+                }
+            }
+        }
+      steps:
+        - line: 2
+          vars: {a: "[4, 7, 1, 7, 4]"}
+        - line: 3
+          vars: {korilgan: "{}"}
+        - line: 5
+          vars: {a: "[>4, 7, 1, 7, 4]", korilgan: "{4}"}
+          note: "`add(4)` → `true`: yangi. `!true` = `false`, `if` ga kirmaymiz."
+        - line: 5
+          vars: {a: "[4, >7, 1, 7, 4]", korilgan: "{4, 7}"}
+        - line: 5
+          vars: {a: "[4, 7, >1, 7, 4]", korilgan: "{4, 7, 1}"}
+        - line: 5
+          vars: {a: "[4, 7, 1, >7, 4]", korilgan: "{4, >7, 1}"}
+          note: "`add(7)` → `false`: allaqachon ko'rganmiz!"
+        - line: 6
+          out: "Birinchi takror: 7\n"
+    title: Ko'rilganlarni eslab qolish
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val s = mutableSetOf(1, 2)
+            println("${s.add(2)} ${s.add(3)} ${s.size}")
+        }
+      options: ["false true 3", "true true 4", "false true 2", "true false 3"]
+      why: "2 bor edi — `false`. 3 yangi — `true`. Natijada {1, 2, 3}: 3 ta element."
+
+  - md: |
+      ### Nega to'plam tez?
+
+      `x in royxat` boshidan oxirigacha bittalab solishtiradi. 100 000 elementda — 100 000 tagacha solishtirish. `x in toplam` esa hajmdan **deyarli qat'i nazar** darhol javob beradi.
+
+  - flow:
+      - {icon: question, title: "7 bormi?", text: "To'plamdan `7 in s` deb so'radik."}
+      - {icon: gear, title: "Xesh hisoblanadi", text: "Qiymatdan maxsus son — **xesh** hisoblanadi. U qiymat qaysi javonda turishini aytadi."}
+      - {icon: box, title: "Bitta javon ochiladi", text: "Faqat o'sha javonga qaraladi, qolganlariga umuman tegilmaydi."}
+      - {icon: check, title: "Javob", text: "Bor yoki yo'q. Elementlar ming barobar ko'paysa ham, vaqt deyarli o'zgarmaydi."}
+    title: To'plam qanday qidiradi
+
+  - callout: life
+    title: Kutubxona
+    text: |
+      Ro'yxat — kitoblar uyumi: kerakligini topish uchun bittalab ko'tarib ko'rasiz. To'plam — harflar bo'yicha javonlarga terilgan kutubxona: "N" javoniga borasiz va darhol bilasiz.
+
+  - md: |
+      ### Ikki to'plam ustida amallar
+
+  - code: |
+      fun main() {
+          val futbol = setOf("Ali", "Bek", "Lola")
+          val shaxmat = setOf("Bek", "Nodir", "Lola")
+
+          println(futbol union shaxmat)
+          println(futbol intersect shaxmat)
+          println(futbol subtract shaxmat)
+      }
+
+  - md: |
+      - `union` — **birlashma**: kamida bittasiga qatnashadiganlar.
+      - `intersect` — **kesishma**: ikkalasiga ham qatnashadiganlar.
+      - `subtract` — **ayirma**: futbolga boradi, shaxmatga bormaydi.
+
+      Birlashma va ayirmani `+` va `-` bilan ham yozish mumkin: `futbol + shaxmat`, `futbol - shaxmat`. Hammasi yangi to'plam qaytaradi.
+
+  - callout: java
+    text: |
+      `mutableSetOf` ortida `LinkedHashSet` turadi, shuning uchun elementlar **qo'shilgan tartibda** chiqadi. Tartiblangan bo'lishi kerak bo'lsa: `s.sorted()` yoki `sortedSetOf(3, 1, 2)`.
+
+  - compare:
+      - label: Sekin
+        good: false
+        code: |
+          val r = mutableListOf<Int>()
+          for (x in a)
+              if (x !in r) r.add(x)
+          println(r.size)
+      - label: Tez va qisqa
+        good: true
+        code: |
+          println(a.toSet().size)
+    note: "Natija bir xil. Lekin chapdagisi har bir element uchun butun `r` ni ko'rib chiqadi: 100 000 ta har xil sonda bir necha milliard solishtirish."
+
+  - md: |
+      ### Xulosa
+
+      - Har bir qiymat bir marta. Indeks yo'q.
+      - `add` → yangi bo'lsa `true`, bor bo'lsa `false`.
+      - `x in s` — juda tez, hajmga deyarli bog'liq emas.
+      - `toSet()` — to'plam, `distinct()` — takrorsiz ro'yxat.
+      - `union`, `intersect`, `subtract`.
+
+quiz:
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(setOf(5, 5, 5, 2).size)
+      }
+    options: ["2", "4", "1", "3"]
+    why: "Har xil qiymatlar: 5 va 2."
+
+  - choice: "Qaysi masalaga `Set` eng mos?"
+    options:
+      - "O'quvchilarni jurnal tartibida saqlash, 5-o'quvchini topish"
+      - "Login band yoki band emasligini tez tekshirish"
+      - "Har bir so'z necha marta uchraganini sanash"
+      - "Baholarning o'rtachasini topish"
+    answer: 1
+    why: "\"Bormi yoki yo'qmi?\" — to'plam savoli. Tartib uchun ro'yxat, sanash uchun esa keyingi darsdagi `Map` kerak."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = setOf(1, 2, 3)
+          val b = setOf(2, 3, 4)
+          println((a intersect b).sum())
+      }
+    options: ["5", "10", "1", "15"]
+    why: "Umumiy elementlar: 2 va 3. Yig'indisi 5."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println("banan".toSet().size)
+      }
+    options: ["3", "5", "2", "4"]
+    why: "Satr belgilar to'plamiga aylanadi: b, a, n — 3 ta har xil harf."
+
+  - fill: "Takrorni aniqlash: element **qo'shilmasa**, u avval bor bo'lgan."
+    code: |
+      fun main() {
+          val s = mutableSetOf<Int>()
+          for (x in listOf(3, 8, 3)) {
+              if (!s.___(x)) println("takror: $x")
+          }
+      }
+    answer: [add]
+    why: "`add` element allaqachon bo'lsa `false` qaytaradi. Natija: `takror: 3`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val a = setOf("x", "y", "z")
+          val b = setOf("y")
+          println(a - b)
+      }
+    options: ["[x, z]", "[y]", "[x, y, z]", "[]"]
+    why: "Ayirma: `a` da bor, `b` da yo'q."
+
+tasks:
+  - id: unique
+    title: Har xil sonlar
+    level: 1
+    text: |
+      Bir qatorda butun sonlar berilgan. Nechta **har xil** son borligini chiqaring.
+
+      **Misol:** `4 4 1 7 1` → `3`.
+    solution: |
+      fun main() {
+          println(readln().split(" ").map { it.toInt() }.toSet().size)
+      }
+    tests:
+      - in: "4 4 1 7 1"
+      - in: "5"
+      - in: "0 0 0"
+      - in: "1 -1 2 -2"
+    hints:
+      - "Ro'yxatni `toSet()` bilan to'plamga aylantiring."
+
+  - id: pangram
+    title: Hamma harf bormi?
+    level: 1
+    text: |
+      Inglizcha matn berilgan (katta-kichik harflar, bo'sh joylar). Unda lotin alifbosining **26 ta harfi** ham uchrasa `ha`, aks holda `yo'q` chiqaring. Katta-kichik harf farq qilmaydi.
+    solution: |
+      fun main() {
+          val harf = mutableSetOf<Char>()
+          for (c in readln().lowercase()) {
+              if (c in 'a'..'z') harf.add(c)
+          }
+          println(if (harf.size == 26) "ha" else "yo'q")
+      }
+    tests:
+      - in: "The quick brown fox jumps over the lazy dog"
+      - in: "Hello world"
+      - in: "abcdefghijklmnopqrstuvwxy "
+      - in: "ABCDEFGHIJKLM nopqrstuvwxyz"
+    hints:
+      - "Avval `lowercase()`, keyin faqat `'a'..'z'` harflarini to'plamga qo'shing."
+      - "Bo'sh joy ham belgi! Uni qo'shib yuborsangiz, hisob buziladi."
+    wrong:
+      - |
+        fun main() {
+            println(if (readln().lowercase().toSet().size >= 26) "ha" else "yo'q")
+        }
+
+  - id: common
+    title: Umumiy do'stlar
+    level: 2
+    text: |
+      Ikki qatorda ikki kishining do'stlari ismlari bo'sh joy bilan berilgan. **Umumiy** do'stlarni alifbo tartibida bitta qatorda chiqaring. Bo'lmasa — `yo'q`.
+
+      **Misol:** `Bek Ali Lola` va `Lola Nodir Bek` → `Bek Lola`.
+    solution: |
+      fun main() {
+          val a = readln().split(" ").toSet()
+          val b = readln().split(" ").toSet()
+          val u = (a intersect b).sorted()
+          println(if (u.isEmpty()) "yo'q" else u.joinToString(" "))
+      }
+    tests:
+      - in: "Bek Ali Lola\nLola Nodir Bek"
+      - in: "Ali\nBek"
+      - in: "Zafar Ali Zafar\nZafar Ali"
+    hints:
+      - "`intersect` ikkala to'plamda ham borlarini beradi."
+      - "`sorted()` satrlarni alifbo tartibida joylaydi."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ")
+            val b = readln().split(" ")
+            val u = mutableListOf<String>()
+            for (x in a) if (x in b) u.add(x)
+            u.sort()
+            println(if (u.isEmpty()) "yo'q" else u.joinToString(" "))
+        }
+
+  - id: missing
+    title: Yo'qolgan raqamlar
+    level: 2
+    text: |
+      Kinoteatrda `n` ta o'rin bor, 1 dan `n` gacha raqamlangan. Birinchi qatorda `n` (1 ≤ n ≤ 1000), ikkinchisida sotilgan chiptalar raqamlari (takrorlanishi mumkin). **Bo'sh** o'rinlarni o'sish tartibida chiqaring. Bo'sh o'rin bo'lmasa — `joy yo'q`.
+
+      **Misol:** `6`, `2 5 2 1` → `3 4 6`.
+    solution: |
+      fun main() {
+          val n = readln().toInt()
+          val band = readln().split(" ").map { it.toInt() }.toSet()
+          val bosh = mutableListOf<Int>()
+          for (x in 1..n) {
+              if (x !in band) bosh.add(x)
+          }
+          println(if (bosh.isEmpty()) "joy yo'q" else bosh.joinToString(" "))
+      }
+    tests:
+      - in: "6\n2 5 2 1"
+      - in: "2\n1 2"
+      - in: "4\n3"
+      - in: "3\n3 3 1"
+    hints:
+      - "Band o'rinlar — to'plam. Keyin 1 dan n gacha yurib, to'plamda yo'qlarini yig'ing."
+
+  - id: happy
+    title: Baxtli sonlar
+    level: 3
+    text: |
+      Sonni uning raqamlari **kvadratlari yig'indisiga** almashtiramiz va buni takrorlaymiz. Oxirida 1 chiqsa, son *baxtli*. Aks holda jarayon aylanib, avval uchragan songa qaytadi.
+
+      19 → 1 + 81 = 82 → 64 + 4 = 68 → 100 → 1: baxtli.
+
+      `n` berilgan (1 ≤ n ≤ 1 000 000 000). `baxtli` yoki `baxtsiz` chiqaring.
+    solution: |
+      fun keyingi(n: Int): Int {
+          var x = n
+          var s = 0
+          while (x > 0) {
+              val d = x % 10
+              s += d * d
+              x /= 10
+          }
+          return s
+      }
+
+      fun main() {
+          var n = readln().toInt()
+          val korilgan = mutableSetOf<Int>()
+          while (n != 1 && korilgan.add(n)) {
+              n = keyingi(n)
+          }
+          println(if (n == 1) "baxtli" else "baxtsiz")
+      }
+    explain: |
+      Aylanib qolganini qanday bilamiz? Avval uchragan son **yana** chiqsa. `korilgan.add(n)` shu holatda `false` qaytaradi va sikl to'xtaydi. To'plamsiz bu dastur baxtsiz sonlarda abadiy aylanardi.
+    tests:
+      - in: "19"
+      - in: "2"
+      - in: "1"
+      - in: "7"
+      - in: "999999999"
+    rules:
+      - re: '[sS]etOf|HashSet'
+        must: true
+        msg: "Uchragan sonlarni to'plamda saqlang."
+    hints:
+      - "Raqamlarni ajratish: `x % 10` va `x /= 10`."
+      - "Sikl sharti: `n != 1 && korilgan.add(n)`."
+    wrong:
+      - |
+        fun main() {
+            var n = readln().toInt()
+            val korilgan = mutableSetOf<Int>()
+            while (n != 1 && korilgan.add(n)) {
+                var s = 0
+                while (n > 0) { s += n % 10; n /= 10 }
+                n = s
+            }
+            println(if (n == 1) "baxtli" else "baxtsiz")
+        }
+
+  - id: longest
+    title: Ketma-ket sonlar
+    level: 3
+    bonus: true
+    text: |
+      Bir qatorda butun sonlar berilgan (tartibsiz, takrorli). Ulardan yig'sa bo'ladigan eng uzun **ketma-ket** qator uzunligini toping. Sonlar qatorda qayerda turishining ahamiyati yo'q. `sort` ishlatmang.
+
+      **Misol:** `100 4 200 1 3 2` → 1, 2, 3, 4 → `4`.
+    solution: |
+      fun main() {
+          val s = readln().split(" ").map { it.toInt() }.toSet()
+          var eng = 0
+          for (x in s) {
+              if (x - 1 in s) continue
+              var y = x
+              while (y + 1 in s) y++
+              eng = maxOf(eng, y - x + 1)
+          }
+          println(eng)
+      }
+    explain: |
+      Faqat qator **boshidan** sanaymiz: `x - 1` to'plamda bo'lsa, `x` qator boshi emas, uni o'tkazib yuboramiz. Shunday qilib har bir son ko'pi bilan ikki marta ko'riladi va yechim katta kirishda ham tez.
+    tests:
+      - in: "100 4 200 1 3 2"
+      - in: "5"
+      - in: "1 2 2 3 3 3"
+      - in: "0 -1 1 -2 10 11"
+      - in: "7 7 7"
+    rules:
+      - re: '\bsort'
+        must: false
+        msg: "Tartiblashsiz, to'plam bilan yeching."
+    hints:
+      - "`x` qator boshi bo'lishi uchun `x - 1` to'plamda **bo'lmasligi** kerak."
+    wrong:
+      - |
+        fun main() {
+            val a = readln().split(" ").map { it.toInt() }
+            var eng = 1
+            var k = 1
+            for (i in 1..a.lastIndex) {
+                if (a[i] == a[i - 1] + 1) k++ else k = 1
+                eng = maxOf(eng, k)
+            }
+            println(eng)
+        }

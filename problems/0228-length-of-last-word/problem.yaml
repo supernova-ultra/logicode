@@ -1,0 +1,70 @@
+id: 228
+slug: length-of-last-word
+difficulty: easy
+tags: [string]
+title:
+  uz: Oxirgi so'z uzunligi
+  en: Length of Last Word
+function:
+  name: lengthOfLastWord
+  params:
+    - {name: s, type: string}
+  returns: int
+statement:
+  uz: |
+    `s` matni so'zlar va bo'sh joylardan iborat. **Oxirgi** so'zning uzunligini qaytaring.
+
+    So'z — bo'sh joysiz ketma-ket harflar. Matn oxirida ham bo'sh joylar bo'lishi mumkin.
+  en: |
+    The text `s` consists of words and spaces. Return the length of the **last** word.
+
+    A word is a run of letters without spaces. The text may also end with spaces.
+constraints:
+  - "1 <= s.length <= 10^5"
+  - "s consists of English letters and spaces, with at least one word"
+examples:
+  - input: {s: "Salom dunyo"}
+    explanation:
+      uz: "Oxirgi so'z — `dunyo`, 5 ta harf."
+      en: "The last word is `dunyo`, 5 letters."
+  - input: {s: "  oyga uchamiz   "}
+  - input: {s: "a"}
+hints:
+  - uz: "Butun matnni so'zlarga ajratish shart emas. Javob matnning **oxirida** turibdi."
+    en: "There is no need to split the whole text. The answer sits at its **end**."
+  - uz: "Oxiridan yuring: avval bo'sh joylarni o'tkazib yuboring, keyin harflarni sanang."
+    en: "Walk from the end: skip the spaces first, then count letters."
+complexity: {time: "O(n)", space: "O(1)"}
+editorial:
+  uz: |
+    ### Oxiridan boshlash
+    1. `i` ni oxirgi belgiga qo'yamiz va bo'sh joy ekan, chapga suramiz.
+    2. Harflar boshlangan joydan bo'sh joyga (yoki matn boshiga) yetguncha sanaymiz.
+
+    `"  oyga uchamiz   "` da avval 3 ta bo'sh joy o'tkaziladi, keyin `uchamiz` ning 7 ta harfi sanaladi va to'xtaladi. Qolgan qismi umuman o'qilmaydi.
+
+    ### Chegarani unutmang
+    Ikkala siklda ham `i >= 0` sharti kerak: `"a"` da ikkinchi sikl matn boshidan chiqib ketishi mumkin.
+
+    ### Qisqa yo'l
+    Ko'p tillarda `trim` + `lastIndexOf(' ')` yoki `split` bilan bir qatorda yoziladi. Ular butun matnning nusxasini yaratadi, bu usul esa yo'q.
+
+    ### Murakkablik
+    - Vaqt: **O(n)** eng yomon holatda.
+    - Xotira: **O(1)**.
+  en: |
+    ### Start from the end
+    1. Put `i` on the last character and move left while it is a space.
+    2. From where the letters start, count until a space (or the start of the text).
+
+    In `"  oyga uchamiz   "` the 3 spaces are skipped first, then the 7 letters of `uchamiz` are counted, and we stop. The rest is never read.
+
+    ### Mind the border
+    Both loops need `i >= 0`: with `"a"` the second loop could run off the start of the text.
+
+    ### The short way
+    In most languages `trim` + `lastIndexOf(' ')` or `split` does it in one line. Those copy the whole text; this approach does not.
+
+    ### Complexity
+    - Time: **O(n)** in the worst case.
+    - Space: **O(1)**.

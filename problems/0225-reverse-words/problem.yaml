@@ -1,0 +1,74 @@
+id: 225
+slug: reverse-words
+difficulty: beginner
+tags: [string, two-pointers]
+title:
+  uz: So'zlarni teskari tartibda yozish
+  en: Reverse the Order of Words
+function:
+  name: reverseWords
+  params:
+    - {name: s, type: string}
+  returns: string
+statement:
+  uz: |
+    `s` matnida bitta yoki bir nechta so'z bor. So'zlar **tartibini** teskari qilib qaytaring. So'zlarning o'zi o'zgarmaydi.
+
+    Matn boshida, oxirida va so'zlar orasida ortiqcha bo'sh joylar bo'lishi mumkin. Javobda so'zlar orasida aynan **bittadan** bo'sh joy bo'lsin, chetlarida esa bo'lmasin.
+  en: |
+    The text `s` contains one or more words. Return it with the **order** of the words reversed. The words themselves do not change.
+
+    There may be extra spaces at the start, at the end and between the words. In the answer the words must be separated by exactly **one** space, with none at the ends.
+constraints:
+  - "1 <= s.length <= 10^4"
+  - "s consists of English letters, digits and spaces, with at least one word"
+examples:
+  - input: {s: "men kitob oqidim"}
+  - input: {s: "  salom   dunyo "}
+    explanation:
+      uz: "Ortiqcha bo'sh joylar olib tashlandi."
+      en: "The extra spaces are removed."
+  - input: {s: "bitta"}
+hints:
+  - uz: "Avval so'zlarni ro'yxatga ajrating. Bo'sh joy bo'yicha bo'lganda **bo'sh satrlar** chiqib qolmayaptimi?"
+    en: "First split the text into a list of words. Do any **empty strings** appear when you split on a space?"
+  - uz: "Ro'yxatni oxiridan boshiga yig'ing va bitta bo'sh joy bilan ulang."
+    en: "Collect the list from the end to the start and join it with single spaces."
+complexity: {time: "O(n)", space: "O(n)"}
+editorial:
+  uz: |
+    ### Ajratish, ag'darish, ulash
+    1. Matnni so'zlarga ajratamiz.
+    2. Ro'yxat tartibini teskari qilamiz.
+    3. Bitta bo'sh joy bilan ulaymiz.
+
+    ### Bo'sh satr tuzog'i
+    `"a  b"` ni bitta bo'sh joy bo'yicha bo'lsak, `["a", "", "b"]` chiqadi: ikki bo'sh joy orasida "hech narsa" bor. Ularni tashlab yuborish kerak. Tillarda buning qulay yo'llari bor:
+    - Python: argumentsiz `split()` ortiqcha bo'sh joylarni o'zi yutadi;
+    - Java, JavaScript, Kotlin: `\s+` andozasi (bir yoki ko'p bo'sh joy) va oldindan `trim`;
+    - C++: `stringstream` bilan `>>` o'qish.
+
+    ### Qo'shimcha xotirasiz usul
+    Belgilar massivida: avval butun matnni teskari qilamiz, keyin har bir so'zni alohida teskari qilamiz. So'zlar o'z holiga qaytadi, tartibi esa teskari qoladi.
+
+    ### Murakkablik
+    - Vaqt: **O(n)**.
+    - Xotira: **O(n)**.
+  en: |
+    ### Split, flip, join
+    1. Split the text into words.
+    2. Reverse the order of the list.
+    3. Join with a single space.
+
+    ### The empty string trap
+    Splitting `"a  b"` on one space gives `["a", "", "b"]`: there is "nothing" between the two spaces. Those have to be dropped. Each language has a handy way:
+    - Python: `split()` without arguments swallows extra spaces by itself;
+    - Java, JavaScript, Kotlin: the pattern `\s+` (one or more spaces) after a `trim`;
+    - C++: reading with `>>` from a `stringstream`.
+
+    ### Without extra memory
+    On a character array: reverse the whole text first, then reverse every word separately. The words return to normal, but their order stays reversed.
+
+    ### Complexity
+    - Time: **O(n)**.
+    - Space: **O(n)**.

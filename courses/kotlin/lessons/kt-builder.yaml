@@ -1,0 +1,533 @@
+id: kt-builder
+title: StringBuilder — matnni tez yig'ish
+minutes: 22
+goals:
+  - Satrlarni sikl ichida `+=` bilan yig'ish nega sekinligini tushunasiz
+  - "`StringBuilder` va `buildString` bilan matn yig'asiz"
+  - Satrning ayrim belgilarini o'zgartirasiz, o'chirasiz va qistirasiz
+
+blocks:
+  - md: |
+      Satr — o'zgarmas. `s += "x"` yozganda eski satrga hech narsa qo'shilmaydi: **yangi** satr yaratilib, eskisining hamma belgilari unga ko'chiriladi. Bir-ikki marta bo'lsa, sezilmaydi. Yuz ming marta bo'lsa-chi?
+
+  - trace:
+      code: |
+        fun main() {
+            var s = ""
+            for (c in "olma") {
+                s += c
+            }
+            println(s)
+        }
+      kinds: {s: var, "ko'chirilgan belgilar": var}
+      steps:
+        - line: 2
+          vars: {s: "\"\"", "ko'chirilgan belgilar": "0"}
+        - line: 4
+          vars: {s: "\"o\"", "ko'chirilgan belgilar": "1"}
+          note: "Yangi satr: 1 ta belgi yozildi."
+        - line: 4
+          vars: {s: "\"ol\"", "ko'chirilgan belgilar": "3"}
+          note: "Yana yangi satr: eski 1 ta belgi ko'chirildi, bittasi qo'shildi. Jami 1 + 2."
+        - line: 4
+          vars: {s: "\"olm\"", "ko'chirilgan belgilar": "6"}
+          note: "Uchinchi satr: 3 ta belgi. Avvalgilari tashlandiq bo'lib qoldi."
+        - line: 4
+          vars: {s: "\"olma\"", "ko'chirilgan belgilar": "10"}
+          note: "4 ta harf uchun 10 ta ko'chirish. 100 000 ta harf uchun — **5 milliard**."
+        - line: 6
+          out: "olma\n"
+    title: "+= ortida nima bo'ladi"
+
+  - callout: life
+    title: Daftarni qayta ko'chirish
+    text: |
+      `+=` — insho yozayotganda har bir yangi so'z uchun **toza varaq** olib, boshidan hammasini qayta ko'chirish. `StringBuilder` — o'sha varaqning oxiridan davom etish.
+
+  - img: builder.webp
+    caption: StringBuilder — g'ishtlarni bittalab qatorga terish. Terilganini qayta qurish shart emas.
+
+  - md: |
+      ### StringBuilder
+
+      Bu — **o'zgaradigan** satr. `append` oxiriga qo'shadi, `toString()` tayyor matnni oddiy satr qilib beradi:
+
+  - code: |
+      fun main() {
+          val sb = StringBuilder()
+          for (i in 1..5) {
+              sb.append(i)
+              sb.append('-')
+          }
+          sb.append("tamom")
+          println(sb.toString())
+          println(sb.length)
+      }
+
+  - md: |
+      `append` songa ham, belgiga ham, satrga ham ishlaydi. U `StringBuilder` ning o'zini qaytaradi, shuning uchun zanjir qilish mumkin: `sb.append(i).append('-')`.
+
+  - compare:
+      - label: Sekin
+        good: false
+        code: |
+          var s = ""
+          for (i in 1..100_000)
+              s += "x"
+      - label: Tez
+        good: true
+        code: |
+          val sb = StringBuilder()
+          for (i in 1..100_000)
+              sb.append("x")
+          val s = sb.toString()
+    note: "Natija bir xil. Bir marta yoki bir necha marta qo'shish uchun `+` va shablonlar bemalol yaraydi. **Sikl ichida** yig'ayotgan bo'lsangiz — `StringBuilder`."
+
+  - md: |
+      ### Kotlin'cha usul: buildString
+
+      Yaratish va `toString()` ni takrorlamaslik uchun tayyor funksiya bor. Blok ichida `append` ni to'g'ridan-to'g'ri yozasiz:
+
+  - code: |
+      fun main() {
+          val s = buildString {
+              append("Sanoq: ")
+              for (i in 3 downTo 1) {
+                  append(i)
+                  append(' ')
+              }
+              append("Start!")
+          }
+          println(s)
+      }
+
+  - check:
+      output: Ekranga nima chiqadi?
+      code: |
+        fun main() {
+            val s = buildString {
+                for (c in 'a'..'c') {
+                    append(c)
+                    append(c - 'a')
+                }
+            }
+            println(s)
+        }
+      options: ["a0b1c2", "a1b2c3", "abc012", "abc"]
+      why: "Har harfdan keyin uning o'rni (`c - 'a'`, `Int`) qo'shiladi: a0, b1, c2."
+
+  - md: |
+      ### O'zgartirish, o'chirish, qistirish
+
+  - trace:
+      code: |
+        fun main() {
+            val sb = StringBuilder("olma")
+            sb[0] = 'O'
+            sb.insert(0, "2 ")
+            sb.deleteCharAt(sb.length - 1)
+            sb.reverse()
+            println(sb)
+        }
+      steps:
+        - line: 2
+          vars: {sb: "[o, l, m, a]"}
+          note: "Boshlang'ich matnni qavsda berish mumkin."
+        - line: 3
+          vars: {sb: "[>O, l, m, a]"}
+          note: "Oddiy satrda mumkin bo'lmagan ish: bitta belgini almashtirdik."
+        - line: 4
+          vars: {sb: "[>2, >␣, O, l, m, a]"}
+          note: "`insert(o'rin, matn)` — boshqa belgilar o'ngga surildi. `␣` — bo'sh joy."
+        - line: 5
+          vars: {sb: "[2, ␣, O, l, m]"}
+          note: "`deleteCharAt` — bitta belgini o'chirish. Oxirgisi — eng ko'p ishlatiladigani."
+        - line: 6
+          vars: {sb: "[m, l, O, ␣, 2]"}
+          note: "`reverse()` shu obyektning **o'zini** teskari qiladi."
+        - line: 7
+          out: "mlO 2\n"
+    title: O'zgaradigan satr
+
+  - callout: mistake
+    title: Oxirgi ortiqcha vergul
+    text: |
+      `1, 2, 3, ` — sikl oxirida ortiqcha `, ` qoladi. Ikki yechim: birinchisidan boshqa har element **oldidan** vergul qo'yish (`if (i > 0) append(", ")`), yoki shunchaki `joinToString(", ")`. Ro'yxat tayyor bo'lsa, ikkinchisi doim qulayroq.
+
+  - callout: warn
+    title: "== bilan solishtirish"
+    text: |
+      `sb == "olma"` — kompilyatsiya xatosi yoki doim `false`, chunki turlari har xil. Avval `sb.toString() == "olma"`.
+
+  - md: |
+      ### Stek kabi ishlatish
+
+      `StringBuilder` ning oxiriga qo'shish va oxiridan o'chirish darhol bajariladi. Shu ikki amalning o'zi bilan ko'p masala yechiladi. Masalan, `#` — "orqaga" tugmasi:
+
+  - code: |
+      fun main() {
+          val sb = StringBuilder()
+          for (c in "salo#om#m") {
+              if (c != '#') {
+                  sb.append(c)
+              } else if (sb.isNotEmpty()) {
+                  sb.deleteCharAt(sb.length - 1)
+              }
+          }
+          println(sb)
+      }
+
+  - callout: deep
+    title: Ichida nima bor?
+    text: |
+      `StringBuilder` ichida zaxira bilan olingan belgilar massivi turadi. Joy tugasa, taxminan **ikki barobar** kattaroq massiv olinib, bir marta ko'chiriladi. Kattalashish kam sodir bo'lgani uchun `append` o'rtacha hisobda darhol bajariladi. `MutableList` ham aynan shunday ishlaydi.
+
+  - md: |
+      ### Ko'p qator chiqarish
+
+      `println` ni 100 000 marta chaqirish ham sekin: har safar ekranga murojaat qilinadi. Masalalarda javobni `StringBuilder` ga yig'ib, oxirida **bir marta** chiqaring. Yangi qatorga o'tish — `appendLine(x)` yoki `append('\n')`.
+
+  - code: |
+      fun main() {
+          val javob = StringBuilder()
+          for (i in 1..3) {
+              javob.appendLine("$i kvadrati: ${i * i}")
+          }
+          print(javob)
+      }
+
+  - md: |
+      ### Xulosa
+
+      - Sikl ichida matn yig'ish → `StringBuilder` yoki `buildString { ... }`.
+      - `append`, `appendLine`, `insert`, `deleteCharAt`, `reverse`, `sb[i] = c`.
+      - Oxirida `toString()` (yoki `println(sb)` ning o'zi).
+      - Ro'yxatni ajratgich bilan ulash → `joinToString`.
+
+quiz:
+  - choice: "Nega sikl ichida `s += c` sekin?"
+    options:
+      - "`+` operatori umuman sekin"
+      - "Har safar yangi satr yaratilib, eski belgilar qaytadan ko'chiriladi"
+      - "`Char` ni `String` ga qo'shib bo'lmaydi"
+      - "Sekin emas"
+    answer: 1
+    why: "Satr o'zgarmas. Uzunlik oshgan sari ko'chirish ham ko'payadi."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val sb = StringBuilder("abc")
+          sb.append(1).append(2)
+          sb[1] = 'X'
+          println(sb)
+      }
+    options: ["aXc12", "abc12", "aXc3", "Xbc12"]
+    why: "`append(1).append(2)` — \"12\" (3 emas!). 1-indeksdagi `b` → `X`."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          val sb = StringBuilder("non")
+          sb.insert(0, "2 ")
+          println(sb.length)
+      }
+    options: ["5", "3", "4", "6"]
+    why: "`2`, bo'sh joy, `n`, `o`, `n` — 5 ta belgi."
+
+  - fill: "Oxirgi belgini o'chirish."
+    code: |
+      fun main() {
+          val sb = StringBuilder("olma,")
+          sb.deleteCharAt(sb.___ - 1)
+          println(sb)
+      }
+    answer: [length]
+    why: "Oxirgi indeks — `length - 1`, oddiy satrdagidek."
+
+  - output: Ekranga nima chiqadi?
+    code: |
+      fun main() {
+          println(buildString {
+              repeat(3) { append(it) }
+          })
+      }
+    options: ["012", "123", "000", "3"]
+    why: "`repeat` ichida `it` — 0, 1, 2."
+
+  - choice: "`listOf(4, 5, 6)` ni `4, 5, 6` ko'rinishida chiqarishning eng qulay yo'li?"
+    options:
+      - "`StringBuilder` va sikl, oxirida vergulni o'chirish"
+      - "`println(a.joinToString(\", \"))`"
+      - "`s += \"$x, \"` siklda"
+      - "`println(a[0], a[1], a[2])`"
+    answer: 1
+    why: "Tayyor ro'yxat bo'lsa, `joinToString` ortiqcha vergulsiz ulaydi."
+
+tasks:
+  - id: double
+    title: Aks sado
+    level: 1
+    text: |
+      So'z berilgan. Har bir harfini ikki martadan yozing. `StringBuilder` yoki `buildString` ishlating.
+
+      **Misol:** `olma` → `oollmmaa`.
+    solution: |
+      fun main() {
+          val s = readln()
+          println(buildString {
+              for (c in s) {
+                  append(c)
+                  append(c)
+              }
+          })
+      }
+    tests:
+      - in: "olma"
+      - in: "a"
+      - in: "Kotlin 2"
+    rules:
+      - re: 'StringBuilder|buildString'
+        must: true
+        msg: "`StringBuilder` yoki `buildString` ishlating."
+    hints:
+      - "Har belgi uchun `append(c)` ni ikki marta chaqiring."
+
+  - id: backspace
+    title: Orqaga tugmasi
+    level: 1
+    text: |
+      Bosilgan tugmalar berilgan: oddiy belgi — yoziladi, `<` — oxirgi belgini o'chiradi (matn bo'sh bo'lsa, hech narsa qilmaydi). Natijani chiqaring. Bo'sh bo'lsa — `bo'sh`.
+
+      **Misol:** `salo<<alom` → `saalom`.
+    solution: |
+      fun main() {
+          val sb = StringBuilder()
+          for (c in readln()) {
+              if (c != '<') {
+                  sb.append(c)
+              } else if (sb.isNotEmpty()) {
+                  sb.deleteCharAt(sb.length - 1)
+              }
+          }
+          println(if (sb.isEmpty()) "bo'sh" else sb.toString())
+      }
+    tests:
+      - in: "salo<<alom"
+      - in: "a<<<b"
+      - in: "ab<<"
+      - in: "kotlin"
+    hints:
+      - "Darsdagi \"stek\" misoliga qarang. Bo'shligini tekshirishni unutmang."
+    wrong:
+      - |
+        fun main() {
+            val sb = StringBuilder()
+            for (c in readln()) {
+                if (c != '<') sb.append(c)
+                else if (sb.length > 1) sb.deleteCharAt(sb.length - 1)
+            }
+            println(if (sb.isEmpty()) "bo'sh" else sb.toString())
+        }
+
+  - id: compress
+    title: Siqish
+    level: 2
+    text: |
+      Ketma-ket takrorlangan harflarni `harf + soni` ko'rinishida siqing. Bitta bo'lsa, son yozilmaydi.
+
+      **Misol:** `aaabccdddd` → `a3bc2d4`.
+    solution: |
+      fun main() {
+          val s = readln()
+          val sb = StringBuilder()
+          var i = 0
+          while (i < s.length) {
+              var j = i
+              while (j < s.length && s[j] == s[i]) j++
+              sb.append(s[i])
+              if (j - i > 1) sb.append(j - i)
+              i = j
+          }
+          println(sb)
+      }
+    explain: |
+      `i` — guruh boshi, `j` guruh oxirigacha yuradi. Guruh uzunligi — `j - i`. Keyingi guruh `j` dan boshlanadi. "Ikki ko'rsatkich" deb ataladigan bu usul ketma-ket guruhlarga oid masalalarda juda ko'p ishlatiladi.
+    tests:
+      - in: "aaabccdddd"
+      - in: "abc"
+      - in: "zzzzzzzzzzzz"
+      - in: "a"
+      - in: "aabbaa"
+    hints:
+      - "Tashqi sikl guruh boshida turadi, ichki sikl guruh oxirini topadi."
+      - "Oxirgi guruhni unutib qo'ymang."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            val sb = StringBuilder()
+            var k = 1
+            for (i in 1..s.lastIndex) {
+                if (s[i] == s[i - 1]) k++
+                else {
+                    sb.append(s[i - 1])
+                    if (k > 1) sb.append(k)
+                    k = 1
+                }
+            }
+            println(sb)
+        }
+
+  - id: thousands
+    title: Chiroyli narx
+    level: 2
+    text: |
+      Musbat butun son berilgan (100 xonagacha bo'lishi mumkin). Uni o'ngdan uchtadan ajratib, orasiga bo'sh joy qo'ying.
+
+      **Misol:** `1500000` → `1 500 000`.
+    solution: |
+      fun main() {
+          val s = readln()
+          println(buildString {
+              for (i in s.indices) {
+                  if (i > 0 && (s.length - i) % 3 == 0) append(' ')
+                  append(s[i])
+              }
+          })
+      }
+    explain: |
+      Son 100 xonali bo'lishi mumkin, u `Long` ga ham sig'maydi. Shuning uchun matn sifatida ishlaymiz. `s.length - i` — shu belgidan oxirigacha qolgan raqamlar soni: 3 ga bo'linsa, yangi guruh boshlanadi.
+    tests:
+      - in: "1500000"
+      - in: "999"
+      - in: "1000"
+      - in: "12"
+      - in: "1234567890123456789012345"
+    hints:
+      - "`toInt()` qilmang: son juda uzun bo'lishi mumkin."
+      - "O'ngdan sanash uchun: `(s.length - i) % 3 == 0`, `i > 0` bo'lganda."
+    wrong:
+      - |
+        fun main() {
+            val s = readln()
+            println(buildString {
+                for (i in s.indices) {
+                    if (i > 0 && i % 3 == 0) append(' ')
+                    append(s[i])
+                }
+            })
+        }
+      - |
+        fun main() {
+            val s = readln()
+            println(buildString {
+                for (i in s.indices) {
+                    if ((s.length - i) % 3 == 0) append(' ')
+                    append(s[i])
+                }
+            }.replace("  ", " ") + "")
+        }
+
+  - id: binary
+    title: Ikkilik sanoq
+    level: 3
+    text: |
+      `n` berilgan (0 ≤ n ≤ 2 000 000 000). Uni ikkilik sanoq sistemasida chiqaring. Tayyor `toString(2)` ishlatmang.
+
+      **Misol:** `10` → `1010`.
+    solution: |
+      fun main() {
+          var n = readln().toInt()
+          if (n == 0) {
+              println(0)
+              return
+          }
+          val sb = StringBuilder()
+          while (n > 0) {
+              sb.append(n % 2)
+              n /= 2
+          }
+          println(sb.reverse())
+      }
+    explain: |
+      `n % 2` eng **oxirgi** raqamni beradi, shuning uchun raqamlar teskari tartibda chiqadi. Har safar boshiga `insert(0, ...)` qilish ham mumkin, lekin oxiriga qo'shib, bir marta `reverse()` qilish tezroq.
+    tests:
+      - in: "10"
+      - in: "0"
+      - in: "1"
+      - in: "255"
+      - in: "2000000000"
+    rules:
+      - re: 'toString\s*\(\s*2|toBinaryString'
+        must: false
+        msg: "Tayyor funksiyasiz yeching."
+    hints:
+      - "Qoldiq `n % 2`, keyin `n /= 2`."
+      - "0 alohida holat: sikl umuman bajarilmaydi."
+    wrong:
+      - |
+        fun main() {
+            var n = readln().toInt()
+            val sb = StringBuilder()
+            while (n > 0) { sb.append(n % 2); n /= 2 }
+            println(sb)
+        }
+
+  - id: big-sum
+    title: Ulkan sonlar yig'indisi
+    level: 3
+    bonus: true
+    text: |
+      Ikki qatorda ikkita manfiy bo'lmagan butun son, har biri 100 000 xonagacha. Yig'indisini chiqaring. `BigInteger` ishlatmang: maktabdagi ustun usulida qo'shing.
+
+      **Misol:** `999` va `27` → `1026`.
+    solution: |
+      fun main() {
+          val a = readln()
+          val b = readln()
+          val sb = StringBuilder()
+          var i = a.length - 1
+          var j = b.length - 1
+          var dilda = 0
+          while (i >= 0 || j >= 0 || dilda > 0) {
+              val x = if (i >= 0) a[i] - '0' else 0
+              val y = if (j >= 0) b[j] - '0' else 0
+              val s = x + y + dilda
+              sb.append(s % 10)
+              dilda = s / 10
+              i--
+              j--
+          }
+          println(sb.reverse())
+      }
+    tests:
+      - in: "999\n27"
+      - in: "0\n0"
+      - in: "1\n99999999999999999999"
+      - in: "123456789012345678901234567890\n987654321098765432109876543210"
+    rules:
+      - re: 'BigInteger|toBigInteger'
+        must: false
+        msg: "`BigInteger` siz, ustun usulida yeching."
+    hints:
+      - "Oxirgi raqamlardan boshlang: `s % 10` yoziladi, `s / 10` dilda qoladi."
+      - "Ikkala son tugasa ham dilda qolgan bo'lishi mumkin: sikl shartiga `|| dilda > 0` ni qo'shing."
+    wrong:
+      - |
+        fun main() {
+            val a = readln()
+            val b = readln()
+            val sb = StringBuilder()
+            var i = a.length - 1
+            var j = b.length - 1
+            var d = 0
+            while (i >= 0 || j >= 0) {
+                val s = (if (i >= 0) a[i] - '0' else 0) + (if (j >= 0) b[j] - '0' else 0) + d
+                sb.append(s % 10)
+                d = s / 10
+                i--
+                j--
+            }
+            println(sb.reverse())
+        }
